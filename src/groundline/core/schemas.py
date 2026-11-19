@@ -77,11 +77,20 @@ class ProcessGraph(Frozen):
     def signal_edges(self) -> tuple[Edge, ...]:
         return tuple(e for e in self.edges if e.kind == "signal")
 
+    @cached_property
+    def _adj(self) -> dict[tuple[str, str, str], tuple[Edge, ...]]:
+        """(node, kind, 'out'|'in') -> incident edges in id order."""
+        adj: dict[tuple[str, str, str], list[Edge]] = {}
+        for e in self.edges:
+            adj.setdefault((e.u, e.kind, "out"), []).append(e)
+            adj.setdefault((e.v, e.kind, "in"), []).append(e)
+        return {k: tuple(v) for k, v in adj.items()}
+
     def out_edges(self, n: str, kind: str = "process") -> tuple[Edge, ...]:
-        return tuple(e for e in self.edges if e.u == n and e.kind == kind)
+        return self._adj.get((n, kind, "out"), ())
 
     def in_edges(self, n: str, kind: str = "process") -> tuple[Edge, ...]:
-        return tuple(e for e in self.edges if e.v == n and e.kind == kind)
+        return self._adj.get((n, kind, "in"), ())
 
     def tags(self) -> tuple[str, ...]:
         return tuple(sorted(self.by_tag))

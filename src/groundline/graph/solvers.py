@@ -18,11 +18,20 @@ from groundline.core.schemas import CLOSABLE_KINDS, Edge, ProcessGraph
 def _flow_steps(g: ProcessGraph, x: str) -> Iterable[str]:
     """Neighbours reachable in one step from x. Backward traversal of any edge that touches a check
     valve is forbidden (that is the reverse direction through the check valve)."""
-    for e in g.process_edges():
-        if e.u == x:
-            yield e.v
-        elif e.v == x and "valve_check" not in (g.by_id[e.u].kind, g.by_id[e.v].kind):
+    for e in g.out_edges(x):
+        yield e.v
+    for e in g.in_edges(x):
+        if "valve_check" not in (g.by_id[e.u].kind, g.by_id[e.v].kind):
             yield e.u
+
+
+def _flow_steps_rev(g: ProcessGraph, y: str) -> Iterable[str]:
+    """Nodes x with y in _flow_steps(g, x)."""
+    for e in g.in_edges(y):
+        yield e.u
+    for e in g.out_edges(y):
+        if "valve_check" not in (g.by_id[e.u].kind, g.by_id[e.v].kind):
+            yield e.v
 
 
 def reach(g: ProcessGraph, a: str, b: str, closed: frozenset[str] | None = None) -> bool:
@@ -80,64 +89,53 @@ def _reachable(g: ProcessGraph, a: str, closed: frozenset[str]) -> set[str]:
 
 
 # ---------- Q2 isolation ----------
-def _descendants(g: ProcessGraph, a: str) -> set[str]:
-    seen, q = {a}, deque([a])
-    while q:
-        for e in g.out_edges(q.popleft()):
-            if e.v not in seen:
-                seen.add(e.v)
-                q.append(e.v)
-    return seen
 
 
-def _ancestors(g: ProcessGraph, a: str) -> set[str]:
-    seen, q = {a}, deque([a])
-    while q:
-        for e in g.in_edges(q.popleft()):
-            if e.u not in seen:
-                seen.add(e.u)
-                q.append(e.u)
-    return seen
+def _steps(g: ProcessGraph) -> list[tuple[str, str]]:
+    """The one-step flow relation used by Q1 and Q2, as (from, to) node pairs, sorted."""
+    return sorted({(x, y) for n in g.nodes for x, y in ((n.id, y) for y in _flow_steps(g, n.id))})
 
 
 def fed(g: ProcessGraph, x: str, cut: frozenset[str] = frozenset()) -> bool:
-    """Is x reachable along drawn flow (u→v) from any source when the valves in `cut` are closed?"""
-    srcs = [n.id for n in g.nodes if n.kind == "source" and n.id not in cut]
-    return any(x in _descendants_avoiding(g, s, cut) for s in srcs)
-
-
-def _descendants_avoiding(g: ProcessGraph, a: str, cut: frozenset[str]) -> set[str]:
-    seen, q = {a}, deque([a])
-    while q:
-        for e in g.out_edges(q.popleft()):
-            if e.v not in seen and e.v not in cut:
-                seen.add(e.v)
-                q.append(e.v)
-    return seen
+    """Can any source reach x (Q1 flow rule) when the valves in `cut` are closed?
+    Drawn valve states are ignored: isolation asks what to close, not what is closed now."""
+    return any(x in _reachable(g, n.id, cut) for n in g.nodes if n.kind == "source" and n.id not in cut)
 
 
 def cut_candidates(g: ProcessGraph, x: str) -> list[str]:
-    """Closable valves on some source→x flow path: the only valves whose closure can matter."""
-    down = set().union(*(_descendants(g, n.id) for n in g.nodes if n.kind == "source"))
-    up = _ancestors(g, x)
+    """Closable valves on some source→x walk: the only valves whose closure can matter."""
+    down = set().union(*(_reachable(g, n.id, frozenset()) for n in g.nodes if n.kind == "source"))
+    up = _co_reachable(g, x)
     return sorted(n for n in up & down if n != x and g.by_id[n].kind in CLOSABLE_KINDS)
 
 
-def min_cut_size(g: ProcessGraph, x: str) -> int | None:
-    """Max-flow on the node-split network: closable valve v is v_in→v_out with capacity 1, every
-    other node and every pipe has capacity ∞; super-source feeds all sources; sink is x_in.
-    Returns None when x is not fed at all or cannot be isolated by closing valves (flow = ∞)."""
-    if g.by_id[x].kind == "source" or not fed(g, x):
+def _co_reachable(g: ProcessGraph, x: str) -> set[str]:
+    """Nodes from which x is reachable under the step relation."""
+    seen, q = {x}, deque([x])
+    while q:
+        for y in _flow_steps_rev(g, q.popleft()):
+            if y not in seen:
+                seen.add(y)
+                q.append(y)
+    return seen
+
+
+def min_cut_size(g: ProcessGraph, x: str, closed: frozenset[str] = frozenset()) -> int | None:
+    """Max-flow on the node-split network of the Q1 step relation: closable valve v is v_in→v_out
+    with capacity 1, every other node and every step has capacity ∞; a super-source feeds all
+    sources; the sink is x_in. None when x is not fed or cannot be isolated (flow = ∞)."""
+    if g.by_id[x].kind == "source" or not fed(g, x, closed):
         return None
     inf = len(g.nodes) + 1
     cand = set(cut_candidates(g, x))
     cap: dict[tuple[str, str], int] = {}
     for n in g.nodes:
-        cap[(f"{n.id}>", f"{n.id}<")] = 1 if n.id in cand else inf
+        if n.id not in closed:
+            cap[(f"{n.id}>", f"{n.id}<")] = 1 if n.id in cand else inf
         if n.kind == "source":
             cap[("S", f"{n.id}>")] = inf
-    for e in g.process_edges():
-        cap[(f"{e.u}<", f"{e.v}>")] = inf
+    for u, v in _steps(g):
+        cap[(f"{u}<", f"{v}>")] = inf
     flow = _max_flow(cap, "S", f"{x}>", limit=inf)
     return None if flow >= inf else flow
 
@@ -179,7 +177,8 @@ def min_cuts(g: ProcessGraph, x: str, max_size: int = 4) -> list[tuple[str, ...]
     k = min_cut_size(g, x)
     if k is None or k == 0 or k > max_size:
         return []
-    cand = cut_candidates(g, x)
+    # v lies in some minimum cut iff closing v lowers the max-flow by exactly one (exact pruning)
+    cand = [v for v in cut_candidates(g, x) if (min_cut_size(g, x, frozenset([v])) or 0) == k - 1]
     return [c for c in itertools.combinations(cand, k) if not fed(g, x, frozenset(c))]
 
 
@@ -284,3 +283,21 @@ def actuates(g: ProcessGraph, ctrl: str) -> str | None:
     """Q7. The control valve a controller drives through its output signal edge."""
     outs = g.out_edges(ctrl, "signal")
     return outs[0].v if len(outs) == 1 else None
+
+
+def between(g: ProcessGraph, a: str, b: str) -> set[str]:
+    """Nodes on some directed a→b walk along drawn flow (a and b included if connected)."""
+    fwd = _walk(g, a, forward=True)
+    back = _walk(g, b, forward=False)
+    return fwd & back
+
+
+def _walk(g: ProcessGraph, a: str, forward: bool) -> set[str]:
+    seen, q = {a}, deque([a])
+    while q:
+        x = q.popleft()
+        for y in [e.v for e in g.out_edges(x)] if forward else [e.u for e in g.in_edges(x)]:
+            if y not in seen:
+                seen.add(y)
+                q.append(y)
+    return seen

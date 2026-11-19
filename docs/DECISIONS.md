@@ -20,10 +20,12 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
   check valve; closed valves cannot be entered. (The M0 spike used arrow-directed reach.) Question
   text must state this rule. Alt: directed reach. Why: SPEC §6 "reverse check valves removed" only
   has meaning under undirected traversal.
-- 2026-11-19 — Q2 isolation is computed against drawn flow direction (sources → x), all valves treated
-  as closable-if-gate/globe/control regardless of current state; check valves are not closable.
-  Min cut size from Edmonds–Karp on the node-split network, then exact enumeration of all cuts of
-  that size over valves on source→x paths (≤ 4 by the balance rule).
+- 2026-11-19 — Q2 isolation uses the same flow rule as Q1 (pipes either way, check valves one way):
+  x is isolated when no source can reach it. Drawn valve states are ignored (the question asks what to
+  close); check valves are not closable. Min cut size from Edmonds–Karp on the node-split step
+  network, then exact enumeration of all cuts of that size over valves on source→x walks (≤ 4 by the
+  balance rule). Alt: drawn-flow-only isolation. Why: on one sheet "isolated" must mean "unreachable"
+  in the Q1 sense, otherwise back-flow paths make the reference answer physically wrong.
 - 2026-11-19 — Q3 "first upstream" is unique only if the nearest candidate shields every other
   upstream candidate (removing it leaves no other candidate upstream). Equivalent to: every upstream
   path hits the same instrument first. Alt: nearest by BFS depth. Why: depth is not visible on the
@@ -43,3 +45,11 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
 - 2026-11-19 — Labels are inside each symbol's footprint (reserved grid cells), so the router can
   never draw a pipe through a label.
 - 2026-11-19 — Line length 120 (ruff); CLAUDE.md sets none.
+- 2026-11-19 — The answer-format line (§10.1) is appended by the eval prompt, not stored in
+  `Question.text`; `Question.text` is the question only. Why: one source for the format contract; twins
+  share `question.text` exactly either way.
+- 2026-11-19 — Q2 balance: requested cut size i%4+1, with a grammar hint giving some vessel/tank that
+  many inlet lines. Any two valves in series make a cut non-unique, so without the hint sizes 3–4 are
+  rare. Yield per size/bin is reported by generation (rejects), not hidden.
+- 2026-11-19 — Q1 "no" items are only drawn from pairs that are connected with all valves open, so the
+  closed valve is what decides the answer (not a missing pipe).

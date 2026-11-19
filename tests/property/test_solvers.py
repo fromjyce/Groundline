@@ -61,8 +61,7 @@ def test_reach_path_is_open_walk(g: ProcessGraph) -> None:
 
 def fed_brute(g: ProcessGraph, x: str, cut: set[str]) -> bool:
     ids = [n.id for n in g.nodes]
-    steps = {(e.u, e.v) for e in g.process_edges() if e.v not in cut}
-    r = closure(ids, steps)
+    r = closure(ids, flow_steps(g, cut))
     return any((s.id, x) in r for s in g.nodes if s.kind == "source" and s.id not in cut)
 
 
