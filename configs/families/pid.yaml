@@ -1,0 +1,10 @@
+# Difficulty bins for the P&ID family (SPEC §4). Each bin is a DifficultyVector.
+# n_units: main-train stages; feeds: extra inlet lines; drains: extra outlet lines;
+# recycles: back-flow loops (create crossings); loops: control loops; min_gap_cells: router halo;
+# sweeps: barycentre ordering sweeps (fewer ⇒ more crossings).
+bins:
+  0: {n_units: 2, n_sources: 1, n_sinks: 1, p_bypass: 0.2, n_instruments: 4, n_feeds: 0, n_drains: 0, n_recycles: 0, n_loops: 0, min_gap_cells: 1, sweeps: 2}
+  1: {n_units: 3, n_sources: 1, n_sinks: 1, p_bypass: 0.3, n_instruments: 5, n_feeds: 1, n_drains: 0, n_recycles: 0, n_loops: 1, min_gap_cells: 1, sweeps: 2}
+  2: {n_units: 4, n_sources: 2, n_sinks: 1, p_bypass: 0.4, n_instruments: 6, n_feeds: 1, n_drains: 1, n_recycles: 1, n_loops: 1, min_gap_cells: 1, sweeps: 1}
+  3: {n_units: 6, n_sources: 2, n_sinks: 2, p_bypass: 0.5, n_instruments: 8, n_feeds: 2, n_drains: 1, n_recycles: 1, n_loops: 2, min_gap_cells: 0, sweeps: 1}
+  4: {n_units: 7, n_sources: 3, n_sinks: 2, p_bypass: 0.5, n_instruments: 10, n_feeds: 2, n_drains: 2, n_recycles: 2, n_loops: 2, min_gap_cells: 0, sweeps: 0}
