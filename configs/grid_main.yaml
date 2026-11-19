@@ -1,0 +1,6 @@
+# Main grid (M3): 8 qtypes × 5 bins × 16 = 640 items. Q7_ACTUATES and Q8_CONVENTION land in M3;
+# until then generate uses the implemented subset and says so.
+family: pid
+qtypes: [Q1_REACH, Q2_ISOLATE, Q3_UPSTREAM_INSTR, Q4_CONNECTED_AT, Q5_COUNT_INLETS, Q6_PATH, Q7_ACTUATES, Q8_CONVENTION]
+bins: [0, 1, 2, 3, 4]
+per_cell: 16

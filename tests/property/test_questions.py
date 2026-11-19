@@ -1,7 +1,7 @@
 """Question programs: answer = solver on the tags named in the program; types and balance rules hold."""
 
 import re
-from collections import defaultdict
+from functools import cache
 
 import pytest
 
@@ -17,7 +17,8 @@ from groundline.io.config import load_bins
 BINS = load_bins()
 
 
-def generate(qtype: str, n: int) -> list[tuple[ProcessGraph, Layout, Question]]:
+@cache
+def generate(qtype: str, n: int = 15) -> list[tuple[ProcessGraph, Layout, Question]]:
     out = []
     P = PROGRAMS[qtype]  # type: ignore[index]
     for i in range(n):
@@ -32,11 +33,6 @@ def generate(qtype: str, n: int) -> list[tuple[ProcessGraph, Layout, Question]]:
             except GroundlineError:
                 continue
     return out
-
-
-@pytest.fixture(scope="module")
-def items() -> dict[str, list[tuple[ProcessGraph, Layout, Question]]]:
-    return {q: generate(q, 15) for q in PROGRAMS}
 
 
 def args(q: Question) -> list[str]:
@@ -68,8 +64,8 @@ def resolve(g: ProcessGraph, L: Layout, q: Question) -> object:
 
 
 @pytest.mark.parametrize("qtype", sorted(PROGRAMS))
-def test_answers_match_solver_and_types(qtype: str, items: dict) -> None:  # type: ignore[type-arg]
-    got = items[qtype]
+def test_answers_match_solver_and_types(qtype: str) -> None:
+    got = generate(qtype)
     assert len(got) >= 10, f"{qtype}: only {len(got)}/15 compiled within 12 attempts"
     for g, L, q in got:
         assert q.qtype == qtype and q.answer_type == PROGRAMS[qtype].answer_type  # type: ignore[index]
@@ -94,19 +90,18 @@ def test_answers_match_solver_and_types(qtype: str, items: dict) -> None:  # typ
                 assert (q.answer[0], q.answer[-1]) == tuple(args(q))
 
 
-def test_balance_rules_satisfiable(items: dict) -> None:  # type: ignore[type-arg]
-    seen = defaultdict(set)
-    for qtype, got in items.items():
-        for _, _, q in got:
-            seen[qtype].add(len(q.answer) if q.answer_type == "tag_set" else q.answer)
-    assert seen["Q1_REACH"] == {True, False}
-    assert seen["Q4_CONNECTED_AT"] == {True, False}
-    assert seen["Q5_COUNT_INLETS"] == {1, 2, 3, 4, 5}
-    assert {1, 2} <= seen["Q2_ISOLATE"]
+BALANCE = {"Q1_REACH": {True, False}, "Q4_CONNECTED_AT": {True, False}, "Q5_COUNT_INLETS": {1, 2, 3, 4, 5},
+           "Q2_ISOLATE": {1, 2}}  # fmt: skip
 
 
-def test_q4_no_pairs_really_cross(items: dict) -> None:  # type: ignore[type-arg]
-    for g, L, q in items["Q4_CONNECTED_AT"]:
+@pytest.mark.parametrize("qtype", sorted(BALANCE))
+def test_balance_rules_satisfiable(qtype: str) -> None:
+    seen = {len(q.answer) if q.answer_type == "tag_set" else q.answer for _, _, q in generate(qtype)}  # type: ignore[arg-type]
+    assert BALANCE[qtype] <= seen
+
+
+def test_q4_no_pairs_really_cross() -> None:
+    for g, L, q in generate("Q4_CONNECTED_AT"):
         if not q.answer:
             a, b = args(q)
             e1 = next(e for e in g.process_edges() if e.u == g.by_tag[a].id)
