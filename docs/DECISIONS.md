@@ -16,3 +16,15 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
   the glyph variant; one primitive per element cannot draw a valve.
 - 2026-11-19 — Route stores every occupied cell, plus the port names it starts/ends on. Alt: corner
   points only. Why: overlap/halo property tests and the ID buffer both need cells; corners are derivable.
+- 2026-11-19 — Q1 reach follows SPEC literally: pipes carry flow both ways except backwards through a
+  check valve; closed valves cannot be entered. (The M0 spike used arrow-directed reach.) Question
+  text must state this rule. Alt: directed reach. Why: SPEC §6 "reverse check valves removed" only
+  has meaning under undirected traversal.
+- 2026-11-19 — Q2 isolation is computed against drawn flow direction (sources → x), all valves treated
+  as closable-if-gate/globe/control regardless of current state; check valves are not closable.
+  Min cut size from Edmonds–Karp on the node-split network, then exact enumeration of all cuts of
+  that size over valves on source→x paths (≤ 4 by the balance rule).
+- 2026-11-19 — Q3 "first upstream" is unique only if the nearest candidate shields every other
+  upstream candidate (removing it leaves no other candidate upstream). Equivalent to: every upstream
+  path hits the same instrument first. Alt: nearest by BFS depth. Why: depth is not visible on the
+  sheet; "first along every branch" is.
