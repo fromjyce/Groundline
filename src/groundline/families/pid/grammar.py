@@ -63,9 +63,7 @@ class _Builder:
         return self.add(kind, state="open" if self.rng.random() < 0.7 else "closed")
 
     def edge(self, u: str, v: str, kind: str = "process") -> None:
-        self.edges.append(
-            Edge.model_validate({"id": f"e{len(self.edges):03d}", "u": u, "v": v, "kind": kind})
-        )
+        self.edges.append(Edge.model_validate({"id": f"e{len(self.edges):03d}", "u": u, "v": v, "kind": kind}))
 
     def chain(self, cur: str, seq: list[str]) -> str:
         for n in seq:

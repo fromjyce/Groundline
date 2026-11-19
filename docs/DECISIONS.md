@@ -28,3 +28,18 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
   upstream candidate (removing it leaves no other candidate upstream). Equivalent to: every upstream
   path hits the same instrument first. Alt: nearest by BFS depth. Why: depth is not visible on the
   sheet; "first along every branch" is.
+- 2026-11-19 — Both the visual PNG and the ID buffer are rasterised by Pillow from the same Scene
+  primitives through one drawing routine (visual at 4× then Lanczos-downsampled; ID buffer at 1×,
+  no anti-aliasing). SVG is exported from the same Scene for viewing only. Alt: cairosvg for the
+  visual (as in M0). Why: guarantees identical coordinates/widths/z-order for the sufficiency check,
+  removes the system cairo dependency, and Pillow's bundled font makes renders platform-independent.
+- 2026-11-19 — Jumps: the horizontal pipe hops with a semicircle and the vertical pipe is cut with a
+  small gap at the arc apex, so no pixel of one pipe touches the other at a crossing. Why: pixel
+  adjacency is the reconstruction rule (SPEC §7.2); a continuous under-line would touch the arc.
+- 2026-11-19 — Tees are explicit grammar nodes and always drawn as junction dots; every geometric
+  crossing is a jump. SPEC §5's `p_junction` (realise a connected crossing as a tee) is not used: the
+  grammar already decides where lines connect. Satisfies "never a dot where not connected, never a
+  jump where connected (at that point)".
+- 2026-11-19 — Labels are inside each symbol's footprint (reserved grid cells), so the router can
+  never draw a pipe through a label.
+- 2026-11-19 — Line length 120 (ruff); CLAUDE.md sets none.

@@ -10,9 +10,7 @@ from groundline.graph import solvers as S
 def mk(kinds: dict[str, NodeKind], es: list[tuple[str, str]], closed: tuple[str, ...] = ()) -> ProcessGraph:
     nodes = []
     for i, k in kinds.items():
-        state = (
-            ("closed" if i in closed else "open") if k.startswith("valve_") and k != "valve_check" else None
-        )
+        state = ("closed" if i in closed else "open") if k.startswith("valve_") and k != "valve_check" else None
         tag = i.upper() if k != "instrument" else f"{i[0].upper()}T-{len(nodes) + 100}"
         nodes.append(Node.model_validate({"id": i, "kind": k, "tag": tag, "state": state}))
     return ProcessGraph(

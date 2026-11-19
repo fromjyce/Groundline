@@ -79,9 +79,7 @@ def test_routes_orthogonal_and_connect_ports(seed: int, b: int) -> None:
         pu, pv = L.placed_by_id[e.u], L.placed_by_id[e.v]
         assert pu.ports[r.start_port] == r.points[0] and pv.ports[r.end_port] == r.points[-1]
         for p, cell in ((pu, r.points[0]), (pv, r.points[-1])):  # terminal touches its block
-            assert any(
-                step(cell, d) in {(p.x + i, p.y + j) for i in range(p.w) for j in range(p.h)} for d in DIRS
-            )
+            assert any(step(cell, d) in {(p.x + i, p.y + j) for i in range(p.w) for j in range(p.h)} for d in DIRS)
     assert len(L.routes) == len(g.edges)
 
 

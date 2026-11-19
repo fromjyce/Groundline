@@ -72,9 +72,7 @@ def _port_y(pl: Placement, n: str) -> int:
     return pl.pos[n][1]
 
 
-def _neighbours(
-    st: _State, eid: str, cell: Cell, d: str, goals: dict[Cell, End]
-) -> Iterator[tuple[Cell, str, int]]:
+def _neighbours(st: _State, eid: str, cell: Cell, d: str, goals: dict[Cell, End]) -> Iterator[tuple[Cell, str, int]]:
     """Legal moves (next cell, heading, extra cost beyond 1) from `cell` heading `d`."""
     for nd in sorted(DIRS):
         if nd == OPP[d] or (cell in st.occ and nd != d):
