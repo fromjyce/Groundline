@@ -23,15 +23,15 @@ Status: `TODO` · `DOING` · `BLOCKED (on whom/what)` · `DONE (commit)`.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| M1-1 | Tooling: pyproject, uv.lock, Makefile, ruff, mypy, pytest, pre-commit | TODO | |
-| M1-2 | core: schemas, rng, hashing, errors | TODO | |
-| M1-3 | grammar + invariant tests | TODO | |
-| M1-4 | solvers + brute-force property tests | TODO | |
-| M1-5 | layout + router + property tests | TODO | |
-| M1-6 | render: geometry, raster, svg, ID buffer; golden ID buffers | TODO | |
-| M1-7 | questions Q1–Q6 | TODO | |
-| M1-8 | store + `generate` CLI + `make demo` | TODO | demo has no certify step until M2. |
-| M1-9 | 5 sheets + ID buffers shown to user | TODO | |
+| M1-1 | Tooling: pyproject, uv.lock, Makefile, ruff, mypy, pytest, pre-commit | DONE (3146904) | |
+| M1-2 | core: schemas, rng, hashing, errors | DONE (22602cb) | |
+| M1-3 | grammar + invariant tests | DONE (bf69b3a) | |
+| M1-4 | solvers + brute-force property tests | DONE (a9b0cb0) | |
+| M1-5 | layout + router + property tests | DONE (d8425b0) | |
+| M1-6 | render: geometry, raster, svg, ID buffer; golden ID buffers | DONE (020a87e) | |
+| M1-7 | questions Q1–Q6 | DONE (71811be) | |
+| M1-8 | store + `generate` CLI + `make demo` | DONE (b9f1088) | demo has no certify step until M2. |
+| M1-9 | 5 sheets + ID buffers shown to user | DOING — 5 composites in runs/a1a/review/ awaiting user review | |
 
 ## Later / noticed
 
@@ -39,3 +39,8 @@ Status: `TODO` · `DOING` · `BLOCKED (on whom/what)` · `DONE (commit)`.
 |---|---|---|---|
 | L-1 | CLAUDE.md and SPEC.md live in `docs/`, not repo root; Claude Code only auto-loads a root `CLAUDE.md` | TODO (user decision) | Move or add a root stub that points to docs/. |
 | L-2 | `make demo` must include `certify` once M2 lands | TODO | CLAUDE.md definition. |
+| L-3 | Q2 rejects at bins 0/4 (4/100 in A1 run) | TODO (M2) | See LIMITATIONS.md. |
+| L-4 | Tag font < 8 px on some bin-4 sheets; M2 label check will bite | TODO (M2 pilot) | See LIMITATIONS.md. |
+| L-5 | Move `Hints`/`Program` out of pid into families/base.py | TODO (before transit) | |
+| L-6 | Q7 `actuates` solver exists; Q7 program + Q8 not yet | TODO (M3) | grid_main lists them; generate skips with a note. |
+| L-7 | `certify`, `eval`, `report`, `inject-defects` are stubs (exit 2) | TODO (M2/M3) | |
