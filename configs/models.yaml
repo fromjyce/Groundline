@@ -1,0 +1,20 @@
+# Models evaluated in M0 (and later milestones). Fill in before running evaluate.py.
+# Each model is called through an OpenAI-compatible endpoint. base_url_env / api_key_env name the
+# environment variables (read from .env) — never put keys in this file.
+# `params` is passed through verbatim to chat.completions.create (some reasoning models reject
+# temperature, or want max_completion_tokens instead of max_tokens).
+defaults:
+  base_url_env: OPENAI_COMPAT_BASE_URL
+  api_key_env: OPENAI_COMPAT_API_KEY
+  max_image_px: 1536
+  params:
+    temperature: 0
+    max_tokens: 2048
+
+models: []
+# Example shape (replace with the organiser-provided model names):
+#  - name: model-a            # short label used in tables
+#    model: provider/model-id # id passed to the API
+#  - name: model-b
+#    model: provider/model-id
+#    params: {max_completion_tokens: 4096}   # overrides defaults.params entirely
