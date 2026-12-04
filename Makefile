@@ -20,5 +20,6 @@ DEMO := runs/demo
 demo:
 	rm -rf $(DEMO)
 	uv run groundline generate --family pid --n 20 --grid configs/grid_pilot.yaml --seed 7 --out $(DEMO)
+	uv run groundline certify --in $(DEMO)
 	uv run groundline viewer --run $(DEMO)
 	@echo "open $(DEMO)/index.html"

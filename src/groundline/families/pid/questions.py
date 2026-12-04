@@ -213,6 +213,65 @@ def q6_path(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: AnswerVa
                     evidence=_evidence(g, set(p)), program=f"path({ta},{tb})")  # fmt: skip
 
 
+def q7_actuates(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: AnswerValue | None) -> Question:
+    controllers = [n for n in g.nodes if n.kind == "controller"]
+    cands: list[tuple[str, str]] = []
+    for controller in controllers:
+        valve_id = S.actuates(g, controller.id)
+        if valve_id is not None:
+            cands.append((controller.id, valve_id))
+    if len([n for n in g.nodes if n.kind == "valve_control"]) < 2 or not cands:
+        raise NoCandidate("Q7")
+    controller_id, valve_id = pick(rng, cands)
+    controller_tag = _tag(g, controller_id)
+    valve_tag = _tag(g, valve_id)
+    text = pick(
+        rng,
+        [
+            f"Which control valve is actuated by controller {controller_tag}?",
+            f"Following the dashed signal line from {controller_tag}, which control valve does it operate?",
+        ],
+    )
+    return Question(
+        qtype="Q7_ACTUATES",
+        text=text,
+        answer_type="tag",
+        answer=valve_tag,
+        evidence=_evidence(g, {controller_id, valve_id}, tuple(e.id for e in g.out_edges(controller_id, "signal"))),
+        program=f"actuates({controller_tag})",
+    )
+
+
+def q8_convention(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: AnswerValue | None) -> Question:
+    """Convention twin: preserve the graph and answer, but reverse the rendered convention."""
+    cands: list[tuple[str, str, tuple[str, ...]]] = []
+    for a in _equipment(g):
+        for b in _equipment(g):
+            if a == b:
+                continue
+            try:
+                path = S.unique_path(g, a, b)
+            except NonUnique:
+                continue
+            if path is not None:
+                seq = tuple(_tag(g, n) for n in path if g.by_id[n].kind != "tee")
+                if 3 <= len(seq) <= 12:
+                    cands.append((a, b, seq))
+    if not cands:
+        raise NoCandidate("Q8")
+    a, b, seq = pick(rng, cands)
+    ta, tb = _tag(g, a), _tag(g, b)
+    text = f"Following the piping flow convention from {ta} to {tb}, list in order every tagged item on the way."
+    return Question(
+        qtype="Q8_CONVENTION",
+        text=text,
+        answer_type="tag_seq",
+        answer=seq,
+        evidence=_evidence(g, set(S.unique_path(g, a, b) or ())),
+        program=f"path({ta},{tb})",
+    )
+
+
 Compile = Callable[[ProcessGraph, Layout, np.random.Generator, AnswerValue | None], Question]
 
 
@@ -236,5 +295,7 @@ PROGRAMS: dict[QType, Program] = {
         Program("Q5_COUNT_INLETS", "int", q5_inlets, lambda i: i % 5 + 1,
                 lambda w: Hints(inlets=int(w) if isinstance(w, int) else None)),
         Program("Q6_PATH", "tag_seq", q6_path, lambda i: None),
+        Program("Q7_ACTUATES", "tag", q7_actuates, lambda i: None),
+        Program("Q8_CONVENTION", "tag_seq", q8_convention, lambda i: None),
     )
 }  # fmt: skip

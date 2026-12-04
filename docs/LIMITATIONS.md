@@ -17,3 +17,8 @@ what, evidence (command), status.
   FreeType/zlib builds could still differ across platforms; untested.
 - 2026-11-19 — `Family` protocol (families/base.py) still imports `Hints` and `Program` from the pid
   family; move them to `families/base.py` before the transit family (Tier 2).
+- 2026-12-04 — Live M0/model evidence is not yet measured. `configs/models.yaml` has no models and
+  no API keys are configured, so no accuracy, Wilson interval, or GO/NO-GO table is claimed.
+- 2026-12-04 — The offline certifier implements uniqueness, visibility, basic glyph/label checks,
+  blind-check interfaces, and pixel-only reconstruction. Full separation distance transforms,
+  production blind-provider calls, and the 95% defect self-test have not been measured.

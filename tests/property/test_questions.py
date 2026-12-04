@@ -59,6 +59,9 @@ def resolve(g: ProcessGraph, L: Layout, q: Question) -> object:
         return S.tee_connected(g, e1, e2)
     if q.qtype == "Q5_COUNT_INLETS":
         return S.count_in(g, a[0])
+    if q.qtype == "Q7_ACTUATES":
+        valve = S.actuates(g, a[0])
+        return g.by_id[valve or ""].tag
     p = S.unique_path(g, a[0], a[1]) or ()
     return tuple(g.by_id[x].tag for x in p if g.by_id[x].kind != "tee")
 

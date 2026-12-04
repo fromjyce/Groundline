@@ -190,6 +190,26 @@ def _control_loops(b: _Builder, n: int) -> None:
         ctrl = b.add("controller", tag=b._number(f"{letter}IC", 100, 900))
         b.edge(sensor, ctrl, "signal")
         b.edge(ctrl, cv, "signal")
+    # Q7 requires at least two control valves on a sheet.  Add a second control
+    # valve for control-loop bins even when the process line has only one gate.
+    if n:
+        control_valves = [v for v in b.nodes if b.kind(v) == "valve_control"]
+        if len(control_valves) < 2:
+            gate = next((v for v in b.nodes if b.kind(v) == "valve_gate"), None)
+            if gate is not None:
+                cv = gate
+                b.used.discard(b.nodes[cv].tag)
+                b.nodes[cv] = Node(
+                    id=cv,
+                    kind="valve_control",
+                    tag=b._number("CV", 300, 100),
+                    state="open",
+                )
+            else:
+                cand = [i for i, e in enumerate(b.edges) if e.kind == "process"]
+                if cand:
+                    cv = b.add("valve_control", state="open")
+                    b.split(pick(b.rng, cand), cv)
 
 
 def _has_signal(b: _Builder, n: str) -> bool:

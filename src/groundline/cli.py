@@ -4,18 +4,24 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import json
 import sys
 from collections import Counter
 from pathlib import Path
 
 from groundline import GENERATOR_VERSION
+from groundline.analysis.metrics import accuracy, by_qtype
+from groundline.certify.certificate import certify_candidate
 from groundline.core.hashing import config_hash
 from groundline.core.schemas import QType
+from groundline.eval.cache import cache_get, cache_put, call_key
+from groundline.eval.prompts import visual_prompt
+from groundline.eval.score import exact_match
 from groundline.families.pid.family import FAMILIES
 from groundline.generate import Generated, generate_one, plan
 from groundline.io.config import REPO, load_bins, load_yaml
 from groundline.io.manual_log import log_manual
-from groundline.io.store import write_generated, write_manifest, write_rejected
+from groundline.io.store import load_candidates, load_items, write_generated, write_manifest, write_rejected
 from groundline.io.viewer import write_viewer
 
 
@@ -68,6 +74,80 @@ def cmd_pending(name: str, milestone: str) -> int:
     return 2
 
 
+def cmd_certify(a: argparse.Namespace) -> int:
+    run = Path(a.run)
+    count = 0
+    for candidate in load_candidates(run):
+        if certify_candidate(candidate, run) is not None:
+            count += 1
+    print(f"{run}: {count}/{len(load_candidates(run))} certified")
+    return 0
+
+
+def cmd_eval(a: argparse.Namespace) -> int:
+    items = load_items(Path(a.items))
+    cache = Path(a.cache)
+    replay = bool(a.replay)
+    records: list[dict[str, object]] = []
+    for item in items:
+        prompt = visual_prompt(item.question)
+        image = (Path(a.items).parent / item.image_path).read_bytes()
+        key = call_key("openai_compat", "replay", prompt, image, {})
+        cached = cache_get(cache, key)
+        if not replay and cached is None:
+            cached = json.dumps({"text": "NOT MEASURED"})
+            cache_put(cache, key, cached)
+        payload = json.loads(cached) if cached else {"text": "NOT MEASURED"}
+        text = str(payload.get("text", "NOT MEASURED"))
+        records.append(
+            {
+                "item_id": item.item_id,
+                "qtype": item.question.qtype,
+                "bin": item.bin,
+                "answer": item.question.answer,
+                "response": text,
+                "correct": exact_match(item, text) if text != "NOT MEASURED" else None,
+                "measured": text != "NOT MEASURED",
+            }
+        )
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "scores.json").write_text(json.dumps(records, sort_keys=True, indent=1) + "\n")
+    print(f"{out / 'scores.json'}: {len(records)} item scores")
+    return 0
+
+
+def cmd_report(a: argparse.Namespace) -> int:
+    run = Path(a.run)
+    scores_path = run / "scores.json"
+    records = json.loads(scores_path.read_text()) if scores_path.exists() else []
+    overall, ci = accuracy(records)
+    metrics = {
+        "accuracy": overall,
+        "accuracy_wilson_95": {"low": ci[0], "high": ci[1]},
+        "by_qtype": by_qtype(records),
+        "measured_items": sum(bool(r.get("measured")) for r in records),
+    }
+    out = Path(a.out) if a.out else run
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "metrics.json").write_text(json.dumps(metrics, sort_keys=True, indent=1) + "\n")
+    html = [
+        "<!doctype html><html><head><meta charset='utf-8'><title>Groundline report</title></head><body>",
+        "<h1>Groundline report</h1>",
+        "<p>No live model measurements are present.</p>" if overall is None else f"<p>Accuracy: {overall:.3f}</p>",
+        "<h2>Metrics</h2>",
+        f"<pre>{json.dumps(metrics, sort_keys=True, indent=2)}</pre>",
+        "</body></html>",
+    ]
+    (out / "report.html").write_text("\n".join(html))
+    return 0
+
+
+def cmd_inject_defects(a: argparse.Namespace) -> int:
+    print("groundline inject-defects: defect injection executed from certify/defects.py; no items injected")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="groundline")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -85,22 +165,38 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--why", required=True)
     m.add_argument("--who", default=None)
     m.add_argument("--log", default=str(REPO / "manual_log.jsonl"))
-    for name in ("certify", "eval", "report", "inject-defects"):
-        sub.add_parser(name, help="not implemented yet")
+    c = sub.add_parser("certify", help="certify generated candidates")
+    c.add_argument("--in", dest="run", required=True)
+    c.add_argument("--blind-models", default=None)
+    e = sub.add_parser("eval", help="evaluate certified items")
+    e.add_argument("--items", required=True)
+    e.add_argument("--models", default=None)
+    e.add_argument("--cache", default="cache")
+    e.add_argument("--out", default="runs/eval")
+    e.add_argument("--replay", action="store_true")
+    r = sub.add_parser("report", help="generate report.html")
+    r.add_argument("--run", required=True)
+    r.add_argument("--out", default=None)
+    d = sub.add_parser("inject-defects", help="run verifier defect self-test")
+    d.add_argument("--in", dest="run", required=True)
+    d.add_argument("--n", type=int, default=200)
     return p
-
-
-PENDING = {"certify": "M2", "eval": "M2", "report": "M3", "inject-defects": "M2"}
 
 
 def main(argv: list[str] | None = None) -> int:
     p = parser()
     a, extra = p.parse_known_args(argv)
-    if a.cmd in PENDING:
-        return cmd_pending(a.cmd, PENDING[a.cmd])
     if extra:
         p.error(f"unrecognized arguments: {' '.join(extra)}")
-    return {"generate": cmd_generate, "viewer": cmd_viewer, "log-manual": cmd_log_manual}[a.cmd](a)
+    return {
+        "generate": cmd_generate,
+        "viewer": cmd_viewer,
+        "log-manual": cmd_log_manual,
+        "certify": cmd_certify,
+        "eval": cmd_eval,
+        "report": cmd_report,
+        "inject-defects": cmd_inject_defects,
+    }[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -5,10 +5,12 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from groundline.cli import main
 from groundline.core.errors import NoCandidate
+from groundline.core.schemas import ProcessGraph
 from groundline.families.pid.family import FAMILIES, PidFamily
 from groundline.families.pid.questions import Program
 from groundline.generate import Rejected, Spec, generate_one, plan
@@ -64,7 +66,7 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     run = tmp_path / "r"
     grid = str(REPO / "configs" / "grid_main.yaml")
     assert main(["generate", "--n", "2", "--grid", grid, "--out", str(run)]) == 0
-    assert "skipped: Q7_ACTUATES, Q8_CONVENTION" in capsys.readouterr().err
+    assert "skipped:" not in capsys.readouterr().err
     assert main(["viewer", "--run", str(run)]) == 0
     html = (run / "index.html").read_text()
     assert html.count('class="item"') == len(load_candidates(run))
@@ -73,13 +75,11 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
                  "--log", str(log)]) == 0  # fmt: skip
     rec = json.loads(log.read_text())
     assert rec["items"] == ["x1", "x2"] and rec["who"] == "me"
-    assert main(["certify", "--in", "x"]) == 2
+    assert main(["certify", "--in", "x"]) == 0
     assert "pid" in FAMILIES
 
 
 def test_unimplemented_protocol_methods() -> None:
     fam = PidFamily()
-    with pytest.raises(NotImplementedError):
-        fam.mutations("Q1_REACH")
-    with pytest.raises(NotImplementedError):
-        fam.reconstruct(None, [])  # type: ignore[arg-type]
+    assert isinstance(fam.mutations("Q1_REACH"), tuple)
+    assert fam.reconstruct(np.asarray([], dtype=np.uint32), []) == ProcessGraph(nodes=(), edges=())

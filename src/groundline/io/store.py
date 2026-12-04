@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from groundline.core.hashing import canonical_json
-from groundline.core.schemas import Candidate
+from groundline.core.schemas import Candidate, Item
 from groundline.generate import Generated, Rejected
 
 
@@ -44,3 +44,20 @@ def write_manifest(run: Path, manifest: dict[str, Any]) -> None:
 
 def load_candidates(run: Path) -> list[Candidate]:
     return [Candidate.model_validate_json(p.read_text()) for p in sorted((run / "candidates").glob("*/candidate.json"))]
+
+
+def write_item(run: Path, item: Item) -> None:
+    d = run / "items" / item.item_id
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "item.json").write_text(_dump(item))
+
+
+def write_rejection(run: Path, item_id: str, code: str, stage: str) -> None:
+    d = run / "rejects"
+    d.mkdir(parents=True, exist_ok=True)
+    rec = {"item_id": item_id, "code": code, "attempts": [], "stage": stage}
+    (d / f"{item_id}.json").write_text(_dump(rec))
+
+
+def load_items(run: Path) -> list[Item]:
+    return [Item.model_validate_json(p.read_text()) for p in sorted((run / "items").glob("*/item.json"))]

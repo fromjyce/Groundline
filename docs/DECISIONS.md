@@ -53,3 +53,5 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
   rare. Yield per size/bin is reported by generation (rejects), not hidden.
 - 2026-11-19 — Q1 "no" items are only drawn from pairs that are connected with all valves open, so the
   closed valve is what decides the answer (not a missing pipe).
+- 2026-12-04 — Live provider calls are optional and cached. Replay/evaluation produces
+  `NOT MEASURED` instead of fabricated scores when no cache or live configuration exists.
