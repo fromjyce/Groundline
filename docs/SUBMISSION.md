@@ -5,13 +5,13 @@ Update the bracketed parts with measured results before submitting. Limits are 1
 ## Challenge
 Visual Task Factory
 
-## Prototype Brief (1011 chars)
+## Prototype Brief (draft; replace with measured results before submission)
 
-Groundline generates process schematics (P&ID-style) from a typed graph with state (valve open/closed, flow direction, signal loops), asks typed questions (reachability, isolation set, upstream instrument, junction vs line-jump, inlet count, path, control-loop target, convention flip) and computes answers with graph solvers. No item ships without a certificate: unique answer; sufficient evidence, proven by rebuilding the graph from a flat-colour ID-buffer render at the exact resolution sent to the model and re-deriving the answer, plus gap, occlusion and label checks; necessary, via blind text-only models from two providers; sensitive, via a minimal-pair twin whose one state edit flips the answer. No LLM is used to verify answers. Models are scored by exact match, pair consistency and accuracy-vs-difficulty curves, separating perception from reasoning (graph-as-text baseline). A verifier self-test injects known defects. Why it matters: a missed isolation valve on a real plant is a safety failure.
+Groundline is an offline-first prototype for generating P&ID visual-understanding tasks. It samples typed process graphs, renders schematics with aligned ID buffers, and derives answers with graph solvers. The Q1 pilot can generate a candidate, validate visible evidence and a pixel-reconstructed answer, then store a paired opposite-answer twin only when its checks pass. An offline replay/report path preserves missing model results as unmeasured. This is a working prototype, not yet a full benchmark: live model comparisons, two-provider blind checks, complete mutation coverage, geometry-level defect injection, and submission assets remain outstanding. Its goal is to make visual reasoning evaluations reproducible and auditable rather than relying on model-graded answers.
 
-## Technology Stack (792 chars)
+## Technology Stack (draft)
 
-Python 3.11, uv. networkx (graph sampling, reachability, min-cut isolation via max-flow, cut enumeration). Custom grid layout + A* orthogonal router. svgwrite + cairosvg (visual render); Pillow + numpy + scipy.ndimage (aliasing-free ID-buffer render, pixel graph reconstruction, distance-transform separation checks). pydantic v2 schemas; typer CLI; JSONL + PNG artifact store with seeded, hash-reproducible generation. Model adapters: OpenAI-compatible, Anthropic and Google SDKs, with a response cache and offline --replay mode. Analysis: statsmodels (logistic D50 fits, McNemar), Wilson CIs, matplotlib, Jinja2 HTML report. Streamlit viewer for image / ID buffer / twin / certificate. Quality: pytest + hypothesis property tests, mypy --strict, ruff. Runs on CPU only; no database, no GPU.
+Python 3.11, uv, Pydantic, NumPy, Pillow, SciPy, PyYAML, and an OpenAI-compatible model adapter. The project includes deterministic graph sampling and solvers, a custom orthogonal layout/router, SVG/PNG rendering, pixel-aligned ID buffers, JSON artifacts, a response cache, and replay/report commands. Quality checks use pytest, Hypothesis, mypy, and Ruff. Current configured model provider: Groq via its OpenAI-compatible API; no credentials or live measurements are stored in the repository.
 
 ## GitHub Public Repository Link
 https://github.com/<you>/groundline

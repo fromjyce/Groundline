@@ -209,6 +209,7 @@ class Element(Frozen):
     ref: str
     role: Role
     variant: str | None = None
+    tag: str | None = None
 
 
 class Scene(Frozen):

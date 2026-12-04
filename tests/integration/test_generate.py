@@ -13,9 +13,9 @@ from groundline.core.errors import NoCandidate
 from groundline.core.schemas import ProcessGraph
 from groundline.families.pid.family import FAMILIES, PidFamily
 from groundline.families.pid.questions import Program
-from groundline.generate import Rejected, Spec, generate_one, plan
+from groundline.generate import Generated, Rejected, Spec, generate_one, plan
 from groundline.io.config import REPO, load_bins
-from groundline.io.store import load_candidates
+from groundline.io.store import load_candidates, write_generated, write_rejected
 
 
 def _files(run: Path) -> dict[str, bytes]:
@@ -62,6 +62,20 @@ def test_reject_records_every_attempt() -> None:
     assert isinstance(r, Rejected) and r.code == "NO_CANDIDATE" and len(r.attempts) == 12
 
 
+def test_generation_results_replace_stale_candidate_or_rejection(tmp_path: Path) -> None:
+    result = generate_one(PidFamily(), Spec("pid", "Q1_REACH", 0, 0, 1, load_bins()[0], 1536))
+    assert isinstance(result, Generated)
+    write_generated(tmp_path, result)
+
+    rejection = Rejected(item_id=result.candidate.item_id, code="NO_CANDIDATE", attempts=())
+    write_rejected(tmp_path, rejection)
+    assert load_candidates(tmp_path) == []
+
+    write_generated(tmp_path, result)
+    assert len(load_candidates(tmp_path)) == 1
+    assert not (tmp_path / "rejects" / f"{result.candidate.item_id}.json").exists()
+
+
 def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     run = tmp_path / "r"
     grid = str(REPO / "configs" / "grid_main.yaml")
@@ -75,7 +89,9 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
                  "--log", str(log)]) == 0  # fmt: skip
     rec = json.loads(log.read_text())
     assert rec["items"] == ["x1", "x2"] and rec["who"] == "me"
-    assert main(["certify", "--in", "x"]) == 0
+    with pytest.raises(ValueError, match="no candidates found"):
+        main(["certify", "--in", "x"])
+    assert main(["inject-defects", "--in", "x"]) == 2
     assert "pid" in FAMILIES
 
 

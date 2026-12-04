@@ -29,9 +29,13 @@ def write_generated(run: Path, g: Generated) -> None:
     (d / "image.png").write_bytes(g.png)
     (d / "idbuf.png").write_bytes(g.idbuf)
     (d / "scene.svg").write_text(g.svg)
+    (run / "rejects" / f"{g.candidate.item_id}.json").unlink(missing_ok=True)
 
 
 def write_rejected(run: Path, r: Rejected) -> None:
+    candidate_dir = run / "candidates" / r.item_id
+    for name in ("candidate.json", "image.png", "idbuf.png", "scene.svg"):
+        (candidate_dir / name).unlink(missing_ok=True)
     (run / "rejects").mkdir(parents=True, exist_ok=True)
     rec = {"item_id": r.item_id, "code": r.code, "attempts": list(r.attempts), "stage": "generate"}
     (run / "rejects" / f"{r.item_id}.json").write_text(_dump(rec))

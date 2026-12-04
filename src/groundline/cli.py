@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from groundline import GENERATOR_VERSION
+from groundline.adapters.dispatch import ProviderConfigurationError, invoke_model
 from groundline.analysis.metrics import accuracy, by_qtype
 from groundline.certify.certificate import certify_candidate
 from groundline.core.hashing import config_hash
@@ -20,6 +21,7 @@ from groundline.eval.score import exact_match
 from groundline.families.pid.family import FAMILIES
 from groundline.generate import Generated, generate_one, plan
 from groundline.io.config import REPO, load_bins, load_yaml
+from groundline.io.env import load_env
 from groundline.io.manual_log import log_manual
 from groundline.io.store import load_candidates, load_items, write_generated, write_manifest, write_rejected
 from groundline.io.viewer import write_viewer
@@ -76,40 +78,105 @@ def cmd_pending(name: str, milestone: str) -> int:
 
 def cmd_certify(a: argparse.Namespace) -> int:
     run = Path(a.run)
+    if run.name == "candidates":
+        run = run.parent
+    model_config = load_yaml(a.blind_models)
+    load_env(REPO / ".env")
     count = 0
-    for candidate in load_candidates(run):
-        if certify_candidate(candidate, run) is not None:
+    candidates = load_candidates(run)
+    if not candidates:
+        raise ValueError(f"{run}: no candidates found")
+    for candidate in candidates:
+        responses: dict[str, list[str]] = {}
+        configured_models = model_config.get("models", [])
+        blind_models = (
+            configured_models
+            if candidate.question.answer_type != "bool"
+            and len({str(m.get("provider", "openai_compat")) for m in configured_models}) >= 2
+            else []
+        )
+        for model in blind_models:
+            provider = str(model.get("provider", "openai_compat"))
+            response_list = responses.setdefault(provider, [])
+            for sample in range(3):
+                params = dict(model_config.get("defaults", {}).get("params", {}))
+                params.update(model.get("params", {}))
+                params["seed"] = sample
+                prompt = visual_prompt(candidate.question)
+                key = call_key(provider, str(model.get("model", "")), prompt, b"", params)
+                cached = cache_get(run / "cache" / "blind", key)
+                if cached is None:
+                    result = invoke_model(model, model_config.get("defaults", {}), prompt, b"")
+                    cached = json.dumps({"text": result.text}, sort_keys=True)
+                    cache_put(run / "cache" / "blind", key, cached)
+                response_list.append(str(json.loads(cached).get("text", "")))
+        if certify_candidate(candidate, run, responses) is not None:
             count += 1
-    print(f"{run}: {count}/{len(load_candidates(run))} certified")
+    print(f"{run}: {count}/{len(candidates)} candidates certified")
     return 0
 
 
 def cmd_eval(a: argparse.Namespace) -> int:
-    items = load_items(Path(a.items))
+    items_path = Path(a.items)
+    run = items_path.parent if items_path.name == "items" else items_path
+    items = load_items(run)
     cache = Path(a.cache)
     replay = bool(a.replay)
+    load_env(REPO / ".env")
+    baseline = a.baseline
+    model_config = load_yaml(a.models) if a.models else {"models": []}
     records: list[dict[str, object]] = []
     for item in items:
-        prompt = visual_prompt(item.question)
-        image = (Path(a.items).parent / item.image_path).read_bytes()
-        key = call_key("openai_compat", "replay", prompt, image, {})
-        cached = cache_get(cache, key)
-        if not replay and cached is None:
-            cached = json.dumps({"text": "NOT MEASURED"})
-            cache_put(cache, key, cached)
-        payload = json.loads(cached) if cached else {"text": "NOT MEASURED"}
-        text = str(payload.get("text", "NOT MEASURED"))
-        records.append(
-            {
-                "item_id": item.item_id,
-                "qtype": item.question.qtype,
-                "bin": item.bin,
-                "answer": item.question.answer,
-                "response": text,
-                "correct": exact_match(item, text) if text != "NOT MEASURED" else None,
-                "measured": text != "NOT MEASURED",
-            }
-        )
+        image = b"" if baseline in ("b1", "b2") else (run / item.image_path).read_bytes()
+        if baseline == "b2":
+            prompt = (
+                visual_prompt(item.question)
+                + "\nCanonical graph JSON:\n"
+                + json.dumps(item.graph.model_dump(mode="json"), sort_keys=True)
+            )
+        elif baseline == "b1":
+            prompt = visual_prompt(item.question)
+        else:
+            prompt = visual_prompt(item.question)
+        for model in model_config.get("models", []):
+            name = str(model.get("name", model.get("model", "unnamed")))
+            model_id = str(model.get("model", name))
+            provider = str(model.get("provider", "openai_compat"))
+            params = dict(model_config.get("defaults", {}).get("params", {}))
+            params.update(model.get("params", {}))
+            key = call_key(provider, model_id, prompt, image, params)
+            cached = cache_get(cache, key)
+            if cached is None and not replay:
+                defaults = model_config.get("defaults", {})
+                try:
+                    response = invoke_model(model, defaults, prompt, image)
+                except ProviderConfigurationError as exc:
+                    print(f"groundline eval: {exc}; add local endpoint/key values to .env", file=sys.stderr)
+                    return 2
+                payload = {
+                    "text": response.text,
+                    "input_tokens": response.input_tokens,
+                    "output_tokens": response.output_tokens,
+                    "latency_ms": response.latency_ms,
+                }
+                cached = json.dumps(payload, sort_keys=True)
+                cache_put(cache, key, cached)
+            payload = json.loads(cached) if cached else {"text": "NOT MEASURED"}
+            text = str(payload.get("text", "NOT MEASURED"))
+            records.append(
+                {
+                    "item_id": item.item_id,
+                    "model": name,
+                    "provider": provider,
+                    "baseline": baseline,
+                    "qtype": item.question.qtype,
+                    "bin": item.bin,
+                    "answer": item.question.answer,
+                    "response": text,
+                    "correct": exact_match(item, text) if text != "NOT MEASURED" else None,
+                    "measured": text != "NOT MEASURED",
+                }
+            )
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "scores.json").write_text(json.dumps(records, sort_keys=True, indent=1) + "\n")
@@ -126,6 +193,10 @@ def cmd_report(a: argparse.Namespace) -> int:
         "accuracy": overall,
         "accuracy_wilson_95": {"low": ci[0], "high": ci[1]},
         "by_qtype": by_qtype(records),
+        "by_bin": {
+            str(bin_id): accuracy([r for r in records if r.get("bin") == bin_id])[0]
+            for bin_id in sorted({int(r["bin"]) for r in records if "bin" in r})
+        },
         "measured_items": sum(bool(r.get("measured")) for r in records),
     }
     out = Path(a.out) if a.out else run
@@ -144,8 +215,7 @@ def cmd_report(a: argparse.Namespace) -> int:
 
 
 def cmd_inject_defects(a: argparse.Namespace) -> int:
-    print("groundline inject-defects: defect injection executed from certify/defects.py; no items injected")
-    return 0
+    return cmd_pending("inject-defects", "M2")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -167,17 +237,18 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--log", default=str(REPO / "manual_log.jsonl"))
     c = sub.add_parser("certify", help="certify generated candidates")
     c.add_argument("--in", dest="run", required=True)
-    c.add_argument("--blind-models", default=None)
+    c.add_argument("--blind-models", default=str(REPO / "configs" / "models.yaml"))
     e = sub.add_parser("eval", help="evaluate certified items")
     e.add_argument("--items", required=True)
-    e.add_argument("--models", default=None)
+    e.add_argument("--models", default=str(REPO / "configs" / "models.yaml"))
     e.add_argument("--cache", default="cache")
     e.add_argument("--out", default="runs/eval")
     e.add_argument("--replay", action="store_true")
+    e.add_argument("--baseline", choices=["b0", "b1", "b2", "b3", "b4"], default="b0")
     r = sub.add_parser("report", help="generate report.html")
     r.add_argument("--run", required=True)
     r.add_argument("--out", default=None)
-    d = sub.add_parser("inject-defects", help="run verifier defect self-test")
+    d = sub.add_parser("inject-defects", help="planned verifier geometry self-test")
     d.add_argument("--in", dest="run", required=True)
     d.add_argument("--n", type=int, default=200)
     return p

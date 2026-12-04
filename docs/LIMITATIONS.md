@@ -17,8 +17,23 @@ what, evidence (command), status.
   FreeType/zlib builds could still differ across platforms; untested.
 - 2026-11-19 — `Family` protocol (families/base.py) still imports `Hints` and `Program` from the pid
   family; move them to `families/base.py` before the transit family (Tier 2).
-- 2026-12-04 — Live M0/model evidence is not yet measured. `configs/models.yaml` has no models and
-  no API keys are configured, so no accuracy, Wilson interval, or GO/NO-GO table is claimed.
-- 2026-12-04 — The offline certifier implements uniqueness, visibility, basic glyph/label checks,
-  blind-check interfaces, and pixel-only reconstruction. Full separation distance transforms,
-  production blind-provider calls, and the 95% defect self-test have not been measured.
+- 2026-12-04 — **Live M0/model evidence is not measured.** One Groq vision model is configured, but
+  local credentials are absent and no model call has been made. Three-model comparison and GO/NO-GO
+  remain blocked; the offline replay has 0 measured responses.
+- 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
+  for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
+  is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
+  broader adversarial tests before treating every P&ID question type as fully certified.
+- 2026-12-04 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
+  samples from two distinct providers. Only one provider is configured, so those candidates reject
+  as `NECESSITY_UNTESTED`. Boolean items use the paired opposite-answer construction.
+- 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
+  and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
+  through the full twin requirement.
+- 2026-12-04 — **The defect CLI is not a geometry self-test.** Its current injection alters ID-buffer
+  pixels instead of editing scene geometry and re-rendering, so `inject-defects` now exits as
+  not implemented rather than emitting misleading rates. Do not treat the helper as evidence for
+  the SPEC §7.5 95% target; that experiment remains unmeasured.
+- 2026-12-04 — **Full pilot and submission packaging remain incomplete.** No visual model accuracy,
+  contamination estimate, set-level blind accuracy, 640-item certified dataset, video, or deck has
+  been produced.

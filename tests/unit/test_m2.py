@@ -6,14 +6,15 @@ from numpy.typing import NDArray
 from groundline.analysis.metrics import accuracy, by_qtype, wilson
 from groundline.certify.defects import inject_defect, summarize
 from groundline.certify.necessity import check_necessity
+from groundline.certify.pixelgraph import reconstruct
 from groundline.certify.sensitivity import check_sensitive, try_mutations
-from groundline.certify.sufficiency import reconstruct
 from groundline.certify.uniqueness import check_unique
-from groundline.core.schemas import Edge, Node, ProcessGraph, Question
+from groundline.core.schemas import Edge, Element, Node, ProcessGraph, Question
 from groundline.eval.cache import cache_get, cache_put, call_key
 from groundline.eval.parse import parse_answer
 from groundline.eval.prompts import format_answer, text_prompt, visual_prompt
 from groundline.eval.score import exact_match, set_f1
+from groundline.families.pid.answers import answer_question
 from groundline.families.pid.mutations import q1_toggle, q5_toggle_inlet, q7_repoint
 
 
@@ -77,10 +78,24 @@ def test_uniqueness_and_necessity() -> None:
         program="reach(IN-100,OUT-500)",
     )
     assert check_unique(question, graph).passed
-    assert check_necessity(question, ["yes", "yes", "yes"]).passed
+    assert answer_question(graph, question) is True
+    assert check_necessity(
+        question,
+        {"provider_a": ["ANSWER: no"] * 3, "provider_b": ["ANSWER: no"] * 3},
+    ).passed
+    leaked = check_necessity(
+        question,
+        {"provider_a": ["ANSWER: yes"] * 3, "provider_b": ["ANSWER: no"] * 3},
+    )
+    assert not leaked.passed and leaked.code == "BLIND_LEAK"
+    untested = check_necessity(question, {"provider_a": ["ANSWER: no"] * 3})
+    assert not untested.passed and untested.code == "NECESSITY_UNTESTED"
 
     tag_question = question.model_copy(update={"qtype": "Q3_UPSTREAM_INSTR", "answer_type": "tag", "answer": "PT-123"})
-    assert not check_necessity(tag_question, ["PT-123", "PT-123", "PT-123"]).passed
+    assert check_necessity(
+        tag_question,
+        {"provider_a": ["ANSWER: PT-456"] * 3, "provider_b": ["ANSWER: PT-456"] * 3},
+    ).passed
 
 
 def test_sensitivity_mutations_and_defects(tmp_path) -> None:
@@ -103,15 +118,28 @@ def test_sensitivity_mutations_and_defects(tmp_path) -> None:
 
     ids: NDArray[np.uint32] = np.ones((5, 5), dtype=np.uint32)
     ids[2, 2] = 7
-    for defect in ("occlude", "shrink", "delete", "merge", "label_overlap"):
-        assert inject_defect(ids, 7, defect).shape == ids.shape
+    for defect in ("occlude", "shrink", "delete", "label_overlap"):
+        assert inject_defect(ids, 7, defect, paired_id=1).shape == ids.shape
+    assert inject_defect(ids, 7, "merge", paired_id=1).shape == ids.shape
     assert summarize({"merge": True, "delete": True}) == {"delete": 1.0, "merge": 1.0}
 
 
 def test_reconstruct_and_metrics(tmp_path) -> None:
     ids = np.ones((3, 3), dtype=np.uint32)
     result = reconstruct(ids, [])
-    assert result["nodes"] == []
+    assert result.nodes == () and result.edges == ()
+    ids = np.zeros((3, 7), dtype=np.uint32)
+    ids[1, 0] = 1
+    ids[1, 1:6] = 2
+    ids[1, 6] = 3
+    roles = [
+        Element(id=1, ref="n1", role="node", variant="source"),
+        Element(id=2, ref="e1", role="pipe"),
+        Element(id=3, ref="n2", role="node", variant="sink"),
+    ]
+    pixel_graph = reconstruct(ids, roles)
+    assert {node.ref for node in pixel_graph.nodes} == {"n1", "n2"}
+    assert pixel_graph.edges[0].endpoints == ("n1", "n2")
     assert wilson(1, 2)[0] >= 0.0
     records = [
         {"measured": True, "correct": True, "qtype": "Q1_REACH"},

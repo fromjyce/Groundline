@@ -42,6 +42,15 @@ def decode(png: bytes) -> NDArray[np.uint32]:
     return ((a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]).astype(np.uint32)
 
 
+def encode_array_png(ids: NDArray[np.uint32]) -> bytes:
+    """Encode an ID array to RGB24 PNG without changing its pixel dimensions."""
+    rgb = np.stack(
+        ((ids >> 16) & 255, (ids >> 8) & 255, ids & 255),
+        axis=-1,
+    ).astype(np.uint8)
+    return png_bytes(Image.fromarray(rgb, "RGB"))
+
+
 def false_colour(ids: NDArray[np.uint32]) -> bytes:
     """Human-viewable ID buffer: each id gets a stable pseudo-random colour, background white."""
     h = (ids * np.uint32(2654435761)) & np.uint32(0xFFFFFF)

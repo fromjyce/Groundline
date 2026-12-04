@@ -15,6 +15,7 @@ ReasonCode = Literal[
     "LABEL_COLLISION",
     "TINY_ELEMENT",
     "NO_CANDIDATE",
+    "NECESSITY_UNTESTED",
 ]
 
 

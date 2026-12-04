@@ -4,17 +4,15 @@
 # `params` is passed through verbatim to chat.completions.create (some reasoning models reject
 # temperature, or want max_completion_tokens instead of max_tokens).
 defaults:
-  base_url_env: OPENAI_COMPAT_BASE_URL
-  api_key_env: OPENAI_COMPAT_API_KEY
+  base_url_env: GROQ_BASE_URL
+  api_key_env: GROQ_API_KEY
   max_image_px: 1536
   params:
-    temperature: 0
-    max_tokens: 2048
+    temperature: 0.1
+    max_completion_tokens: 512
 
-models: []
-# Example shape (replace with the organiser-provided model names):
-#  - name: model-a            # short label used in tables
-#    model: provider/model-id # id passed to the API
-#  - name: model-b
-#    model: provider/model-id
+models:
+  - name: groq-qwen3.8-27b
+    provider: openai_compat
+    model: qwen/qwen3.8-27b
 #    params: {max_completion_tokens: 4096}   # overrides defaults.params entirely

@@ -71,12 +71,15 @@ def _pipes(g: ProcessGraph, L: Layout) -> tuple[list[Draft], list[Draft]]:
         pieces, arcs = hop_pieces(pts, hops.get(e.id, []), HOP_R, S.LW)
         pieces = [q for p in pieces for q in gap_pieces(p, gaps.get(e.id, []))]
         if e.kind == "signal":
+            dashed = dashes(pieces, 5, 3.5)
+            if pieces and pieces[-1][-1] == pts[-1] and dashed and dashed[-1][-1] != pts[-1]:
+                dashed.append([dashed[-1][-1], pts[-1]])
             pipes.append(
                 (
                     "signal",
                     e.id,
                     None,
-                    [Polyline(points=tuple(p), width=1.3) for p in dashes(pieces, 5, 3.5)],
+                    [Polyline(points=tuple(p), width=1.3) for p in dashed],
                 )
             )
         else:
@@ -159,7 +162,7 @@ def drafts(g: ProcessGraph, L: Layout) -> tuple[list[Draft], float, float]:
         nd = g.by_id[p.node_id]
         glyph, label = _node(g, p) if nd.kind != "tee" else ([], [])
         if nd.kind == "tee":
-            dots.append(("dot", nd.id, None, S.g_dot(*_center((p.x, p.y)))))
+            dots.append(("dot", nd.id, "tee", S.g_dot(*_center((p.x, p.y)))))
             continue
         variant = nd.kind + (f":{nd.state}" if nd.state else "")
         nodes.append(("node", nd.id, variant, glyph))
@@ -177,6 +180,7 @@ def build_scene(g: ProcessGraph, L: Layout, long_side: int = LONG_SIDE) -> Scene
     s = long_side / max(w, h)
     elements, geometry = [], {}
     for i, (role, ref, variant, prims) in enumerate(ds, start=1):
-        elements.append(Element(id=i, ref=ref, role=role, variant=variant))
+        tag = g.by_id[ref].tag if role == "node" else None
+        elements.append(Element(id=i, ref=ref, role=role, variant=variant, tag=tag))
         geometry[i] = tuple(scale(p, s) for p in prims)
     return Scene(width_px=round(w * s), height_px=round(h * s), elements=tuple(elements), geometry=geometry)

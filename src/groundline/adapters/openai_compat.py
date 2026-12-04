@@ -34,10 +34,14 @@ def call_openai_compat(
                     },
                     {
                         "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}},
-                        ],
+                        "content": (
+                            [{"type": "text", "text": prompt}]
+                            if not png
+                            else [
+                                {"type": "text", "text": prompt},
+                                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}},
+                            ]
+                        ),
                     },
                 ],
                 **cast(dict[str, Any], params),
