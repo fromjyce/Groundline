@@ -1,0 +1,251 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from groundline.certify.certificate import certify_candidate
+from groundline.certify.defects import inject_defect
+from groundline.certify.pixelgraph import reconstruct
+from groundline.certify.sufficiency import check_sufficiency
+from groundline.certify.uniqueness import check_unique
+from groundline.cli import main
+from groundline.core.errors import RouteFail
+from groundline.core.schemas import Edge, Node, ProcessGraph, Question
+from groundline.families.pid.answers import answer_question
+from groundline.families.pid.family import PidFamily
+from groundline.families.pid.mutations import q5_toggle_inlet, q7_repoint
+from groundline.generate import Generated, Spec, generate_one
+from groundline.io.config import load_bins
+from groundline.io.store import load_items, write_generated, write_rejection
+from groundline.render.idbuffer import decode, encode_array_png
+
+
+@pytest.fixture
+def generated_q1() -> Generated:
+    result = generate_one(
+        PidFamily(),
+        Spec("pid", "Q1_REACH", 0, 0, 1, load_bins()[0], 1536),
+    )
+    assert isinstance(result, Generated)
+    return result
+
+
+def test_certification_writes_only_a_passing_base_and_twin(tmp_path: Path, generated_q1: Generated) -> None:
+    write_generated(tmp_path, generated_q1)
+    write_rejection(tmp_path, generated_q1.candidate.item_id, "OLD_REJECTION", "certify")
+
+    item = certify_candidate(generated_q1.candidate, tmp_path)
+
+    assert item is not None and item.certificate.passed
+    assert not (tmp_path / "rejects" / f"{item.item_id}.json").exists()
+    items = load_items(tmp_path)
+    assert len(items) == 2
+    twin = next(stored for stored in items if stored.twin_of == item.item_id)
+    assert twin.question.text == item.question.text
+    assert twin.question.answer is not item.question.answer
+    assert twin.certificate.passed
+    for stored in items:
+        assert (tmp_path / stored.image_path).is_file()
+        assert (tmp_path / stored.idbuf_path).is_file()
+
+    scores_dir = tmp_path / "eval"
+    assert (
+        main(
+            [
+                "eval",
+                "--items",
+                str(tmp_path / "items"),
+                "--cache",
+                str(tmp_path / "cache"),
+                "--out",
+                str(scores_dir),
+                "--replay",
+            ]
+        )
+        == 0
+    )
+    records = json.loads((scores_dir / "scores.json").read_text())
+    assert len(records) == 2
+    assert all(record["measured"] is False for record in records)
+
+
+def test_certification_rejects_missing_candidate_image(tmp_path: Path, generated_q1: Generated) -> None:
+    write_generated(tmp_path, generated_q1)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is not None
+    assert len(load_items(tmp_path)) == 2
+    missing_image = generated_q1.candidate.model_copy(update={"image_path": "missing/image.png"})
+
+    assert certify_candidate(missing_image, tmp_path) is None
+    assert load_items(tmp_path) == []
+    rejection = tmp_path / "rejects" / f"{missing_image.item_id}.json"
+    assert '"OCCLUDED"' in rejection.read_text()
+
+
+def test_twin_layout_failure_rejects_candidate_without_aborting(
+    tmp_path: Path,
+    generated_q1: Generated,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_generated(tmp_path, generated_q1)
+
+    def fail_layout(*args: object, **kwargs: object) -> None:
+        raise RouteFail("forced twin layout failure")
+
+    monkeypatch.setattr(PidFamily, "layout", fail_layout)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is None
+    assert load_items(tmp_path) == []
+
+
+def test_sufficiency_detects_deleted_evidence_pixels(generated_q1: Generated) -> None:
+    family = PidFamily()
+    candidate = generated_q1.candidate
+    scene = family.scene(candidate.graph, candidate.layout, max(candidate.render_px))
+    assert check_sufficiency(
+        scene,
+        generated_q1.idbuf,
+        candidate.question.evidence,
+        candidate.graph,
+        candidate.question,
+    ).passed
+
+    evidence_ref = candidate.question.evidence[0]
+    target = next(element for element in scene.elements if element.ref == evidence_ref)
+    damaged = inject_defect(decode(generated_q1.idbuf), target.id, "delete")
+    result = check_sufficiency(
+        scene,
+        encode_array_png(damaged),
+        candidate.question.evidence,
+        candidate.graph,
+        candidate.question,
+    )
+    assert not result.passed
+    assert result.code in {"OCCLUDED", "TINY_ELEMENT"}
+
+
+def test_signal_dashes_reach_their_pixel_reconstructed_ports() -> None:
+    result = generate_one(PidFamily(), Spec("pid", "Q1_REACH", 1, 0, 7, load_bins()[1], 1536))
+    assert isinstance(result, Generated)
+    scene = PidFamily().scene(
+        result.candidate.graph,
+        result.candidate.layout,
+        max(result.candidate.render_px),
+    )
+    graph = reconstruct(decode(result.idbuf), scene.elements)
+    reconstructed_edges = {edge.ref: set(edge.endpoints) for edge in graph.edges}
+    for edge in result.candidate.graph.edges:
+        if edge.kind == "signal":
+            assert reconstructed_edges[edge.id] == {edge.u, edge.v}
+
+
+def test_solver_answers_cover_supported_question_programs() -> None:
+    graph = ProcessGraph(
+        nodes=(
+            Node(id="n1", kind="source", tag="IN-100"),
+            Node(id="n2", kind="instrument", tag="PT-200"),
+            Node(id="n3", kind="valve_gate", tag="XV-300", state="open"),
+            Node(id="n4", kind="sink", tag="OUT-500"),
+        ),
+        edges=(
+            Edge(id="e1", u="n1", v="n2", kind="process"),
+            Edge(id="e2", u="n2", v="n3", kind="process"),
+            Edge(id="e3", u="n3", v="n4", kind="process"),
+        ),
+    )
+    cases = (
+        ("Q1_REACH", "bool", "reach(IN-100,OUT-500)", True),
+        ("Q2_ISOLATE", "tag_set", "isolate(OUT-500)", ("XV-300",)),
+        ("Q3_UPSTREAM_INSTR", "tag", "first_upstream(OUT-500,PT)", "PT-200"),
+        ("Q5_COUNT_INLETS", "int", "count_in(OUT-500)", 1),
+        ("Q6_PATH", "tag_seq", "path(IN-100,OUT-500)", ("IN-100", "PT-200", "XV-300", "OUT-500")),
+    )
+    for qtype, answer_type, program, expected in cases:
+        question = Question(
+            qtype=qtype,  # type: ignore[arg-type]
+            text="Read the P&ID.",
+            answer_type=answer_type,  # type: ignore[arg-type]
+            answer=expected,
+            evidence=("n1", "n4"),
+            program=program,
+        )
+        assert answer_question(graph, question) == expected
+
+    tee_graph = ProcessGraph(
+        nodes=(
+            Node(id="a", kind="source", tag="IN-1"),
+            Node(id="t", kind="tee", tag="TEE-1"),
+            Node(id="b", kind="sink", tag="OUT-1"),
+        ),
+        edges=(
+            Edge(id="p1", u="a", v="t", kind="process"),
+            Edge(id="p2", u="t", v="b", kind="process"),
+        ),
+    )
+    connected = Question(
+        qtype="Q4_CONNECTED_AT",
+        text="Are the lines connected?",
+        answer_type="bool",
+        answer=True,
+        evidence=("p1", "p2", "t"),
+        program="connected(out(IN-1),in(OUT-1))",
+    )
+    assert answer_question(tee_graph, connected) is True
+
+    control_graph = ProcessGraph(
+        nodes=(
+            Node(id="c", kind="controller", tag="PIC-10"),
+            Node(id="v", kind="valve_control", tag="CV-10", state="open"),
+        ),
+        edges=(Edge(id="sig", u="c", v="v", kind="signal"),),
+    )
+    actuates = Question(
+        qtype="Q7_ACTUATES",
+        text="Which valve is controlled?",
+        answer_type="tag",
+        answer="CV-10",
+        evidence=("c", "sig", "v"),
+        program="actuates(PIC-10)",
+    )
+    assert answer_question(control_graph, actuates) == "CV-10"
+    assert check_unique(connected.model_copy(update={"answer": False}), tee_graph).code == "NONUNIQUE"
+
+
+def test_q5_and_q7_mutations_flip_answers() -> None:
+    q5_graph = ProcessGraph(
+        nodes=(
+            Node(id="s1", kind="source", tag="IN-1"),
+            Node(id="s2", kind="source", tag="IN-2"),
+            Node(id="tank", kind="tank", tag="TK-1"),
+        ),
+        edges=(Edge(id="in1", u="s1", v="tank", kind="process"),),
+    )
+    count_question = Question(
+        qtype="Q5_COUNT_INLETS",
+        text="How many inlets?",
+        answer_type="int",
+        answer=1,
+        evidence=("tank", "in1"),
+        program="count_in(TK-1)",
+    )
+    q5_twin = q5_toggle_inlet(q5_graph, count_question)
+    assert answer_question(q5_twin, count_question) == 2
+
+    q7_graph = ProcessGraph(
+        nodes=(
+            Node(id="c", kind="controller", tag="PIC-1"),
+            Node(id="v1", kind="valve_control", tag="CV-1", state="open"),
+            Node(id="v2", kind="valve_control", tag="CV-2", state="open"),
+        ),
+        edges=(Edge(id="sig", u="c", v="v1", kind="signal"),),
+    )
+    control_question = Question(
+        qtype="Q7_ACTUATES",
+        text="Which valve is actuated?",
+        answer_type="tag",
+        answer="CV-1",
+        evidence=("c", "sig", "v1"),
+        program="actuates(PIC-1)",
+    )
+    q7_twin = q7_repoint(q7_graph, control_question)
+    assert answer_question(q7_twin, control_question) == "CV-2"

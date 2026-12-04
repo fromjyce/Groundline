@@ -1,0 +1,6 @@
+# Pilot grid (M2): every implemented qtype × all 5 bins × 4 items. `generate --n` overrides the total
+# (items are dealt round-robin over cells).
+family: pid
+qtypes: [Q1_REACH, Q2_ISOLATE, Q3_UPSTREAM_INSTR, Q4_CONNECTED_AT, Q5_COUNT_INLETS, Q6_PATH]
+bins: [0, 1, 2, 3, 4]
+per_cell: 4

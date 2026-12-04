@@ -1,0 +1,2 @@
+# Render settings. long_side_px is the exact pixel size sent to models (CLAUDE.md non-negotiable 8).
+long_side_px: 1536

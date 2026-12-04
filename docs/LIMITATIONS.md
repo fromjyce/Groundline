@@ -1,0 +1,39 @@
+# Limitations
+
+Things not done to spec, or measured weaknesses, with what was done instead. Each entry: date,
+what, evidence (command), status.
+
+- 2026-11-19 — **Q2 isolation yield at the bin extremes.** `groundline generate --n 100 --grid
+  configs/grid_main.yaml --seed 1` rejected 4/100 items, all `Q2_ISOLATE` with `NO_CANDIDATE` after 12
+  graph attempts (b0 sizes 2–4, b4 size 4). Bin-0 sheets are too small to contain a *unique* 2–4 valve
+  isolation; any two valves in series make the cut non-unique. Rejects are kept in `rejects/` with
+  per-attempt reasons. Options for M2/M3: restrict Q2 sizes per bin, or accept and report the gap.
+- 2026-11-19 — **Label size at high bins.** Nominal tag font at 1536 px long side: bin 3 min 8.1 px,
+  bin 4 min 7.6 px (2/19 sheets < 8 px; glyph height is smaller than nominal size). SPEC §7.2's
+  `min_label_px = 8` check (M2) will reject some bin-3/4 sheets as `LABEL_COLLISION`/`TINY_ELEMENT`
+  candidates. Cause: wide band layouts scaled down to 1536 px. Not tuned in M1; measure in the M2 pilot.
+- 2026-11-19 — **Not cross-platform byte-identical yet.** Determinism is verified on one machine
+  (macOS arm64, Pillow from uv.lock). Pillow's bundled font removes the system-font dependency, but
+  FreeType/zlib builds could still differ across platforms; untested.
+- 2026-11-19 — `Family` protocol (families/base.py) still imports `Hints` and `Program` from the pid
+  family; move them to `families/base.py` before the transit family (Tier 2).
+- 2026-12-04 — **Live M0/model evidence is not measured.** One Groq vision model is configured, but
+  local credentials are absent and no model call has been made. Three-model comparison and GO/NO-GO
+  remain blocked; the offline replay has 0 measured responses.
+- 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
+  for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
+  is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
+  broader adversarial tests before treating every P&ID question type as fully certified.
+- 2026-12-04 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
+  samples from two distinct providers. Only one provider is configured, so those candidates reject
+  as `NECESSITY_UNTESTED`. Boolean items use the paired opposite-answer construction.
+- 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
+  and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
+  through the full twin requirement.
+- 2026-12-04 — **The defect CLI is not a geometry self-test.** Its current injection alters ID-buffer
+  pixels instead of editing scene geometry and re-rendering, so `inject-defects` now exits as
+  not implemented rather than emitting misleading rates. Do not treat the helper as evidence for
+  the SPEC §7.5 95% target; that experiment remains unmeasured.
+- 2026-12-04 — **Full pilot and submission packaging remain incomplete.** No visual model accuracy,
+  contamination estimate, set-level blind accuracy, 640-item certified dataset, video, or deck has
+  been produced.
