@@ -17,16 +17,19 @@ what, evidence (command), status.
   FreeType/zlib builds could still differ across platforms; untested.
 - 2026-11-19 — `Family` protocol (families/base.py) still imports `Hints` and `Program` from the pid
   family; move them to `families/base.py` before the transit family (Tier 2).
-- 2026-12-04 — **Live M0/model evidence is not measured.** One Groq vision model is configured, but
-  local credentials are absent and no model call has been made. Three-model comparison and GO/NO-GO
-  remain blocked; the offline replay has 0 measured responses.
+- 2026-12-05 — **Live model evidence is only a narrow smoke test.** One Groq model scored 3/6 on
+  three certified Q1 base/twin pairs (bins 0–2), with 0/3 pairs both correct and 0/3 answer-flip
+  consistency under the current prompt. The 95% Wilson interval is 18.8–81.2%; this is not a
+  representative model estimate. The three-model M0 comparison and go/no-go remain blocked.
 - 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
   for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
   is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
   broader adversarial tests before treating every P&ID question type as fully certified.
-- 2026-12-04 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
+- 2026-12-05 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
   samples from two distinct providers. Only one provider is configured, so those candidates reject
-  as `NECESSITY_UNTESTED`. Boolean items use the paired opposite-answer construction.
+  as `NECESSITY_UNTESTED`. The single-model B1 pilot has one response per item and is exploratory,
+  not a substitute for that certificate check. Boolean items use the paired opposite-answer
+  construction; the live model did not flip its answer on the three tested pairs.
 - 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
   and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
   through the full twin requirement.
