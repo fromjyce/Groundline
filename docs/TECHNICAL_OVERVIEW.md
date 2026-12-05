@@ -17,11 +17,12 @@ pixel-aligned ID buffer, then re-runs the solver. This makes the reference answe
 avoids LLM-based answer verification.
 
 The repository has a working generation engine, an offline Q1 base/twin certification smoke path,
-and a first live one-model Q1 pilot. That pilot scored 3/6 exact-match with 0/3 answer-flip
-consistency, so it is evidence of a current limitation, not a representative accuracy estimate.
-Groundline is **not yet a complete, validated benchmark**: non-boolean blind checks require another
-provider, several question types lack twin mutations, and the geometry-level verifier self-test is
-not implemented.
+a first live one-model Q1 pilot, and a predeclared multi-seed Q1 generation sweep. The first live
+pilot scored 3/6 exact-match with 0/3 answer-flip consistency, so it is evidence of a current
+limitation, not a representative accuracy estimate. Groundline is **not yet a complete, validated
+benchmark**: non-boolean blind checks require another provider, several question types lack twin
+mutations, bin 4 yielded no certified Q1 items in the current sweep, and the geometry-level
+verifier check is positive-only preliminary evidence.
 
 ## 2. Challenge fit and judging
 
@@ -73,7 +74,7 @@ stronger than describing every planned question type as already certified.
 | What the evaluator is looking for | Best evidence in the demo/submission | Current Groundline position |
 |---|---|---|
 | Implementation and repeatability | Run generation and certification; show the saved task artifacts and the exact offline replay command. | Generation and a narrow Q1 base/twin smoke path work; clean-checkout walkthrough should still be rehearsed. |
-| Validity and validation evidence | Show the solver-derived answer, the aligned ID buffer, a passing certificate, a rejection reason, and tests/logs. | Q1 offline evidence exists; multi-provider necessity and geometry-level defect detection are incomplete. |
+| Validity and validation evidence | Show the solver-derived answer, the aligned ID buffer, a passing certificate, a rejection reason, and tests/logs. | Q1 offline evidence and a preliminary geometry-mutant check exist; multi-provider necessity and general defect validation remain incomplete. |
 | Task quality, novelty, meaningful variation | Contrast different visual relations and graph structures; show a twin where one visible state change flips the answer. | Several question programs exist, but only a subset has answer-flipping mutation support and certified coverage. |
 | Findings on model strengths and weaknesses | Show actual cached responses, score denominators, results by task type/difficulty, and failures. | One narrow Q1 pilot is measured; multi-model and broader task findings remain the largest gap. |
 | Practical impact and clarity | Explain why topology/state-reading errors matter in process diagrams; keep the example and limits understandable. | Application story is available; avoid implying industrial deployment or safety validation. |
@@ -173,7 +174,7 @@ modules owning filesystem and network side effects:
 | Graph reasoning | `graph/solvers.py`, `families/pid/answers.py` | Deterministic solvers produce typed answers from graph structure and state, independent of evaluated models. |
 | Layout and routing | `families/pid/layout.py`, `layout/grid.py`, `layout/router.py` | Place graph nodes and route orthogonal connections; bounded routing retries surface failures rather than silently accepting broken layouts. |
 | Scene and rendering | `families/pid/scene.py`, `families/pid/symbols.py`, `families/pid/legend.py`, `render/geometry.py`, `render/raster.py`, `render/idbuffer.py`, `render/svg.py` | Build shared geometry, then emit the visual PNG, flat-colour ID buffer, and SVG inspection artifact. |
-| Certification | `certify/uniqueness.py`, `sufficiency.py`, `pixelgraph.py`, `necessity.py`, `sensitivity.py`, `certificate.py`, `defects.py` | Check answer uniqueness, evidence visibility and pixel round-trip, blind necessity responses, and answer-flipping twins. The defect module does not currently provide the SPEC-required geometry injection experiment. |
+| Certification | `certify/uniqueness.py`, `sufficiency.py`, `pixelgraph.py`, `necessity.py`, `sensitivity.py`, `certificate.py`, `defects.py` | Check answer uniqueness, evidence visibility and pixel round-trip, blind necessity responses, answer-flipping twins, and controlled geometry mutations. The mutation check is preliminary, positive-only evidence, not proof of the SPEC target. |
 | Model evaluation | `eval/prompts.py`, `parse.py`, `score.py`, `cache.py`; `adapters/*` | Build typed prompts, parse the final answer line, exact-score responses, hash/cache calls, and route to OpenAI-compatible, Anthropic, or Google adapters. Only one Groq model is configured for this run. |
 | CLI and persistence | `cli.py`, `io/config.py`, `io/env.py`, `io/store.py`, `io/manual_log.py` | CLI orchestration; YAML and local `.env` loading; deterministic JSON/image artifact writes; manual intervention logging. Network and disk effects are kept out of the pure generator. |
 | Analysis and demo | `analysis/metrics.py`, `io/viewer.py`, `cli.py report` | Wilson accuracy intervals, qtype/bin accuracy summaries, a static interactive run viewer, and a basic HTML/JSON report. Full curves, D50 fitting, pair statistics, and perception-gap analysis are not implemented. |
@@ -208,10 +209,11 @@ uv run groundline report --run runs/<fresh-run>
 uv run groundline eval --items runs/<fresh-run>/items --models configs/models.yaml --cache runs/<fresh-run>/cache --out runs/<fresh-run> --replay
 ```
 
-`generate`, `certify`, `viewer`, `eval`, `report`, and `log-manual` have CLI paths. The
-`inject-defects` command is explicitly a not-implemented milestone stub, not a measured
-verification experiment. Run outputs under `runs/` are ignored by Git; commit only deliberately
-selected public sample artifacts after checking that they contain no secrets.
+`generate`, `certify`, `viewer`, `eval`, `report`, `log-manual`, and `inject-defects` have CLI paths.
+`inject-defects` mutates scene geometry, rerenders the ID buffer, reruns sufficiency checks, and
+writes per-defect rejection reasons, misses, applicability counts, and intervals. Run outputs under
+`runs/` are ignored by Git; commit only deliberately selected public sample artifacts after checking
+that they contain no secrets.
 
 ## 5. Technical design
 
@@ -290,8 +292,10 @@ live-evaluation dataset. Boolean Q1 necessity is inferred from identical questio
 opposite certified answers; this does not establish that the evaluated vision model uses the image.
 For non-boolean candidates, `certify` only requests blind samples when at least two distinct
 providers are configured; otherwise necessity fails as `NECESSITY_UNTESTED`. Multi-provider blind
-necessity, full mutation coverage, and the intended geometry-level verifier defect experiment remain
-incomplete. Do not present the entire four-part certificate as complete across all question types.
+necessity and full mutation coverage remain incomplete. A geometry-mutation experiment now tests
+five defects by mutating scene primitives, rerendering, and rerunning sufficiency. It is a synthetic,
+positive-only smoke test; details and observed misses are in [findings.md](./findings.md). Do not
+present the entire four-part certificate as complete across all question types.
 
 ### 5.6 Evaluation and scoring
 
@@ -351,6 +355,17 @@ go/no-go decision, model ranking, or broad accuracy claim. Prompt variations on 
 changed both parse-failure rate and accuracy; the result table in [findings.md](./findings.md)
 records those experiments and identifies the current prompt as the primary run.
 
+### Expanded predeclared Q1 sweep
+
+The fixed Q1 grid was attempted across five seeds and all five bins: 100/100 candidates generated,
+41 base/twin pairs certified, and 82 artifacts eligible. No bin-4 item passed certification. The
+Groq visual baseline has 45/82 measured artifacts (23/45 exact match; Wilson 95% CI 37.0–65.0%);
+the remaining 37 are explicitly unmeasured after provider token-quota throttling. On the 22 fully
+measured pairs, the model answered `no` for both members, with 0/22 both-correct pairs and 0/22
+answer flips. B1 text-only was not measured for this sweep. The interrupted measured subset is
+descriptive only; it is not the predeclared complete comparison or a representative accuracy
+estimate. See [findings.md](./findings.md) for counts, bin coverage, cache location, and replay.
+
 Reproduction commands and all measured cells are recorded in [findings.md](./findings.md). The run
 and response cache are local, git-ignored artifacts; the key is not stored with them.
 
@@ -374,11 +389,12 @@ that every generated item is valid or every spec acceptance criterion is complet
 | Candidate generation and deterministic serialization | Implemented and tested; documented deterministic run is on one platform | State the exact seed/config and platform limitation. |
 | Q1 base/twin certification smoke path | Demonstrated in the recorded offline pilot | Describe as a pilot, not full coverage. |
 | Live visual-model pilot | **Exploratory: 3/6 Q1 items** | Report the n=6 and wide 18.8–81.2% CI; do not generalize or rank models. |
+| Expanded predeclared Q1 pilot | **Partial: 45/82 B0 artifacts; B1 NOT MEASURED** | Report the 37 unmeasured responses, quota stop, no bin-4 certification, and the 22 complete no-flip pairs. |
 | M0 three-model headroom comparison | **NOT MEASURED** | No go/no-go conclusion is supported. |
 | Two-provider blind necessity results | **NOT MEASURED** | Non-boolean blind certification remains incomplete. |
-| Geometry-level defect detection rates and confidence intervals | **NOT MEASURED** | Do not claim the target detection rate. |
+| Controlled geometry-mutation rejection check | **PRELIMINARY** | Every applicable mutation was rejected; the label-specific check fired for only 12/82 overlaps. Paired dependence and no false-positive controls prevent a general or SPEC-target claim. |
 | Full Q1–Q8 certified dataset / full grid | **NOT COMPLETE** | The main grid is a configuration target, not a delivered result. |
-| Full accuracy-by-difficulty curves, D50, and perception gap | **NOT MEASURED** | Three Q1 pair checks are too small to establish general pair consistency. |
+| Full accuracy-by-difficulty curves, D50, and perception gap | **NOT MEASURED** | The partial Q1 run has 22 fully measured pairs and no certified bin-4 items. |
 
 No live model score should appear in the deck unless it is generated from a recorded response cache,
 reproduces under replay, and is accompanied by its sample definition and uncertainty.
@@ -387,10 +403,10 @@ reproduces under replay, and is accompanied by its sample definition and uncerta
 
 | Risk or challenge | Why it matters | Current response / honest mitigation |
 |---|---|---|
-| Very small live model sample | Six Q1 artifacts cannot establish general strengths, weaknesses, or difficulty trends. | Expand to multiple models, qtypes, and bins only after the relevant items pass the full certificate; keep untested cells unmeasured. |
+| Incomplete live model sample | Only 45/82 eligible Q1 artifacts were measured before provider throttling; 37 remain unmeasured, and bin 4 has no certified items. | Preserve cache/replay, report the measured denominator and affected bins, and do not treat the interrupted subset as representative. |
 | Incomplete blind necessity | Text may reveal the answer for non-boolean questions; otherwise image dependence is not established. | Do not claim necessity is proven for those items. Add a second provider and three cached text-only samples per provider before certifying them. |
 | Partial twin mutation set | Many question types cannot demonstrate answer sensitivity through a certified minimal pair. | Keep the demonstrated claim to Q1; implement and property-test additional mutations only if time permits. |
-| Defect self-test is not geometry-level | Pixel edits do not validate that geometry defects are reliably caught after rendering. | Do not report defect detection rates. Implement scene mutation → rerender → sufficiency check before making that claim. |
+| Geometry self-test is positive-only | Controlled mutation rejection does not test false positives, and base/twin artifacts are dependent; label overlaps are often rejected by visibility checks before the label check. | Report per-defect counts, expected-check matches, applicability, and limits; do not claim the SPEC target. |
 | Small labels and dense layouts | A visually valid graph may render with unreadable or occluded evidence. | Treat rejections as meaningful quality control; inspect representative high-bin sheets and report yield/reasons. |
 | Reconstruction uses metadata for tags | The round-trip is not OCR and cannot validate text recognition. | Describe it as topology reconstruction with role metadata; do not call it full visual understanding or end-to-end OCR validation. |
 | Synthetic diagrams may not match field drawings | Results may not transfer to noisy or non-standard industrial documents. | State the scope: clean generated P&ID-style schematics, not full ISA coverage, scan noise, or real-world deployment. |
@@ -414,8 +430,8 @@ reproduces under replay, and is accompanied by its sample definition and uncerta
 ### Priority 2 — Produce a small real evaluation if authorized credentials are available
 
 - Use only authorized model/API access; do not put credentials in the repository or chat.
-- Pick a small, declared sample of certified items across difficulty, not an arbitrary handful of
-  favorable examples.
+- The predeclared Q1 sweep has 82 eligible artifacts, but provider throttling stopped the visual
+  run at 45. Resume only when authorized provider capacity is available; complete B1 separately.
 - Cache every response. Re-run with `--replay` and confirm identical score records and metrics.
 - Report the denominator, question types, bins, parse failures, accuracy, and confidence interval.
   Keep missing cells as `NOT MEASURED`.
@@ -435,9 +451,11 @@ prototype is preferable to fabricated results.
 
 ### Priority 4 — Only then expand coverage
 
-If time remains, the highest-value completeness tasks are: a geometry-level defect self-test; a
-second provider for blind checks; and answer-flipping, tested twin mutations for more question
-types. Avoid claiming Q1–Q8 coverage until each type passes its own end-to-end acceptance checks.
+If time remains, the highest-value completeness tasks are: improve and remeasure bin-4 certification
+yield without weakening checks; complete a second-provider blind check; obtain a P&ID-literate
+domain review; and add answer-flipping, tested twin mutations for more question types. The geometry
+self-test now exists but remains a positive-only check. Avoid claiming Q1–Q8 coverage until each
+type passes its own end-to-end acceptance checks.
 
 ## 9. Recommended demo narrative
 

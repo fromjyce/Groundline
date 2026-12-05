@@ -60,10 +60,87 @@ uv run groundline report --run runs/live-groq-pilot-20261205/eval_blind_final
 
 The run directory and response cache are git-ignored; no credential is stored with the results.
 
+## Predeclared Q1 candidate sweep
+
+The frozen pilot grid in `configs/grid_q1_pilot.yaml` requests four Q1 candidates per difficulty
+bin. It was generated with independent seeds `101`, `202`, `303`, `404`, and `505` (20 candidates
+per seed; 100 total). Generation succeeded for all 100 candidates. Certification accepted 41
+base/twin pairs (82 artifacts): 16 pairs in bin 0, 13 in bin 1, 9 in bin 2, and 3 in bin 3. No
+bin-4 item certified. All 20 bin-4 attempts were rejected: 18 `TINY_ELEMENT` and 2
+`LABEL_COLLISION`. Do not describe this as five-bin certified coverage.
+
+The complete generated candidate and certification records are preserved under the ignored
+`runs/live-q1-predeclared-20261205/seed-*/` directories. All certified items are eligible for the
+expanded live comparison; rejected candidates are not silently replaced or scored.
+
+Reproduce the candidate sweep:
+
+```bash
+for seed in 101 202 303 404 505; do
+  run="runs/live-q1-predeclared-20261205/seed-${seed}"
+  uv run groundline generate --family pid --grid configs/grid_q1_pilot.yaml --n 20 --seed "$seed" --out "$run"
+  uv run groundline certify --in "$run"
+done
+```
+
+## Expanded live Q1 comparison (incomplete)
+
+The configured Groq model (`groq-qwen3.8-27b`) was evaluated with the fixed answer-only prompt on
+the 82 certified artifacts. Provider token quota throttling stopped the B0 visual run after 45
+responses, and the B1 text-only baseline was not measured. The interrupted run was replayed from
+the response cache so every eligible artifact has an explicit measured/unmeasured score row.
+
+| Baseline | Exact match | Wilson 95% CI | Parse failures | Fully measured pairs | Both pair members correct | Answer-flip consistency |
+|---|---:|---:|---:|---:|---:|---:|
+| B0 visual | 23/45 measured (51.1%); 37/82 unmeasured | 37.0–65.0% | 0/45 | 22/41 | 0/22 | 0/22 |
+| B1 text-only | NOT MEASURED | — | — | — | — | — |
+
+For all 22 fully measured pairs (44 artifacts), the model answered `no` for both base and twin.
+The measured B0 subset is incomplete because the provider limit determined where collection
+stopped; its confidence interval is descriptive, not a basis for a population or benchmark claim.
+By bin, B0 measured 18/32 eligible artifacts in bin 0, 14/26 in bin 1, 9/18 in bin 2, and 4/6 in
+bin 3. Bin 4 had no certified items, so it has no model result. These results do not meet the
+predeclared goal of evaluating every eligible artifact with both baselines.
+
+The responses already collected are preserved in the per-seed cache and `eval_b0/scores.json`
+files. Replay any seed without network calls:
+
+```bash
+uv run groundline eval --items runs/live-q1-predeclared-20261205/seed-101/items --models configs/models.yaml --cache runs/live-q1-predeclared-20261205/cache --out runs/live-q1-predeclared-20261205/seed-101/eval_b0 --baseline b0 --replay
+```
+
+## Geometry-mutation certifier check
+
+`groundline inject-defects` now changes `Scene.geometry`, rerenders the ID buffer, and runs the
+normal sufficiency checks. It was run over all 82 certified artifacts from the predeclared sweep.
+The table reports any certifier rejection separately from whether the defect's intended check code
+was the first failure. A defect is not called a miss when another check rejected the same mutation.
+
+| Mutation | Rejected / eligible | Expected-check matches | Misses | Not applicable | Item-level Wilson 95% CI |
+|---|---:|---:|---:|---:|---:|
+| Merge separate pipes | 82/82 | 82 | 0 | 0 | 95.5–100.0% |
+| Delete check-valve arrow | 22/22 | 22 | 0 | 60 | 85.1–100.0% |
+| Overlap a label with a pipe | 82/82 | 12 | 0 | 0 | 95.5–100.0% |
+| Shrink evidence junction dot | 38/38 | 38 | 0 | 44 | 90.8–100.0% |
+| Occlude evidence valve | 82/82 | 82 | 0 | 0 | 95.5–100.0% |
+
+For label overlap, the other 70 rejections were `TINY_ELEMENT` (58) or `OCCLUDED` (12), not
+`LABEL_COLLISION`; the label mutation is rejected, but the dedicated label check is often not the
+first failing check. Delete and shrink are not applicable when the selected certified item's
+evidence lacks the required check-valve arrow or junction dot. These are controlled, positive-only
+mutations on synthetic certified items. Base/twin artifacts are dependent, and this experiment does
+not measure false positives or establish the SPEC's general defect-detection target.
+
+Reproduce one seed's geometry self-test with:
+
+```bash
+uv run groundline inject-defects --in runs/live-q1-predeclared-20261205/seed-101 --n 200
+```
+
 ## Not measured
 
 - Three-model M0 comparison and go/no-go decision: `NOT MEASURED`.
 - Spec-compliant non-boolean necessity (two providers × three samples): `NOT MEASURED`.
-- Human comparison, contamination audit, other-qtype accuracy, and bins 3–4 accuracy: `NOT MEASURED`.
-- Geometry-level defect detection rates and confidence intervals: `NOT MEASURED`; current injection
-  modifies the ID buffer rather than scene geometry.
+- Human comparison, contamination audit, non-Q1 accuracy, and bin-4 accuracy: `NOT MEASURED`.
+- General defect-detection validity, specificity, and the SPEC target: `NOT ESTABLISHED`; the
+  positive-only synthetic geometry experiment above is preliminary.

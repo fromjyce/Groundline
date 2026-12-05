@@ -20,7 +20,11 @@ what, evidence (command), status.
 - 2026-12-05 — **Live model evidence is only a narrow smoke test.** One Groq model scored 3/6 on
   three certified Q1 base/twin pairs (bins 0–2), with 0/3 pairs both correct and 0/3 answer-flip
   consistency under the current prompt. The 95% Wilson interval is 18.8–81.2%; this is not a
-  representative model estimate. The three-model M0 comparison and go/no-go remain blocked.
+  representative model estimate. A later predeclared five-seed sweep produced 41 certified pairs
+  across bins 0–3, but none in bin 4. The expanded B0 run stopped at 45/82 measured artifacts
+  because of provider token throttling; B1 was not measured, and the 22 complete pairs showed 0
+  answer flips and 0 both-correct pairs. See `docs/findings.md` for the partial results and replay.
+  The three-model M0 comparison and go/no-go remain blocked.
 - 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
   for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
   is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
@@ -33,10 +37,15 @@ what, evidence (command), status.
 - 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
   and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
   through the full twin requirement.
-- 2026-12-04 — **The defect CLI is not a geometry self-test.** Its current injection alters ID-buffer
-  pixels instead of editing scene geometry and re-rendering, so `inject-defects` now exits as
-  not implemented rather than emitting misleading rates. Do not treat the helper as evidence for
-  the SPEC §7.5 95% target; that experiment remains unmeasured.
-- 2026-12-04 — **Full pilot and submission packaging remain incomplete.** No visual model accuracy,
-  contamination estimate, set-level blind accuracy, 640-item certified dataset, video, or deck has
-  been produced.
+- 2026-12-05 — **No P&ID domain review is recorded.** Generated sheets have not been independently
+  reviewed for readability, plausibility, or answerability from the image alone. Synthetic
+  self-consistency does not establish industrial realism.
+- 2026-12-05 — **Geometry self-test evidence is preliminary.** Controlled scene mutations were
+  rerendered and rejected on 82/82 eligible certified artifacts for pipe merges, label overlaps, and
+  valve occlusions; check-valve-arrow deletion and junction-dot shrinkage were not applicable to
+  many items. Most label-overlap rejections were reported by visibility checks rather than the
+  dedicated label-collision check. The positive-only, paired synthetic sample does not establish
+  specificity or the SPEC §7.5 general detection target.
+- 2026-12-05 — **Full pilot and submission packaging remain incomplete.** No representative visual
+  accuracy estimate, contamination estimate, set-level blind accuracy, 640-item certified dataset,
+  video, or deck has been produced.

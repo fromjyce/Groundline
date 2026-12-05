@@ -27,8 +27,10 @@ uv run groundline viewer --run runs/<id>
 No live model response is synthesized: missing model measurements are explicitly `NOT MEASURED`.
 The current Groq pilot requires local credentials in `.env`; do not commit or share the key.
 The first live smoke test measured 3/6 exact-match on six certified Q1 items and 0/3 twin-pair
-answer flips for one model; this small result is exploratory, not a benchmark estimate. See
-[docs/findings.md](docs/findings.md) for the confidence interval, B1 baseline, and reproduction commands.
+answer flips. A predeclared five-seed follow-up certified 41 Q1 pairs across bins 0–3, but none in
+bin 4; Groq quota throttling left the follow-up at 45/82 visual responses and no B1 responses.
+Both results are exploratory, not benchmark estimates. See [docs/findings.md](docs/findings.md)
+for intervals, cache/replay details, and the remaining unmeasured cells.
 
 For the solution architecture, current evidence and limitations, evaluation alignment, and a
 submission/deck guide, see [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md) and
