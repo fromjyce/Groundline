@@ -16,6 +16,7 @@ from groundline.certify.certificate import certify_candidate
 from groundline.core.hashing import config_hash
 from groundline.core.schemas import QType
 from groundline.eval.cache import cache_get, cache_put, call_key
+from groundline.eval.parse import parse_answer
 from groundline.eval.prompts import visual_prompt
 from groundline.eval.score import exact_match
 from groundline.families.pid.family import FAMILIES
@@ -163,6 +164,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
                 cache_put(cache, key, cached)
             payload = json.loads(cached) if cached else {"text": "NOT MEASURED"}
             text = str(payload.get("text", "NOT MEASURED"))
+            measured = text != "NOT MEASURED"
             records.append(
                 {
                     "item_id": item.item_id,
@@ -173,8 +175,9 @@ def cmd_eval(a: argparse.Namespace) -> int:
                     "bin": item.bin,
                     "answer": item.question.answer,
                     "response": text,
-                    "correct": exact_match(item, text) if text != "NOT MEASURED" else None,
-                    "measured": text != "NOT MEASURED",
+                    "correct": exact_match(item, text) if measured else None,
+                    "parse_failed": parse_answer(text, item) is None if measured else None,
+                    "measured": measured,
                 }
             )
     out = Path(a.out)
@@ -189,15 +192,19 @@ def cmd_report(a: argparse.Namespace) -> int:
     scores_path = run / "scores.json"
     records = json.loads(scores_path.read_text()) if scores_path.exists() else []
     overall, ci = accuracy(records)
+    measured_items = sum(bool(record.get("measured")) for record in records)
+    parse_failures = sum(bool(record.get("measured")) and record.get("parse_failed") is True for record in records)
     metrics = {
         "accuracy": overall,
-        "accuracy_wilson_95": {"low": ci[0], "high": ci[1]},
+        "accuracy_wilson_95": {"low": ci[0], "high": ci[1]} if ci is not None else None,
         "by_qtype": by_qtype(records),
         "by_bin": {
             str(bin_id): accuracy([r for r in records if r.get("bin") == bin_id])[0]
             for bin_id in sorted({int(r["bin"]) for r in records if "bin" in r})
         },
-        "measured_items": sum(bool(r.get("measured")) for r in records),
+        "measured_items": measured_items,
+        "parse_failures": parse_failures,
+        "parse_failure_rate": parse_failures / measured_items if measured_items else None,
     }
     out = Path(a.out) if a.out else run
     out.mkdir(parents=True, exist_ok=True)
@@ -205,7 +212,14 @@ def cmd_report(a: argparse.Namespace) -> int:
     html = [
         "<!doctype html><html><head><meta charset='utf-8'><title>Groundline report</title></head><body>",
         "<h1>Groundline report</h1>",
-        "<p>No live model measurements are present.</p>" if overall is None else f"<p>Accuracy: {overall:.3f}</p>",
+        (
+            "<p>No measured model responses are present.</p>"
+            if overall is None
+            else (
+                f"<p>Measured responses: {measured_items}; accuracy: {overall:.3f}; "
+                f"parse failures: {parse_failures}</p>"
+            )
+        ),
         "<h2>Metrics</h2>",
         f"<pre>{json.dumps(metrics, sort_keys=True, indent=2)}</pre>",
         "</body></html>",

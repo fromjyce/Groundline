@@ -15,7 +15,7 @@ def format_answer(question: Question) -> str:
 
 
 def visual_prompt(question: Question) -> str:
-    return f"{question.text}\nEnd your reply with exactly one line: ANSWER: {format_answer(question)}"
+    return f"{question.text}\nReturn only one line, with no explanation: ANSWER: {format_answer(question)}"
 
 
 def text_prompt(question: Question) -> str:

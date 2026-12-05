@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from groundline.adapters.base import ModelResponse
 from groundline.certify.certificate import certify_candidate
 from groundline.certify.defects import inject_defect
 from groundline.certify.pixelgraph import reconstruct
@@ -69,6 +70,56 @@ def test_certification_writes_only_a_passing_base_and_twin(tmp_path: Path, gener
     records = json.loads((scores_dir / "scores.json").read_text())
     assert len(records) == 2
     assert all(record["measured"] is False for record in records)
+    assert all(record["parse_failed"] is None for record in records)
+    assert main(["report", "--run", str(scores_dir)]) == 0
+    metrics = json.loads((scores_dir / "metrics.json").read_text())
+    assert metrics["accuracy"] is None
+    assert metrics["accuracy_wilson_95"] is None
+    assert metrics["parse_failures"] == 0
+    assert metrics["parse_failure_rate"] is None
+    assert main(["viewer", "--run", str(tmp_path)]) == 0
+    html = (tmp_path / "index.html").read_text()
+    assert html.count('class="task-card"') == 2
+    assert "Certified artifacts" in html
+    assert "NOT MEASURED" in html
+
+
+def test_eval_records_unparseable_live_response_as_parse_failure(
+    tmp_path: Path,
+    generated_q1: Generated,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_generated(tmp_path, generated_q1)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is not None
+    monkeypatch.setattr("groundline.cli.invoke_model", lambda *args, **kwargs: ModelResponse(text="truncated"))
+
+    assert (
+        main(
+            [
+                "eval",
+                "--items",
+                str(tmp_path / "items"),
+                "--cache",
+                str(tmp_path / "cache"),
+                "--out",
+                str(tmp_path / "eval"),
+            ]
+        )
+        == 0
+    )
+    records = json.loads((tmp_path / "eval" / "scores.json").read_text())
+    assert len(records) == 2
+    assert all(record["measured"] is True for record in records)
+    assert all(record["parse_failed"] is True for record in records)
+    assert all(record["correct"] is False for record in records)
+    assert main(["report", "--run", str(tmp_path / "eval")]) == 0
+    metrics = json.loads((tmp_path / "eval" / "metrics.json").read_text())
+    assert metrics["accuracy"] == 0.0
+    assert metrics["parse_failures"] == 2
+    assert metrics["parse_failure_rate"] == 1.0
+    report = (tmp_path / "eval" / "report.html").read_text()
+    assert "Measured responses: 2; accuracy: 0.000; parse failures: 2" in report
+    assert "No measured model responses are present" not in report
 
 
 def test_certification_rejects_missing_candidate_image(tmp_path: Path, generated_q1: Generated) -> None:
@@ -81,6 +132,8 @@ def test_certification_rejects_missing_candidate_image(tmp_path: Path, generated
     assert load_items(tmp_path) == []
     rejection = tmp_path / "rejects" / f"{missing_image.item_id}.json"
     assert '"OCCLUDED"' in rejection.read_text()
+    assert main(["viewer", "--run", str(tmp_path)]) == 0
+    assert "OCCLUDED" in (tmp_path / "index.html").read_text()
 
 
 def test_twin_layout_failure_rejects_candidate_without_aborting(

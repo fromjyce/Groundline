@@ -141,6 +141,7 @@ def test_reconstruct_and_metrics(tmp_path) -> None:
     assert {node.ref for node in pixel_graph.nodes} == {"n1", "n2"}
     assert pixel_graph.edges[0].endpoints == ("n1", "n2")
     assert wilson(1, 2)[0] >= 0.0
+    assert wilson(0, 0) is None
     records = [
         {"measured": True, "correct": True, "qtype": "Q1_REACH"},
         {"measured": False, "correct": False, "qtype": "Q1_REACH"},
@@ -168,7 +169,7 @@ def test_parse_prompt_and_score() -> None:
     assert isinstance(item, object)
     assert parse_answer("ANSWER: yes", item) is True  # type: ignore[arg-type]
     assert exact_match(item, "ANSWER: yes")  # type: ignore[arg-type]
-    assert "ANSWER:" in visual_prompt(question)
+    assert visual_prompt(question).endswith("Return only one line, with no explanation: ANSWER: yes|no")
     assert "ANSWER:" in text_prompt(question)
     assert format_answer(question) == "yes|no"
 
