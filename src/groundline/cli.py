@@ -8,13 +8,17 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TypedDict
+
+from openai import RateLimitError
 
 from groundline import GENERATOR_VERSION
 from groundline.adapters.dispatch import ProviderConfigurationError, invoke_model
-from groundline.analysis.metrics import accuracy, by_qtype
+from groundline.analysis.metrics import accuracy, by_qtype, wilson
 from groundline.certify.certificate import certify_candidate
+from groundline.certify.defects import DefectNotApplicable, geometry_detection
 from groundline.core.hashing import config_hash
-from groundline.core.schemas import QType
+from groundline.core.schemas import Item, QType
 from groundline.eval.cache import cache_get, cache_put, call_key
 from groundline.eval.parse import parse_answer
 from groundline.eval.prompts import visual_prompt
@@ -26,6 +30,29 @@ from groundline.io.env import load_env
 from groundline.io.manual_log import log_manual
 from groundline.io.store import load_candidates, load_items, write_generated, write_manifest, write_rejected
 from groundline.io.viewer import write_viewer
+
+
+class WilsonInterval(TypedDict):
+    low: float
+    high: float
+
+
+class DefectSummary(TypedDict):
+    eligible: int
+    detected: int
+    missed: int
+    expected_reason_detected: int
+    unexpected_rejections: int
+    not_applicable: int
+    rate: float | None
+    wilson_95: WilsonInterval | None
+
+
+class DefectReport(TypedDict):
+    run: str
+    items_tested: int
+    summary: dict[str, DefectSummary]
+    records: dict[str, list[dict[str, object]]]
 
 
 def cmd_generate(a: argparse.Namespace) -> int:
@@ -62,7 +89,9 @@ def cmd_generate(a: argparse.Namespace) -> int:
 
 
 def cmd_viewer(a: argparse.Namespace) -> int:
-    print(write_viewer(Path(a.run)))
+    baseline_scores = Path(a.baseline_scores) if a.baseline_scores else None
+    visual_scores = Path(a.scores) if a.scores else None
+    print(write_viewer(Path(a.run), baseline_scores, visual_scores))
     return 0
 
 
@@ -127,6 +156,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
     baseline = a.baseline
     model_config = load_yaml(a.models) if a.models else {"models": []}
     records: list[dict[str, object]] = []
+    rate_limited = False
     for item in items:
         image = b"" if baseline in ("b1", "b2") else (run / item.image_path).read_bytes()
         if baseline == "b2":
@@ -147,21 +177,29 @@ def cmd_eval(a: argparse.Namespace) -> int:
             params.update(model.get("params", {}))
             key = call_key(provider, model_id, prompt, image, params)
             cached = cache_get(cache, key)
-            if cached is None and not replay:
+            if cached is None and not replay and not rate_limited:
                 defaults = model_config.get("defaults", {})
                 try:
                     response = invoke_model(model, defaults, prompt, image)
                 except ProviderConfigurationError as exc:
                     print(f"groundline eval: {exc}; add local endpoint/key values to .env", file=sys.stderr)
                     return 2
-                payload = {
-                    "text": response.text,
-                    "input_tokens": response.input_tokens,
-                    "output_tokens": response.output_tokens,
-                    "latency_ms": response.latency_ms,
-                }
-                cached = json.dumps(payload, sort_keys=True)
-                cache_put(cache, key, cached)
+                except RateLimitError:
+                    print(
+                        "groundline eval: provider rate limit reached; remaining items will be NOT MEASURED; "
+                        "cached responses are preserved",
+                        file=sys.stderr,
+                    )
+                    rate_limited = True
+                else:
+                    payload = {
+                        "text": response.text,
+                        "input_tokens": response.input_tokens,
+                        "output_tokens": response.output_tokens,
+                        "latency_ms": response.latency_ms,
+                    }
+                    cached = json.dumps(payload, sort_keys=True)
+                    cache_put(cache, key, cached)
             payload = json.loads(cached) if cached else {"text": "NOT MEASURED"}
             text = str(payload.get("text", "NOT MEASURED"))
             measured = text != "NOT MEASURED"
@@ -184,7 +222,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "scores.json").write_text(json.dumps(records, sort_keys=True, indent=1) + "\n")
     print(f"{out / 'scores.json'}: {len(records)} item scores")
-    return 0
+    return 2 if rate_limited else 0
 
 
 def cmd_report(a: argparse.Namespace) -> int:
@@ -229,7 +267,73 @@ def cmd_report(a: argparse.Namespace) -> int:
 
 
 def cmd_inject_defects(a: argparse.Namespace) -> int:
-    return cmd_pending("inject-defects", "M2")
+    run = Path(a.run)
+    if run.name == "items":
+        run = run.parent
+    items = load_items(run)
+    if not items:
+        raise ValueError(f"{run}: no certified items found")
+    if a.n < 1:
+        raise ValueError("--n must be positive")
+    results = _run_geometry_defects(run, items[: a.n])
+    output = run / "defect_self_test.json"
+    output.write_text(json.dumps(results, sort_keys=True, indent=1) + "\n")
+    for defect, summary in results["summary"].items():
+        interval = summary["wilson_95"]
+        confidence = f"{interval['low']:.1%}–{interval['high']:.1%}" if interval else "n/a"
+        print(
+            f"{defect}: {summary['detected']}/{summary['eligible']} rejected; "
+            f"{summary['expected_reason_detected']}/{summary['eligible']} expected-check matches; "
+            f"{summary['missed']} missed; {summary['not_applicable']} not applicable; "
+            f"Wilson 95% CI {confidence}"
+        )
+    print(output)
+    return 0
+
+
+def _run_geometry_defects(run: Path, items: list[Item]) -> DefectReport:
+    defect_names = ("merge", "delete", "label_overlap", "shrink", "occlude")
+    details: dict[str, list[dict[str, object]]] = {name: [] for name in defect_names}
+    for item in items:
+        family = FAMILIES[item.family]
+        scene = family.scene(item.graph, item.layout, max(item.render_px))
+        for defect in defect_names:
+            try:
+                detected, reason, expected_reason_detected = geometry_detection(
+                    scene, item.graph, item.question, item.question.evidence, defect
+                )
+            except DefectNotApplicable as exc:
+                details[defect].append({"item_id": item.item_id, "status": "not_applicable", "detail": str(exc)})
+            else:
+                details[defect].append(
+                    {
+                        "item_id": item.item_id,
+                        "status": "detected" if detected else "missed",
+                        "expected_reason_detected": expected_reason_detected,
+                        "reason": reason,
+                    }
+                )
+    summary = {defect: _defect_summary(records) for defect, records in details.items()}
+    return {"run": run.name, "items_tested": len(items), "summary": summary, "records": details}
+
+
+def _defect_summary(records: list[dict[str, object]]) -> DefectSummary:
+    eligible = [record for record in records if record["status"] != "not_applicable"]
+    detected = sum(record["status"] == "detected" for record in eligible)
+    expected_reason_detected = sum(record.get("expected_reason_detected") is True for record in eligible)
+    interval = wilson(detected, len(eligible))
+    ci: WilsonInterval | None = {"low": interval[0], "high": interval[1]} if interval else None
+    skipped = [record for record in records if record["status"] == "not_applicable"]
+    return {
+        "eligible": len(eligible),
+        "detected": detected,
+        "missed": len(eligible) - detected,
+        "expected_reason_detected": expected_reason_detected,
+        "unexpected_rejections": detected - expected_reason_detected,
+        "not_applicable": len(skipped),
+        "rate": detected / len(eligible) if eligible else None,
+        "wilson_95": ci,
+    }
 
 
 def parser() -> argparse.ArgumentParser:
@@ -243,6 +347,8 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--out", default=None)
     v = sub.add_parser("viewer", help="write runs/<id>/index.html")
     v.add_argument("--run", required=True)
+    v.add_argument("--scores", default=None, help="optional B0 visual scores.json path")
+    v.add_argument("--baseline-scores", default=None, help="optional B1 scores.json to compare with visual results")
     m = sub.add_parser("log-manual", help="record a manual intervention")
     m.add_argument("--item", action="append", default=[])
     m.add_argument("--what", required=True)
@@ -262,7 +368,7 @@ def parser() -> argparse.ArgumentParser:
     r = sub.add_parser("report", help="generate report.html")
     r.add_argument("--run", required=True)
     r.add_argument("--out", default=None)
-    d = sub.add_parser("inject-defects", help="planned verifier geometry self-test")
+    d = sub.add_parser("inject-defects", help="rerender controlled geometry defects and recertify")
     d.add_argument("--in", dest="run", required=True)
     d.add_argument("--n", type=int, default=200)
     return p

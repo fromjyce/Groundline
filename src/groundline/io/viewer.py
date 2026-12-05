@@ -7,7 +7,9 @@ from collections.abc import Iterable
 from html import escape
 from pathlib import Path
 
+from groundline.analysis.metrics import wilson
 from groundline.core.schemas import Candidate, Item
+from groundline.eval.parse import parse_answer
 from groundline.io.store import load_candidates, load_items
 from groundline.render.idbuffer import decode, false_colour
 
@@ -46,6 +48,14 @@ padding:11px;background:#101922;border:1px solid var(--line);border-radius:14px;
 border-radius:9px;padding:0 12px;outline:none}.control:focus{border-color:var(--cyan)}
 .control::placeholder{color:#6e8290}.result-count{font-size:12px;color:var(--muted);white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-bottom:56px}
+.pair-audits{display:grid;gap:12px;margin-bottom:28px}.pair-audit{background:var(--panel);
+border:1px solid var(--line);border-radius:14px;padding:14px}.pair-title{display:flex;justify-content:space-between;
+gap:12px;color:var(--muted);font-size:12px;margin-bottom:10px}.pair-columns{display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pair-side{min-width:0;border:1px solid var(--line);
+border-radius:10px;overflow:hidden}.pair-side h3{margin:0;padding:9px 11px;font:12px ui-monospace,monospace}
+.pair-side img{width:100%;height:160px;object-fit:contain;background:#e8e8e4;display:block}
+.pair-answer{padding:9px 11px;font-size:12px;display:grid;gap:5px}.pair-answer strong{color:var(--lime)}
+.pair-outcome{font-size:12px;color:var(--muted);padding-top:10px}.pair-outcome b{color:var(--amber)}
 .task-card{min-width:0;background:linear-gradient(160deg,#121d27,#0f1821);border:1px solid var(--line);
 border-radius:16px;overflow:hidden;transition:border-color .18s,transform .18s}
 .task-card:hover{border-color:#506576;transform:translateY(-2px)}.task-card[hidden]{display:none}
@@ -84,7 +94,8 @@ color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap
 .grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.shell{width:min(100% - 28px,1440px)}.topbar{height:64px}.hero{padding-top:34px}
 .filters{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:21px}
-.preview{height:220px}.section-head{align-items:start;flex-direction:column}.footer{flex-direction:column}}
+.preview{height:220px}.pair-columns{grid-template-columns:1fr}.pair-side img{height:190px}
+.section-head{align-items:start;flex-direction:column}.footer{flex-direction:column}}
 """
 
 SCRIPT = """
@@ -256,16 +267,228 @@ def _entries(run: Path) -> tuple[list[str], int, int, int]:
     return cards, len(candidates), len(items), len(rejection_records)
 
 
-def _run_summary(run: Path) -> tuple[str, int, int]:
-    scores_path = run / "scores.json"
-    if not scores_path.is_file():
-        return "NOT MEASURED", 0, 0
-    scores = json.loads(scores_path.read_text())
-    measured = [record for record in scores if record.get("measured")]
-    accuracy = (
-        f"{sum(bool(record.get('correct')) for record in measured) / len(measured):.1%}" if measured else "NOT MEASURED"
+def _score_records(path: Path | None) -> list[dict[str, object]]:
+    if path is None or not path.is_file():
+        return []
+    records = json.loads(path.read_text())
+    return [record for record in records if isinstance(record, dict)] if isinstance(records, list) else []
+
+
+def _prediction(item: Item, record: dict[str, object] | None) -> tuple[str, object | None, str]:
+    if record is None or not record.get("measured"):
+        return "NOT MEASURED", None, "Not measured"
+    parsed = parse_answer(str(record.get("response", "")), item)
+    if parsed is None:
+        return "PARSE FAIL", None, "Parse failure"
+    correct = record.get("correct") is True
+    return _display_answer(parsed), parsed, "Correct" if correct else "Incorrect"
+
+
+def _display_answer(answer: object) -> str:
+    if isinstance(answer, bool):
+        return "Yes" if answer else "No"
+    if isinstance(answer, tuple):
+        return ", ".join(answer)
+    return str(answer)
+
+
+def _paired_audits(
+    run: Path,
+    items: list[Item],
+    visual_scores: list[dict[str, object]],
+    baseline_scores: list[dict[str, object]],
+) -> str:
+    twins: dict[str, Item] = {item.twin_of: item for item in items if item.twin_of}
+    models = sorted({str(record.get("model", "model")) for record in visual_scores})
+    audits: list[str] = []
+    for base in items:
+        twin = twins.get(base.item_id)
+        if twin is None:
+            continue
+        audits.extend(_pair_audit(run, base, twin, models, visual_scores, baseline_scores))
+    return "".join(audits) if audits else '<p class="stat-note">No certified base/twin pairs in this run.</p>'
+
+
+def _pair_audit(
+    run: Path,
+    base: Item,
+    twin: Item,
+    models: list[str],
+    visual_scores: list[dict[str, object]],
+    baseline_scores: list[dict[str, object]],
+) -> list[str]:
+    audits = []
+    for model in models or ["NOT MEASURED"]:
+        base_score = next(
+            (r for r in visual_scores if r.get("item_id") == base.item_id and r.get("model") == model), None
+        )
+        twin_score = next(
+            (r for r in visual_scores if r.get("item_id") == twin.item_id and r.get("model") == model), None
+        )
+        base_pred, base_value, base_status = _prediction(base, base_score)
+        twin_pred, twin_value, twin_status = _prediction(twin, twin_score)
+        base_baseline = next(
+            (r for r in baseline_scores if r.get("item_id") == base.item_id and r.get("model") == model), None
+        )
+        twin_baseline = next(
+            (r for r in baseline_scores if r.get("item_id") == twin.item_id and r.get("model") == model), None
+        )
+        base_blind, _, base_blind_status = _prediction(base, base_baseline)
+        twin_blind, _, twin_blind_status = _prediction(twin, twin_baseline)
+        pair_scored = base_value is not None and twin_value is not None
+        flips = base_value != twin_value if pair_scored else None
+        both_correct = base_status == "Correct" and twin_status == "Correct" if pair_scored else None
+        audits.append(
+            _pair_markup(
+                run,
+                base,
+                twin,
+                model,
+                base_pred,
+                base_status,
+                twin_pred,
+                twin_status,
+                flips,
+                both_correct,
+                base_blind,
+                base_blind_status,
+                twin_blind,
+                twin_blind_status,
+                bool(baseline_scores),
+            )
+        )
+    return audits
+
+
+def _pair_markup(
+    run: Path,
+    base: Item,
+    twin: Item,
+    model: str,
+    base_prediction: str,
+    base_status: str,
+    twin_prediction: str,
+    twin_status: str,
+    flips: bool | None,
+    both_correct: bool | None,
+    base_blind: str,
+    base_blind_status: str,
+    twin_blind: str,
+    twin_blind_status: str,
+    has_baseline: bool,
+) -> str:
+    base_path, twin_path = _safe_asset(run, base.image_path), _safe_asset(run, twin.image_path)
+    baseline_label = " · B1 text-only baseline attached" if has_baseline else ""
+    flip_label = "NOT MEASURED" if flips is None else "PASS" if flips else "FAIL"
+    pair_label = "NOT SCOREABLE" if both_correct is None else "both correct" if both_correct else "not both correct"
+    flip_value = "not measured" if flips is None else str(flips).lower()
+    base_side = _pair_side(
+        "BASE",
+        base.item_id,
+        base_path,
+        _display_answer(base.question.answer),
+        base_prediction,
+        base_status,
+        base_blind,
+        base_blind_status if has_baseline else None,
     )
-    return accuracy, len(measured), len(scores)
+    twin_side = _pair_side(
+        "TWIN",
+        twin.item_id,
+        twin_path,
+        _display_answer(twin.question.answer),
+        twin_prediction,
+        twin_status,
+        twin_blind,
+        twin_blind_status if has_baseline else None,
+    )
+    return (
+        f'<article class="pair-audit"><div class="pair-title"><span>{escape(model)} · '
+        f"{escape(base.question.qtype)} · bin {base.bin}{baseline_label}</span>"
+        f'<span>Image sensitivity: <b>{flip_label}</b></span></div><div class="pair-columns">'
+        f"{base_side}{twin_side}"
+        f'</div><div class="pair-outcome">Pair score: <b>{pair_label}</b>. Same question text; '
+        f"model prediction changed: <b>{flip_value}</b>.</div></article>"
+    )
+
+
+def _pair_side(
+    label: str,
+    item_id: str,
+    image_path: str,
+    answer: str,
+    prediction: str,
+    status: str,
+    blind_prediction: str,
+    blind_status: str | None,
+) -> str:
+    blind_line = (
+        f"<span>B1 text-only: <strong>{escape(blind_prediction)}</strong> · {escape(blind_status)}</span>"
+        if blind_status
+        else ""
+    )
+    return (
+        f'<section class="pair-side"><h3>{label} · {escape(item_id)}</h3>'
+        f'<img src="{escape(image_path, quote=True)}" alt="{label} P&amp;ID diagram" loading="lazy">'
+        f'<div class="pair-answer"><span>Reference: <strong>{escape(answer)}</strong></span>'
+        f"<span>Model: <strong>{escape(prediction)}</strong> · {escape(status)}</span>{blind_line}</div></section>"
+    )
+
+
+def _measurement_summary(records: list[dict[str, object]], label: str) -> str:
+    measured = [record for record in records if record.get("measured")]
+    if not measured:
+        return f'<div class="stat-note">{label}: NOT MEASURED</div>'
+    correct = sum(record.get("correct") is True for record in measured)
+    interval = wilson(correct, len(measured))
+    confidence = f"{interval[0]:.1%}–{interval[1]:.1%}" if interval else "n/a"
+    names = ", ".join(sorted({str(record.get("model", "model")) for record in measured}))
+    baselines = ", ".join(sorted({str(record.get("baseline", "b0")).upper() for record in measured}))
+    parse_failures = sum(record.get("parse_failed") is True for record in measured)
+    return (
+        f'<div class="stat-note">{escape(names)} · {escape(baselines)} · n={len(measured)} · '
+        f"Wilson 95% CI {confidence} · parse failures {parse_failures}</div>"
+    )
+
+
+def _pair_metric_summary(items: list[Item], scores: list[dict[str, object]]) -> str:
+    item_by_id = {item.item_id: item for item in items}
+    twins = {item.twin_of: item for item in items if item.twin_of}
+    models = sorted({str(record.get("model", "model")) for record in scores})
+    summaries = []
+    for model in models:
+        pairs = []
+        for base_id, twin in twins.items():
+            base = item_by_id.get(base_id)
+            if base is None:
+                continue
+            base_record = next((r for r in scores if r.get("item_id") == base_id and r.get("model") == model), None)
+            twin_record = next(
+                (r for r in scores if r.get("item_id") == twin.item_id and r.get("model") == model), None
+            )
+            _, base_value, base_status = _prediction(base, base_record)
+            _, twin_value, twin_status = _prediction(twin, twin_record)
+            if base_value is None or twin_value is None:
+                continue
+            pairs.append(
+                (
+                    base_value != twin_value,
+                    base_status == "Correct" and twin_status == "Correct",
+                )
+            )
+        if pairs:
+            flips = sum(changed for changed, _ in pairs)
+            both_correct = sum(correct for _, correct in pairs)
+            summaries.append(
+                f'<div class="stat-note">{escape(model)} · paired: measured {len(pairs)}/{len(twins)}; '
+                f"both correct {both_correct}/{len(pairs)}; "
+                f"answer flips {flips}/{len(pairs)}</div>"
+            )
+        elif twins:
+            summaries.append(f'<div class="stat-note">{escape(model)} · paired: NOT MEASURED (0/{len(twins)})</div>')
+    if not models and twins:
+        summaries.append(f'<div class="stat-note">Paired results: NOT MEASURED (0/{len(twins)})</div>')
+    return "".join(summaries)
 
 
 def _select_options(values: Iterable[str], label: str) -> str:
@@ -278,8 +501,24 @@ def _select_options(values: Iterable[str], label: str) -> str:
     )
 
 
-def _document(run: Path, cards: list[str], candidate_count: int, item_count: int, reject_count: int) -> str:
-    accuracy, measured_count, score_count = _run_summary(run)
+def _document(
+    run: Path,
+    cards: list[str],
+    candidate_count: int,
+    item_count: int,
+    reject_count: int,
+    baseline_scores_path: Path | None = None,
+    visual_scores_path: Path | None = None,
+) -> str:
+    items = load_items(run)
+    visual_scores = _score_records(visual_scores_path or run / "scores.json")
+    baseline_scores = _score_records(baseline_scores_path)
+    measured = [record for record in visual_scores if record.get("measured")]
+    accuracy = (
+        f"{sum(record.get('correct') is True for record in measured) / len(measured):.1%}"
+        if measured
+        else "NOT MEASURED"
+    )
     card_html = (
         "".join(cards)
         or '<div class="empty">No run artifacts found. Generate candidates, then refresh this viewer.</div>'
@@ -314,9 +553,12 @@ def _document(run: Path, cards: list[str], candidate_count: int, item_count: int
         f'<div class="stat"><div class="stat-label">Rejected attempts</div><div class="stat-value accent-amber">'
         f'{reject_count}</div><div class="stat-note">With machine-readable reason codes</div></div>'
         f'<div class="stat"><div class="stat-label">Model accuracy</div><div class="stat-value accent-cyan">'
-        f'{escape(accuracy)}</div><div class="stat-note">{measured_count} measured / '
-        f"{score_count} score rows</div></div>"
-        '</section><div class="section-head"><div><h2>Task explorer</h2>'
+        f"{escape(accuracy)}</div>{_measurement_summary(visual_scores, 'B0 visual')}"
+        f"{_measurement_summary(baseline_scores, 'B1 text-only')}"
+        f"{_pair_metric_summary(items, visual_scores)}</div></section>"
+        f'<section class="pair-audits" aria-label="Counterfactual pair audit">'
+        f"{_paired_audits(run, items, visual_scores, baseline_scores)}</section>"
+        '<div class="section-head"><div><h2>Task explorer</h2>'
         "<p>Compare the rendered sheet with its pixel ID map; inspect answers and certificate checks.</p></div>"
         '<span class="result-count" id="result-count"></span></div>'
         '<section class="filters" aria-label="Task filters">'
@@ -332,9 +574,13 @@ def _document(run: Path, cards: list[str], candidate_count: int, item_count: int
     )
 
 
-def write_viewer(run: Path) -> Path:
+def write_viewer(
+    run: Path,
+    baseline_scores_path: Path | None = None,
+    visual_scores_path: Path | None = None,
+) -> Path:
     """Create a self-contained run dashboard and human-viewable ID-buffer previews."""
     cards, candidates, items, rejects = _entries(run)
     output = run / "index.html"
-    output.write_text(_document(run, cards, candidates, items, rejects))
+    output.write_text(_document(run, cards, candidates, items, rejects, baseline_scores_path, visual_scores_path))
     return output

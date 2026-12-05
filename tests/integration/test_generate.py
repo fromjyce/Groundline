@@ -93,7 +93,8 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert rec["items"] == ["x1", "x2"] and rec["who"] == "me"
     with pytest.raises(ValueError, match="no candidates found"):
         main(["certify", "--in", "x"])
-    assert main(["inject-defects", "--in", "x"]) == 2
+    with pytest.raises(ValueError, match="no certified items found"):
+        main(["inject-defects", "--in", "x"])
     assert "pid" in FAMILIES
 
 
