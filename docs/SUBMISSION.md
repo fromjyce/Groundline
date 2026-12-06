@@ -15,7 +15,9 @@ Visual Task Factory
 
 ## Prototype Brief (draft; within the portal's 1024-character limit)
 
-Groundline is an offline-first prototype for generating P&ID visual-understanding tasks. It samples typed process graphs, renders schematics with aligned ID buffers, and derives reference answers with graph solvers rather than an evaluated model. A predeclared five-seed Q1 sweep certified 41 base/twin pairs across bins 0–3, but none in bin 4. Groq quota throttling left visual evaluation incomplete at 45/82 items (23/45 exact-match; Wilson 95% CI 37.0–65.0%); B1 was unmeasured. The 22 fully measured pairs had 0/22 both correct and 0/22 answer flips. A positive-only geometry self-test is preliminary. These are exploratory results, not broad accuracy estimates. Two-provider blind checks, domain review, bin-4 yield, wider qtype coverage, and full twin mutation coverage remain incomplete.
+Groundline is an offline-first Visual Task Factory for testing connectivity reasoning in P&ID-style process diagrams. From a seed, it samples typed process graphs, renders a diagram and aligned pixel ID buffer, and creates questions with independent graph-solver answers. Certification checks answer consistency and visible evidence; supported minimal-pair twins test whether a visual change flips the answer. Rejected items carry reason codes; cached calls replay, and missing scores stay NOT MEASURED.
+
+The v0.1.1 five-seed Q1 sweep certified 40/100 candidates as base/twin pairs across all five bins, including 7/20 in bin 4. Historical Groq results apply only to v0.1.0: 45/82 items measured, 23/45 exact-match (95% CI 37–65%), 0/22 twin flips; B1 was unmeasured. These results are exploratory, not broad accuracy estimates. V0.1.1 live evaluation, two-provider blind checks, independent P&ID review, and broader certified question coverage remain outstanding. Synthetic prototype; not industrially validated.
 
 ## Technology Stack (draft)
 

@@ -19,7 +19,8 @@
 - The 17 non-certified candidates were rejected for `NECESSITY_UNTESTED` (9), `TINY_ELEMENT` (5),
   or `LABEL_COLLISION` (3). These are rejection reasons, not measured model failures.
 - Visual and ID-buffer outputs for five bins were inspected after the signal-port rendering change.
-- `make check` passed: Ruff, mypy, and 73 tests; total coverage was 91.01%.
+- The latest `make check` (2026-12-06) passed Ruff, formatting, strict mypy, and 78 tests, with
+  91.27% total coverage.
 
 ## Live Groq pilot
 
@@ -83,6 +84,44 @@ for seed in 101 202 303 404 505; do
 done
 ```
 
+## Compact-cell renderer v0.1.1
+
+The v0.1.0 predeclared sweep certified 0/20 bin-4 candidates. To improve evidence and label pixel
+size without reducing the certifier's thresholds, the cell unit was compacted from 16 to 12 and
+pipe stroke scaled proportionally. The renderer version was incremented; the fixed 1536 px model
+input and certification thresholds are unchanged.
+
+The same five seeds and 20-candidate grid were regenerated under v0.1.1:
+
+| Difficulty bin | Certified base/twin pairs |
+|---|---:|
+| 0 | 9 |
+| 1 | 10 |
+| 2 | 8 |
+| 3 | 6 |
+| 4 | 7 |
+| **Total** | **40/100 candidates** |
+
+This improves bin-4 yield from 0/20 to 7/20 and provides certified coverage in all five bins. The
+60 rejected candidates remain recorded with their rejection codes. This is measured certification
+yield, not measured model accuracy. The v0.1.0 Groq responses cannot be applied to the changed
+v0.1.1 images; no live model evaluation of v0.1.1 was completed.
+
+The fresh run artifacts are preserved under the ignored
+`runs/live-q1-compactcells-20261206/seed-*/` directories. Reproduce the five-seed sweep:
+
+```bash
+for seed in 101 202 303 404 505; do
+  run="runs/live-q1-compactcells-20261206/seed-${seed}"
+  uv run groundline generate --family pid --grid configs/grid_q1_pilot.yaml --n 20 --seed "$seed" --out "$run"
+  uv run groundline certify --in "$run"
+done
+```
+
+For the judge-facing demo, the selected 64-candidate run produced 16 certified Q1 pairs, including
+one bin-4 pair. The demo dashboard displays eight pairs; model scores for these v0.1.1 images are
+`NOT MEASURED`. Keep these demo counts separate from the full five-seed result above.
+
 ## Expanded live Q1 comparison (incomplete)
 
 The configured Groq model (`groq-qwen3.8-27b`) was evaluated with the fixed answer-only prompt on
@@ -102,34 +141,38 @@ By bin, B0 measured 18/32 eligible artifacts in bin 0, 14/26 in bin 1, 9/18 in b
 bin 3. Bin 4 had no certified items, so it has no model result. These results do not meet the
 predeclared goal of evaluating every eligible artifact with both baselines.
 
-The responses already collected are preserved in the per-seed cache and `eval_b0/scores.json`
-files. Replay any seed without network calls:
+These response files apply to the prior v0.1.0 images only. The responses already collected are
+preserved in the per-seed cache and `eval_b0/scores.json` files. Replay any seed without network
+calls:
 
 ```bash
 uv run groundline eval --items runs/live-q1-predeclared-20261205/seed-101/items --models configs/models.yaml --cache runs/live-q1-predeclared-20261205/cache --out runs/live-q1-predeclared-20261205/seed-101/eval_b0 --baseline b0 --replay
 ```
 
-## Geometry-mutation certifier check
+## Geometry-mutation certifier check — renderer v0.1.1
 
-`groundline inject-defects` now changes `Scene.geometry`, rerenders the ID buffer, and runs the
-normal sufficiency checks. It was run over all 82 certified artifacts from the predeclared sweep.
-The table reports any certifier rejection separately from whether the defect's intended check code
-was the first failure. A defect is not called a miss when another check rejected the same mutation.
+`groundline inject-defects` changes `Scene.geometry`, rerenders the ID buffer, and runs the normal
+sufficiency checks. It was run over all 80 certified artifacts (40 dependent base/twin pairs) from
+the compact-cell five-seed sweep. The table reports any certifier rejection separately from whether
+the defect's intended check code was the first failure. A defect is not called a miss when another
+check rejected the same mutation.
 
 | Mutation | Rejected / eligible | Expected-check matches | Misses | Not applicable | Item-level Wilson 95% CI |
 |---|---:|---:|---:|---:|---:|
-| Merge separate pipes | 82/82 | 82 | 0 | 0 | 95.5–100.0% |
-| Delete check-valve arrow | 22/22 | 22 | 0 | 60 | 85.1–100.0% |
-| Overlap a label with a pipe | 82/82 | 12 | 0 | 0 | 95.5–100.0% |
-| Shrink evidence junction dot | 38/38 | 38 | 0 | 44 | 90.8–100.0% |
-| Occlude evidence valve | 82/82 | 82 | 0 | 0 | 95.5–100.0% |
+| Merge separate pipes | 80/80 | 80 | 0 | 0 | 95.4–100.0% |
+| Delete check-valve arrow | 16/16 | 16 | 0 | 64 | 80.6–100.0% |
+| Overlap a label with a pipe | 80/80 | 24 | 0 | 0 | 95.4–100.0% |
+| Shrink evidence junction dot | 50/50 | 50 | 0 | 30 | 92.9–100.0% |
+| Occlude evidence valve | 80/80 | 80 | 0 | 0 | 95.4–100.0% |
 
-For label overlap, the other 70 rejections were `TINY_ELEMENT` (58) or `OCCLUDED` (12), not
-`LABEL_COLLISION`; the label mutation is rejected, but the dedicated label check is often not the
-first failing check. Delete and shrink are not applicable when the selected certified item's
-evidence lacks the required check-valve arrow or junction dot. These are controlled, positive-only
-mutations on synthetic certified items. Base/twin artifacts are dependent, and this experiment does
-not measure false positives or establish the SPEC's general defect-detection target.
+For label overlap, 56/80 rejections were `TINY_ELEMENT` (37) or `OCCLUDED` (19), not
+`LABEL_COLLISION`; the certifier rejects the mutation, but the dedicated label check is often not
+the first failing check. Thus the dedicated label check was the first rejection for 24/80 cases,
+not all label-overlap rejections. Delete and shrink are not applicable when the selected certified
+artifact lacks the required check-valve arrow or junction dot. Denominators and Wilson intervals
+here are artifact-level: base and twin artifacts are dependent and do not represent 80 independent
+pairs. These are controlled, positive-only mutations on synthetic certified items; this experiment
+does not measure false positives or establish the SPEC's general defect-detection target.
 
 Reproduce one seed's geometry self-test with:
 
@@ -141,6 +184,7 @@ uv run groundline inject-defects --in runs/live-q1-predeclared-20261205/seed-101
 
 - Three-model M0 comparison and go/no-go decision: `NOT MEASURED`.
 - Spec-compliant non-boolean necessity (two providers × three samples): `NOT MEASURED`.
-- Human comparison, contamination audit, non-Q1 accuracy, and bin-4 accuracy: `NOT MEASURED`.
+- Independent P&ID domain review, human comparison, contamination audit, non-Q1 accuracy, and
+  bin-4 accuracy: `NOT MEASURED`.
 - General defect-detection validity, specificity, and the SPEC target: `NOT ESTABLISHED`; the
   positive-only synthetic geometry experiment above is preliminary.

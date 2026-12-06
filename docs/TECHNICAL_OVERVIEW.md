@@ -16,13 +16,14 @@ answer from the source graph and attempts to independently reconstruct the relev
 pixel-aligned ID buffer, then re-runs the solver. This makes the reference answer auditable and
 avoids LLM-based answer verification.
 
-The repository has a working generation engine, an offline Q1 base/twin certification smoke path,
-a first live one-model Q1 pilot, and a predeclared multi-seed Q1 generation sweep. The first live
-pilot scored 3/6 exact-match with 0/3 answer-flip consistency, so it is evidence of a current
-limitation, not a representative accuracy estimate. Groundline is **not yet a complete, validated
-benchmark**: non-boolean blind checks require another provider, several question types lack twin
-mutations, bin 4 yielded no certified Q1 items in the current sweep, and the geometry-level
-verifier check is positive-only preliminary evidence.
+The repository has a working generation engine, Q1 base/twin certification, a first live one-model
+Q1 pilot, and a predeclared multi-seed Q1 sweep. A compact-cell renderer update improved certified
+yield across the five Q1 bins. The live pilot scored 3/6 exact-match with 0/3 answer-flip consistency,
+but used the prior renderer; it is evidence of a model failure mode, not a representative accuracy
+estimate for the current renderer. Groundline is **not yet a complete, validated benchmark**:
+non-boolean blind checks require another provider, several question types lack twin mutations,
+the new renderer has not been evaluated live, and the geometry-level verifier check is positive-only
+preliminary evidence.
 
 ## 2. Challenge fit and judging
 
@@ -355,7 +356,7 @@ go/no-go decision, model ranking, or broad accuracy claim. Prompt variations on 
 changed both parse-failure rate and accuracy; the result table in [findings.md](./findings.md)
 records those experiments and identifies the current prompt as the primary run.
 
-### Expanded predeclared Q1 sweep
+### Expanded predeclared Q1 sweep — renderer v0.1.0
 
 The fixed Q1 grid was attempted across five seeds and all five bins: 100/100 candidates generated,
 41 base/twin pairs certified, and 82 artifacts eligible. No bin-4 item passed certification. The
@@ -364,16 +365,32 @@ the remaining 37 are explicitly unmeasured after provider token-quota throttling
 measured pairs, the model answered `no` for both members, with 0/22 both-correct pairs and 0/22
 answer flips. B1 text-only was not measured for this sweep. The interrupted measured subset is
 descriptive only; it is not the predeclared complete comparison or a representative accuracy
-estimate. See [findings.md](./findings.md) for counts, bin coverage, cache location, and replay.
+estimate. Those calls used renderer v0.1.0 and must not be attributed to v0.1.1 images. See
+[findings.md](./findings.md) for counts, bin coverage, cache location, and replay.
+
+### Compact-cell renderer v0.1.1
+
+The original 100-candidate sample certified no bin-4 pairs. To address undersized labels and
+evidence cues without weakening the certifier, the renderer's cell unit was reduced from 16 to 12
+and pipe stroke adjusted proportionally; rendering remains at 1536 px and certificate thresholds
+are unchanged. Re-running the same five seeds generated all 100 candidates and certified 40
+base/twin pairs across bins 0–4: 9, 10, 8, 6, and 7 pairs respectively. In bin 4, 7/20 candidates
+now certify, versus 0/20 before the change. These are certification-yield results, not a model
+accuracy result. Because the images changed, v0.1.0 cached model responses cannot be replayed as
+v0.1.1 evaluations.
+
+The judge-facing demo uses a separate 64-candidate selection that certified 16 Q1 pairs, including
+one bin-4 pair. Its dashboard displays eight pairs. These counts are not the full five-seed sweep;
+live scores on the v0.1.1 images remain `NOT MEASURED`.
 
 Reproduction commands and all measured cells are recorded in [findings.md](./findings.md). The run
 and response cache are local, git-ignored artifacts; the key is not stored with them.
 
 ### Engineering checks
 
-On 5 Dec 2026, `make check` passed Ruff, formatting, strict mypy, and 74 tests, with 91.48% total
-coverage. The report HTML also now labels measured response count, accuracy, and parse failures
-instead of showing a no-measurement message for a run with actual scores:
+On 6 Dec 2026, `make check` passed Ruff, formatting, strict mypy, and 78 tests, with 91.27% total
+coverage. The renderer update also regenerated only the three affected golden ID-buffer snapshots.
+The report HTML labels measured response count, accuracy, and parse failures:
 
 ```bash
 make check
@@ -389,21 +406,44 @@ that every generated item is valid or every spec acceptance criterion is complet
 | Candidate generation and deterministic serialization | Implemented and tested; documented deterministic run is on one platform | State the exact seed/config and platform limitation. |
 | Q1 base/twin certification smoke path | Demonstrated in the recorded offline pilot | Describe as a pilot, not full coverage. |
 | Live visual-model pilot | **Exploratory: 3/6 Q1 items** | Report the n=6 and wide 18.8–81.2% CI; do not generalize or rank models. |
-| Expanded predeclared Q1 pilot | **Partial: 45/82 B0 artifacts; B1 NOT MEASURED** | Report the 37 unmeasured responses, quota stop, no bin-4 certification, and the 22 complete no-flip pairs. |
+| Expanded predeclared Q1 pilot, v0.1.0 | **Partial: 45/82 B0 artifacts; B1 NOT MEASURED** | Report the 37 unmeasured responses and quota stop; this result applies to prior-renderer images. |
+| Compact-cell Q1 certification, v0.1.1 | **40/100 base/twin pairs across all bins** | Report yield by bin; live model performance on these images is not measured. |
 | M0 three-model headroom comparison | **NOT MEASURED** | No go/no-go conclusion is supported. |
 | Two-provider blind necessity results | **NOT MEASURED** | Non-boolean blind certification remains incomplete. |
-| Controlled geometry-mutation rejection check | **PRELIMINARY** | Every applicable mutation was rejected; the label-specific check fired for only 12/82 overlaps. Paired dependence and no false-positive controls prevent a general or SPEC-target claim. |
+| Independent P&ID domain review | **NOT COMPLETED** | Synthetic self-consistency does not establish industrial readability, plausibility, or answerability. |
+| Controlled geometry-mutation rejection check | **PRELIMINARY** | No applicable mutation was missed, but 80 artifacts represent 40 dependent pairs, not 80 independent pairs. See counts and first-check reasons below; no false-positive controls or general SPEC-target claim. |
 | Full Q1–Q8 certified dataset / full grid | **NOT COMPLETE** | The main grid is a configuration target, not a delivered result. |
-| Full accuracy-by-difficulty curves, D50, and perception gap | **NOT MEASURED** | The partial Q1 run has 22 fully measured pairs and no certified bin-4 items. |
+| Full accuracy-by-difficulty curves, D50, and perception gap | **NOT MEASURED** | The partial v0.1.0 run has 22 fully measured pairs; v0.1.1 has no model scores. |
 
 No live model score should appear in the deck unless it is generated from a recorded response cache,
 reproduces under replay, and is accompanied by its sample definition and uncertainty.
+
+### Geometry mutation results
+
+The v0.1.1 geometry experiment mutated certified scenes, rerendered their ID buffers, and ran the
+normal certifier. A rejection may come from a different check than the one the mutation was designed
+to target:
+
+| Mutation | Rejected / eligible | Expected check fired first | Misses | Not applicable | Item-level Wilson 95% CI |
+|---|---:|---:|---:|---:|---:|
+| Pipe merge | 80/80 | 80 | 0 | 0 | 95.4–100.0% |
+| Check-valve arrow deletion | 16/16 | 16 | 0 | 64 | 80.6–100.0% |
+| Label overlap | 80/80 | 24 | 0 | 0 | 95.4–100.0% |
+| Junction-dot shrink | 50/50 | 50 | 0 | 30 | 92.9–100.0% |
+| Valve occlusion | 80/80 | 80 | 0 | 0 | 95.4–100.0% |
+
+For label overlap, the remaining 56 rejections occurred earlier as `TINY_ELEMENT` (37) or
+`OCCLUDED` (19), rather than `LABEL_COLLISION`. Arrow deletion and junction-dot shrink were not
+applicable when those features were absent. Denominators and intervals count individual artifacts;
+the 80 artifacts are 40 dependent base/twin pairs, not 80 independent samples. This is a
+positive-only synthetic stress test and does not establish specificity or the SPEC's general
+defect-detection target.
 
 ## 7. Challenges, risks, and mitigations
 
 | Risk or challenge | Why it matters | Current response / honest mitigation |
 |---|---|---|
-| Incomplete live model sample | Only 45/82 eligible Q1 artifacts were measured before provider throttling; 37 remain unmeasured, and bin 4 has no certified items. | Preserve cache/replay, report the measured denominator and affected bins, and do not treat the interrupted subset as representative. |
+| Incomplete live model sample | Only 45/82 eligible Q1 v0.1.0 artifacts were measured before provider throttling; v0.1.1 images are unmeasured. | Preserve cache/replay, report renderer version with results, and do not transfer scores between image versions. |
 | Incomplete blind necessity | Text may reveal the answer for non-boolean questions; otherwise image dependence is not established. | Do not claim necessity is proven for those items. Add a second provider and three cached text-only samples per provider before certifying them. |
 | Partial twin mutation set | Many question types cannot demonstrate answer sensitivity through a certified minimal pair. | Keep the demonstrated claim to Q1; implement and property-test additional mutations only if time permits. |
 | Geometry self-test is positive-only | Controlled mutation rejection does not test false positives, and base/twin artifacts are dependent; label overlaps are often rejected by visibility checks before the label check. | Report per-defect counts, expected-check matches, applicability, and limits; do not claim the SPEC target. |
@@ -430,8 +470,9 @@ reproduces under replay, and is accompanied by its sample definition and uncerta
 ### Priority 2 — Produce a small real evaluation if authorized credentials are available
 
 - Use only authorized model/API access; do not put credentials in the repository or chat.
-- The predeclared Q1 sweep has 82 eligible artifacts, but provider throttling stopped the visual
-  run at 45. Resume only when authorized provider capacity is available; complete B1 separately.
+- The v0.1.0 predeclared Q1 sweep has 82 eligible artifacts, but provider throttling stopped the
+  visual run at 45. The v0.1.1 images have no model scores; evaluate them separately when authorized
+  provider capacity is available, then complete B1 independently.
 - Cache every response. Re-run with `--replay` and confirm identical score records and metrics.
 - Report the denominator, question types, bins, parse failures, accuracy, and confidence interval.
   Keep missing cells as `NOT MEASURED`.
@@ -451,11 +492,11 @@ prototype is preferable to fabricated results.
 
 ### Priority 4 — Only then expand coverage
 
-If time remains, the highest-value completeness tasks are: improve and remeasure bin-4 certification
-yield without weakening checks; complete a second-provider blind check; obtain a P&ID-literate
-domain review; and add answer-flipping, tested twin mutations for more question types. The geometry
-self-test now exists but remains a positive-only check. Avoid claiming Q1–Q8 coverage until each
-type passes its own end-to-end acceptance checks.
+If time remains, the highest-value completeness tasks are: measure model performance on v0.1.1
+images; complete a second-provider blind check; obtain a P&ID-literate domain review; and add tested
+answer-flipping mutations for more question types. Compact-cell rendering improved bin-4 yield
+without changing certificate thresholds. The geometry self-test remains positive-only. Avoid
+claiming Q1–Q8 coverage until each type passes its own end-to-end acceptance checks.
 
 ## 9. Recommended demo narrative
 
@@ -488,18 +529,18 @@ through the pipeline.
 - **2:10–2:55 — Show variation and sensitivity.** Compare a base item to its Q1 twin; point out the
   one state change and demonstrate that the answer flips. Show another distinct question/graph only
   if it is actually generated and validated.
-- **2:55–4:05 — Show model evidence.** Report the one-model Q1 pilot as exploratory: 3/6 exact-match,
-  18.8–81.2% Wilson interval, and 0/3 twin answer flips. State that the full model matrix is
-  unmeasured; show cached replay rather than implying broader evidence.
-- **4:05–4:40 — Reproduce.** Show cache/replay and the report or test command. Make clear which
-  commands need credentials and which are offline.
-- **4:40–5:00 — Limitations and next step.** Name the biggest incomplete validation items and the
-  planned experiment; do not end by implying they are already solved.
+- **2:55–3:45 — Show model evidence.** Open the historical v0.1.0 Groq pilot: 3/6 exact-match,
+  18.8–81.2% Wilson interval, and 0/3 twin answer flips. Point out that the model answered `no`
+  for both images and that these are not v0.1.1 results.
+- **3:45–4:25 — Show certifier stress test.** Report the v0.1.1 positive-only geometry mutations:
+  no misses among applicable mutations, but only 24/80 label cases were first caught by the
+  dedicated label check. Do not present this as general reliability.
+- **4:25–5:00 — Reproduce and disclose gaps.** Show cache/replay or `make check`; say that v0.1.1
+  live scores, a second-provider check, and domain review are not measured.
 
-The narrow pilot now provides a real but weak model-evidence segment. It does not conceal the
-remaining gap: the most valuable next improvement is a pre-declared evaluation across more
-certified questions and a distinct provider, with cached responses and replayable scores. A tiny
-Q1-only sample can demonstrate mechanics and expose a failure mode, but it cannot support broad
+The historical pilot provides real but weak model evidence for v0.1.0. Keep it separate from the
+v0.1.1 certification-yield demo. The current model-performance gap remains: no live responses have
+been collected on the updated images, and the sample is limited to Q1. Neither run supports broad
 claims about model capability or strengths across question types.
 
 ## 10. Recommended solution deck

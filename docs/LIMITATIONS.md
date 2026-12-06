@@ -20,10 +20,9 @@ what, evidence (command), status.
 - 2026-12-05 — **Live model evidence is only a narrow smoke test.** One Groq model scored 3/6 on
   three certified Q1 base/twin pairs (bins 0–2), with 0/3 pairs both correct and 0/3 answer-flip
   consistency under the current prompt. The 95% Wilson interval is 18.8–81.2%; this is not a
-  representative model estimate. A later predeclared five-seed sweep produced 41 certified pairs
-  across bins 0–3, but none in bin 4. The expanded B0 run stopped at 45/82 measured artifacts
-  because of provider token throttling; B1 was not measured, and the 22 complete pairs showed 0
-  answer flips and 0 both-correct pairs. See `docs/findings.md` for the partial results and replay.
+  representative model estimate; those scores apply to renderer v0.1.0. On a separate
+  predeclared five-seed sample, compact-cell renderer v0.1.1 certified 40 Q1 pairs across bins 0–4,
+  including 7/20 bin-4 candidates. No model evaluation has been run on the changed v0.1.1 images.
   The three-model M0 comparison and go/no-go remain blocked.
 - 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
   for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
@@ -40,12 +39,16 @@ what, evidence (command), status.
 - 2026-12-05 — **No P&ID domain review is recorded.** Generated sheets have not been independently
   reviewed for readability, plausibility, or answerability from the image alone. Synthetic
   self-consistency does not establish industrial realism.
-- 2026-12-05 — **Geometry self-test evidence is preliminary.** Controlled scene mutations were
-  rerendered and rejected on 82/82 eligible certified artifacts for pipe merges, label overlaps, and
-  valve occlusions; check-valve-arrow deletion and junction-dot shrinkage were not applicable to
-  many items. Most label-overlap rejections were reported by visibility checks rather than the
-  dedicated label-collision check. The positive-only, paired synthetic sample does not establish
-  specificity or the SPEC §7.5 general detection target.
+- 2026-12-06 — **Geometry self-test evidence is preliminary.** Controlled mutations were rerendered
+  and rejected on every applicable v0.1.1 artifact: pipe merges 80/80, check-valve-arrow deletions
+  16/16 (64 not applicable), label overlaps 80/80, junction-dot shrinkage 50/50 (30 not applicable),
+  and valve occlusions 80/80. The dedicated label-collision check was first for 24/80 label cases;
+  37 were first rejected as `TINY_ELEMENT` and 19 as `OCCLUDED`. Counts are artifact-level: 80
+  artifacts form 40 dependent base/twin pairs, not 80 independent samples. This positive-only
+  synthetic test does not establish specificity or the SPEC §7.5 general detection target.
+- 2026-12-06 — **Independent validation remains unavailable.** Non-boolean necessity still lacks
+  three text-only samples from each of two distinct providers, and no independent P&ID-literate
+  review has been completed. Do not claim non-boolean necessity or industrial realism is validated.
 - 2026-12-05 — **Full pilot and submission packaging remain incomplete.** No representative visual
   accuracy estimate, contamination estimate, set-level blind accuracy, 640-item certified dataset,
   video, or deck has been produced.
