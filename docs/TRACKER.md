@@ -7,8 +7,8 @@ Status: `TODO` · `DOING` · `BLOCKED (on whom/what)` · `DONE (commit)`.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| G0 | M0 go/no-go decided from a real model table | BLOCKED (user: local credentials + model access) | One Groq vision model is configured, but no credentials/calls are present. M0 requires a real comparison across three models; no go/no-go is claimed. |
-| G1 | M2 implementation baseline | DOING | The offline Q1 base/twin generate-certify-eval-report smoke test passes. Full blind-provider, mutation, and geometry-defect requirements remain incomplete; see LIMITATIONS.md. |
+| G0 | M0 go/no-go decided from a real model table | BLOCKED (additional models/providers) | A one-model Groq smoke test is measured on 3 Q1 pairs, but M0 requires a comparison across three models; no go/no-go is claimed. |
+| G1 | M2 implementation baseline | DOING | Offline Q1 base/twin certification and a narrow live eval are demonstrated. Full blind-provider, mutation, and geometry-defect requirements remain incomplete; see LIMITATIONS.md. |
 
 ## M0 follow-ups
 
@@ -16,7 +16,7 @@ Status: `TODO` · `DOING` · `BLOCKED (on whom/what)` · `DONE (commit)`.
 |---|---|---|---|
 | M0-1 | Fill `configs/models.yaml` with 3 frontier models | BLOCKED (user) | Current config has one Groq vision model; select the other comparison models. |
 | M0-2 | Create `.env` from `.env.example` (base_url + key) | BLOCKED (user) | Add credentials locally only; never commit or paste into chat. |
-| M0-3 | Run `cd spikes/m0_headroom && uv run python evaluate.py`; publish the reproducible model table | TODO | No M0 calls or findings have been measured. |
+| M0-3 | Run `cd spikes/m0_headroom && uv run python evaluate.py`; publish the reproducible model table | TODO | One live Q1 smoke test exists; the three-model comparison and stratified M0 table remain unmeasured. |
 | M0-4 | Apply M0 rule; if all ≥ 90% at L3, raise difficulty and rerun once | TODO | Escalation deadline 22 Nov. |
 | M0-5 | Archive or delete `spikes/m0_headroom/` after decision | TODO | SPEC §2. |
 

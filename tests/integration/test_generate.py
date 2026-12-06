@@ -83,7 +83,9 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert "skipped:" not in capsys.readouterr().err
     assert main(["viewer", "--run", str(run)]) == 0
     html = (run / "index.html").read_text()
-    assert html.count('class="item"') == len(load_candidates(run))
+    assert html.count('class="task-card"') == len(load_candidates(run))
+    assert "Task explorer" in html and "ID buffer" in html
+    assert "https://" not in html
     log = tmp_path / "manual_log.jsonl"
     assert main(["log-manual", "--item", "x2", "--item", "x1", "--what", "w", "--why", "y", "--who", "me",
                  "--log", str(log)]) == 0  # fmt: skip
@@ -91,7 +93,8 @@ def test_cli_other_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert rec["items"] == ["x1", "x2"] and rec["who"] == "me"
     with pytest.raises(ValueError, match="no candidates found"):
         main(["certify", "--in", "x"])
-    assert main(["inject-defects", "--in", "x"]) == 2
+    with pytest.raises(ValueError, match="no certified items found"):
+        main(["inject-defects", "--in", "x"])
     assert "pid" in FAMILIES
 
 

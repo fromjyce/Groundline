@@ -1,0 +1,5 @@
+# Predeclared Q1 paired pilot: one question type across every difficulty bin.
+family: pid
+qtypes: [Q1_REACH]
+bins: [0, 1, 2, 3, 4]
+per_cell: 4

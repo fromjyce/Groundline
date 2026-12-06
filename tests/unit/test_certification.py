@@ -4,9 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
+from openai import RateLimitError
 
+from groundline.adapters.base import ModelResponse
 from groundline.certify.certificate import certify_candidate
-from groundline.certify.defects import inject_defect
+from groundline.certify.defects import geometry_detection, inject_defect
 from groundline.certify.pixelgraph import reconstruct
 from groundline.certify.sufficiency import check_sufficiency
 from groundline.certify.uniqueness import check_unique
@@ -69,6 +71,178 @@ def test_certification_writes_only_a_passing_base_and_twin(tmp_path: Path, gener
     records = json.loads((scores_dir / "scores.json").read_text())
     assert len(records) == 2
     assert all(record["measured"] is False for record in records)
+    assert all(record["parse_failed"] is None for record in records)
+    assert main(["report", "--run", str(scores_dir)]) == 0
+    metrics = json.loads((scores_dir / "metrics.json").read_text())
+    assert metrics["accuracy"] is None
+    assert metrics["accuracy_wilson_95"] is None
+    assert metrics["parse_failures"] == 0
+    assert metrics["parse_failure_rate"] is None
+    assert main(["viewer", "--run", str(tmp_path)]) == 0
+    html = (tmp_path / "index.html").read_text()
+    assert html.count('class="task-card"') == 2
+    assert "Certified artifacts" in html
+    assert "NOT MEASURED" in html
+    assert "Image sensitivity: <b>NOT MEASURED</b>" in html
+    assert "Pair score: <b>NOT SCOREABLE</b>" in html
+    assert "Paired results: NOT MEASURED (0/1)" in html
+
+
+def test_bin_four_q1_certifies_with_compact_cell_rendering(tmp_path: Path) -> None:
+    result = generate_one(
+        PidFamily(),
+        Spec("pid", "Q1_REACH", 4, 0, 101, load_bins()[4], 1536),
+    )
+    assert isinstance(result, Generated)
+    write_generated(tmp_path, result)
+
+    item = certify_candidate(result.candidate, tmp_path)
+
+    assert item is not None
+    assert item.bin == 4
+    assert any(stored.twin_of == item.item_id for stored in load_items(tmp_path))
+
+
+def test_viewer_compares_base_twin_predictions_and_baseline(tmp_path: Path, generated_q1: Generated) -> None:
+    write_generated(tmp_path, generated_q1)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is not None
+    items = load_items(tmp_path)
+    base = next(item for item in items if item.twin_of is None)
+    twin = next(item for item in items if item.twin_of == base.item_id)
+
+    visual_scores = [
+        {
+            "item_id": item.item_id,
+            "model": "pilot-model",
+            "baseline": "b0",
+            "measured": True,
+            "correct": item.question.answer is False,
+            "parse_failed": False,
+            "response": "ANSWER: no",
+        }
+        for item in (base, twin)
+    ]
+    visual_path = tmp_path / "eval_b0" / "scores.json"
+    visual_path.parent.mkdir()
+    visual_path.write_text(json.dumps(visual_scores))
+    blind_scores = [
+        {
+            "item_id": item.item_id,
+            "model": "pilot-model",
+            "baseline": "b1",
+            "measured": True,
+            "correct": item.question.answer is False,
+            "parse_failed": False,
+            "response": "ANSWER: no",
+        }
+        for item in (base, twin)
+    ]
+    baseline_path = tmp_path / "baseline-scores.json"
+    baseline_path.write_text(json.dumps(blind_scores))
+
+    assert (
+        main(
+            [
+                "viewer",
+                "--run",
+                str(tmp_path),
+                "--scores",
+                str(visual_path),
+                "--baseline-scores",
+                str(baseline_path),
+            ]
+        )
+        == 0
+    )
+    html = (tmp_path / "index.html").read_text()
+    assert "pilot-model" in html
+    assert "B0 · n=2" in html
+    assert "B1 · n=2" in html
+    assert "Wilson 95% CI" in html
+    assert "Image sensitivity: <b>FAIL</b>" in html
+    assert "Pair score: <b>not both correct</b>" in html
+    assert "paired: measured 1/1" in html
+    assert html.count("Reference: <strong>") == 2
+    assert html.count("Model: <strong>") == 2
+    assert "Reference: <strong>No</strong>" in html
+    assert "Model: <strong>No</strong> · Incorrect" in html
+    assert "Model: <strong>No</strong> · Correct" in html
+    assert html.count("B1 text-only: <strong>") == 2
+
+
+def test_eval_records_unparseable_live_response_as_parse_failure(
+    tmp_path: Path,
+    generated_q1: Generated,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_generated(tmp_path, generated_q1)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is not None
+    monkeypatch.setattr("groundline.cli.invoke_model", lambda *args, **kwargs: ModelResponse(text="truncated"))
+
+    assert (
+        main(
+            [
+                "eval",
+                "--items",
+                str(tmp_path / "items"),
+                "--cache",
+                str(tmp_path / "cache"),
+                "--out",
+                str(tmp_path / "eval"),
+            ]
+        )
+        == 0
+    )
+    records = json.loads((tmp_path / "eval" / "scores.json").read_text())
+    assert len(records) == 2
+    assert all(record["measured"] is True for record in records)
+    assert all(record["parse_failed"] is True for record in records)
+    assert all(record["correct"] is False for record in records)
+    assert main(["report", "--run", str(tmp_path / "eval")]) == 0
+    metrics = json.loads((tmp_path / "eval" / "metrics.json").read_text())
+    assert metrics["accuracy"] == 0.0
+    assert metrics["parse_failures"] == 2
+    assert metrics["parse_failure_rate"] == 1.0
+    report = (tmp_path / "eval" / "report.html").read_text()
+    assert "Measured responses: 2; accuracy: 0.000; parse failures: 2" in report
+    assert "No measured model responses are present" not in report
+
+
+def test_eval_writes_remaining_rows_as_unmeasured_after_provider_rate_limit(
+    tmp_path: Path,
+    generated_q1: Generated,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    write_generated(tmp_path, generated_q1)
+    assert certify_candidate(generated_q1.candidate, tmp_path) is not None
+
+    def rate_limited(*args: object, **kwargs: object) -> ModelResponse:
+        error = RateLimitError.__new__(RateLimitError)
+        Exception.__init__(error, "provider quota reached")
+        raise error
+
+    monkeypatch.setattr("groundline.cli.invoke_model", rate_limited)
+    assert (
+        main(
+            [
+                "eval",
+                "--items",
+                str(tmp_path / "items"),
+                "--cache",
+                str(tmp_path / "cache"),
+                "--out",
+                str(tmp_path / "eval"),
+            ]
+        )
+        == 2
+    )
+    output = capsys.readouterr()
+    assert "provider rate limit reached" in output.err
+    records = json.loads((tmp_path / "eval" / "scores.json").read_text())
+    assert len(records) == 2
+    assert all(record["measured"] is False for record in records)
+    assert all(record["parse_failed"] is None for record in records)
 
 
 def test_certification_rejects_missing_candidate_image(tmp_path: Path, generated_q1: Generated) -> None:
@@ -81,6 +255,8 @@ def test_certification_rejects_missing_candidate_image(tmp_path: Path, generated
     assert load_items(tmp_path) == []
     rejection = tmp_path / "rejects" / f"{missing_image.item_id}.json"
     assert '"OCCLUDED"' in rejection.read_text()
+    assert main(["viewer", "--run", str(tmp_path)]) == 0
+    assert "OCCLUDED" in (tmp_path / "index.html").read_text()
 
 
 def test_twin_layout_failure_rejects_candidate_without_aborting(
@@ -122,6 +298,37 @@ def test_sufficiency_detects_deleted_evidence_pixels(generated_q1: Generated) ->
     )
     assert not result.passed
     assert result.code in {"OCCLUDED", "TINY_ELEMENT"}
+
+
+def test_geometry_defect_self_test_rerenders_and_records_results(
+    tmp_path: Path,
+    generated_q1: Generated,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    write_generated(tmp_path, generated_q1)
+    item = certify_candidate(generated_q1.candidate, tmp_path)
+    assert item is not None
+    scene = PidFamily().scene(item.graph, item.layout, max(item.render_px))
+    baseline = check_sufficiency(scene, generated_q1.idbuf, item.question.evidence, item.graph, item.question)
+    assert baseline.passed
+
+    detected, reason, expected_reason = geometry_detection(
+        scene, item.graph, item.question, item.question.evidence, "merge"
+    )
+    assert detected
+    assert reason.startswith("SEP_FAIL:")
+    assert expected_reason
+
+    assert main(["inject-defects", "--in", str(tmp_path), "--n", "1"]) == 0
+    output = capsys.readouterr().out
+    assert "merge: 1/1 rejected" in output
+    assert "expected-check matches" in output
+    report = json.loads((tmp_path / "defect_self_test.json").read_text())
+    assert report["summary"]["merge"]["detected"] == 1
+    assert report["summary"]["merge"]["missed"] == 0
+    assert report["records"]["merge"][0]["expected_reason_detected"] is True
+    assert report["records"]["merge"][0]["reason"].startswith("SEP_FAIL:")
+    assert report["summary"]["delete"]["not_applicable"] == 1
 
 
 def test_signal_dashes_reach_their_pixel_reconstructed_ports() -> None:

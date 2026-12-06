@@ -17,23 +17,38 @@ what, evidence (command), status.
   FreeType/zlib builds could still differ across platforms; untested.
 - 2026-11-19 — `Family` protocol (families/base.py) still imports `Hints` and `Program` from the pid
   family; move them to `families/base.py` before the transit family (Tier 2).
-- 2026-12-04 — **Live M0/model evidence is not measured.** One Groq vision model is configured, but
-  local credentials are absent and no model call has been made. Three-model comparison and GO/NO-GO
-  remain blocked; the offline replay has 0 measured responses.
+- 2026-12-05 — **Live model evidence is only a narrow smoke test.** One Groq model scored 3/6 on
+  three certified Q1 base/twin pairs (bins 0–2), with 0/3 pairs both correct and 0/3 answer-flip
+  consistency under the current prompt. The 95% Wilson interval is 18.8–81.2%; this is not a
+  representative model estimate; those scores apply to renderer v0.1.0. On a separate
+  predeclared five-seed sample, compact-cell renderer v0.1.1 certified 40 Q1 pairs across bins 0–4,
+  including 7/20 bin-4 candidates. No model evaluation has been run on the changed v0.1.1 images.
+  The three-model M0 comparison and go/no-go remain blocked.
 - 2026-12-04 — **Certification scope is partial.** Pixel topology and answer re-solving are exercised
   for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
   is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
   broader adversarial tests before treating every P&ID question type as fully certified.
-- 2026-12-04 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
+- 2026-12-05 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
   samples from two distinct providers. Only one provider is configured, so those candidates reject
-  as `NECESSITY_UNTESTED`. Boolean items use the paired opposite-answer construction.
+  as `NECESSITY_UNTESTED`. The single-model B1 pilot has one response per item and is exploratory,
+  not a substitute for that certificate check. Boolean items use the paired opposite-answer
+  construction; the live model did not flip its answer on the three tested pairs.
 - 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
   and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
   through the full twin requirement.
-- 2026-12-04 — **The defect CLI is not a geometry self-test.** Its current injection alters ID-buffer
-  pixels instead of editing scene geometry and re-rendering, so `inject-defects` now exits as
-  not implemented rather than emitting misleading rates. Do not treat the helper as evidence for
-  the SPEC §7.5 95% target; that experiment remains unmeasured.
-- 2026-12-04 — **Full pilot and submission packaging remain incomplete.** No visual model accuracy,
-  contamination estimate, set-level blind accuracy, 640-item certified dataset, video, or deck has
-  been produced.
+- 2026-12-05 — **No P&ID domain review is recorded.** Generated sheets have not been independently
+  reviewed for readability, plausibility, or answerability from the image alone. Synthetic
+  self-consistency does not establish industrial realism.
+- 2026-12-06 — **Geometry self-test evidence is preliminary.** Controlled mutations were rerendered
+  and rejected on every applicable v0.1.1 artifact: pipe merges 80/80, check-valve-arrow deletions
+  16/16 (64 not applicable), label overlaps 80/80, junction-dot shrinkage 50/50 (30 not applicable),
+  and valve occlusions 80/80. The dedicated label-collision check was first for 24/80 label cases;
+  37 were first rejected as `TINY_ELEMENT` and 19 as `OCCLUDED`. Counts are artifact-level: 80
+  artifacts form 40 dependent base/twin pairs, not 80 independent samples. This positive-only
+  synthetic test does not establish specificity or the SPEC §7.5 general detection target.
+- 2026-12-06 — **Independent validation remains unavailable.** Non-boolean necessity still lacks
+  three text-only samples from each of two distinct providers, and no independent P&ID-literate
+  review has been completed. Do not claim non-boolean necessity or industrial realism is validated.
+- 2026-12-05 — **Full pilot and submission packaging remain incomplete.** No representative visual
+  accuracy estimate, contamination estimate, set-level blind accuracy, 640-item certified dataset,
+  video, or deck has been produced.

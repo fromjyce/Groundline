@@ -31,8 +31,8 @@ def block_spec(g: ProcessGraph, n: str) -> BlockSpec:
 
 
 # ---------------- glyphs (units: one cell = C) ----------------
-C = 16.0
-LW = 1.8  # pipe stroke
+C = 12.0
+LW = 1.35  # pipe stroke; preserves the prior pixel width after cell compaction.
 GW = 1.5  # glyph stroke
 FONT = 10.0
 

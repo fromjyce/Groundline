@@ -5,9 +5,9 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 
-def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
+def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float] | None:
     if total == 0:
-        return (0.0, 0.0)
+        return None
     p = successes / total
     denominator = 1 + z * z / total
     center = (p + z * z / (2 * total)) / denominator
@@ -15,12 +15,12 @@ def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, center - half), min(1.0, center + half))
 
 
-def accuracy(records: Iterable[dict[str, object]]) -> tuple[float | None, tuple[float, float]]:
+def accuracy(records: Iterable[dict[str, object]]) -> tuple[float | None, tuple[float, float] | None]:
     measured = [r for r in records if r.get("measured")]
     total = len(measured)
     correct = sum(bool(r.get("correct")) for r in measured)
     if total == 0:
-        return None, (0.0, 0.0)
+        return None, None
     return correct / total, wilson(correct, total)
 
 
