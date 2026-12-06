@@ -88,6 +88,21 @@ def test_certification_writes_only_a_passing_base_and_twin(tmp_path: Path, gener
     assert "Paired results: NOT MEASURED (0/1)" in html
 
 
+def test_bin_four_q1_certifies_with_compact_cell_rendering(tmp_path: Path) -> None:
+    result = generate_one(
+        PidFamily(),
+        Spec("pid", "Q1_REACH", 4, 0, 101, load_bins()[4], 1536),
+    )
+    assert isinstance(result, Generated)
+    write_generated(tmp_path, result)
+
+    item = certify_candidate(result.candidate, tmp_path)
+
+    assert item is not None
+    assert item.bin == 4
+    assert any(stored.twin_of == item.item_id for stored in load_items(tmp_path))
+
+
 def test_viewer_compares_base_twin_predictions_and_baseline(tmp_path: Path, generated_q1: Generated) -> None:
     write_generated(tmp_path, generated_q1)
     assert certify_candidate(generated_q1.candidate, tmp_path) is not None
