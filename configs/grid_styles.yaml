@@ -1,0 +1,8 @@
+# Style-variation benchmark: every question type × every bin, with a seeded drawing style per item
+# (line weight, label size, ink/paper tone, scan blur, sensor noise). Predeclared before any model call:
+# seed 2027, 2 candidates per cell. Whether each style stays readable is decided by the certificate.
+family: pid
+qtypes: [Q1_REACH, Q2_ISOLATE, Q3_UPSTREAM_INSTR, Q4_CONNECTED_AT, Q5_COUNT_INLETS, Q6_PATH, Q7_ACTUATES, Q8_CONVENTION]
+bins: [0, 1, 2, 3, 4]
+per_cell: 2
+styles: true

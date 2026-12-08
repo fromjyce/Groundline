@@ -1,8 +1,9 @@
-# Models evaluated in M0 (and later milestones). Fill in before running evaluate.py.
-# Each model is called through an OpenAI-compatible endpoint. base_url_env / api_key_env name the
-# environment variables (read from .env) — never put keys in this file.
-# `params` is passed through verbatim to chat.completions.create (some reasoning models reject
-# temperature, or want max_completion_tokens instead of max_tokens).
+# Model configuration. Keys never live here: *_env names the environment variable (read from .env).
+# `params` are passed verbatim to chat.completions.create.
+#
+# Independence for the blind (necessity) check is by MODEL FAMILY (`family`), i.e. who trained the
+# weights, not by HTTP gateway: two families with different training data are independent text-only
+# guessers even when served by one gateway (docs/DECISIONS.md, 2026-12-08).
 defaults:
   base_url_env: GROQ_BASE_URL
   api_key_env: GROQ_API_KEY
@@ -11,8 +12,31 @@ defaults:
     temperature: 0.1
     max_completion_tokens: 1024
 
+# Evaluated with images (B0). Must be vision-capable.
 models:
-  - name: groq-qwen3.8-27b
+  - name: qwen3.8-27b
+    family: alibaba-qwen
     provider: openai_compat
     model: qwen/qwen3.8-27b
-#    params: {max_completion_tokens: 4096}   # overrides defaults.params entirely
+
+# Text-only baselines: B1 (question only) and B2 (question + canonical graph JSON).
+text_models:
+  - name: qwen3.8-27b
+    family: alibaba-qwen
+    provider: openai_compat
+    model: qwen/qwen3.8-27b
+  - name: gpt-oss-120b
+    family: openai-gpt-oss
+    provider: openai_compat
+    model: openai/gpt-oss-120b
+    params: {temperature: 0.1, max_completion_tokens: 2048, reasoning_effort: low}
+
+# B2 (question + graph JSON) is the perception ceiling: a reasoning text model is the right probe, and
+# it keeps the vision model's daily request budget for B0 (Groq: 1000 requests/day per model).
+graph_models: [gpt-oss-120b]
+
+# Necessity (SPEC §7.3): k text-only samples per model, ≥ 2 distinct families, sampled (not greedy).
+blind:
+  samples: 3
+  models: [qwen3.8-27b, gpt-oss-120b]
+  params: {temperature: 0.8}
