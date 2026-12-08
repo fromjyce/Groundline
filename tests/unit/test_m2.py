@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -172,7 +174,23 @@ def test_parse_prompt_and_score() -> None:
     assert visual_prompt(question).endswith("Return only one line, with no explanation: ANSWER: yes|no")
     assert "ANSWER:" in text_prompt(question)
     assert format_answer(question) == "yes|no"
+    for text in ("ANSWER: Yes.", "**ANSWER:** yes", "> ANSWER: `yes`", "ANSWER: yes  "):
+        assert parse_answer(text, item) is True, text  # type: ignore[arg-type]
+    assert parse_answer("ANSWER:\nyes", item) is None  # type: ignore[arg-type]  # never reads the next line
+    int_item = item_graph(question.model_copy(update={"answer_type": "int", "answer": 4}))
+    assert parse_answer("ANSWER: 4.", int_item) == 4  # type: ignore[arg-type]
+    assert parse_answer("ANSWER: 4 inlets", int_item) == 4  # type: ignore[arg-type]
+    assert parse_answer("ANSWER: 4 or 5", int_item) is None  # type: ignore[arg-type]
+    seq_item = item_graph(question.model_copy(update={"answer_type": "tag_seq", "answer": ("IN-100", "XV-300")}))
+    assert parse_answer("ANSWER: IN-100 → XV-300", seq_item) == ("IN-100", "XV-300")  # type: ignore[arg-type]
 
     tag_question = question.model_copy(update={"answer_type": "tag_set", "answer": ("XV-300", "XV-301")})
     tag_item = item_graph(tag_question)
     assert set_f1(tag_item, "ANSWER: XV-300, XV-301") == 0.0  # type: ignore[arg-type]
+
+
+def test_cache_put_is_atomic_and_leaves_no_temp_files(tmp_path: Path) -> None:
+    cache_put(tmp_path, "k", '{"text": "ANSWER: yes"}')
+    cache_put(tmp_path, "k", '{"text": "ANSWER: no"}')
+    assert cache_get(tmp_path, "k") == '{"text": "ANSWER: no"}'
+    assert [p.name for p in tmp_path.iterdir()] == ["k.json"]

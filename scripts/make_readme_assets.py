@@ -67,7 +67,7 @@ def build(show: Showcase) -> list[Path]:
         if not pairs:
             continue
         p = pairs[0]
-        base_png, twin_png = show.image(p.base), show.image(p.twin)
+        base_png, twin_png = show.image(p.base, p.run), show.image(p.twin, p.run)
         figure = _stack(
             [
                 _caption(_drawing_only(base_png), f"Base — {p.base.question.text}  →  {_fmt(p.base.question.answer)}"),

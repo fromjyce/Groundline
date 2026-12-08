@@ -44,7 +44,7 @@ def report(show: Showcase) -> str:
         k, n = sum(c[0] for c in cells), sum(c[1] for c in cells)
         rows.append([QTYPES[q].label, *(f"{a}/{b}" for a, b in cells), f"**{k}/{n}**", ci(wilson(k, n))])
     out.append(table(["type", "bin 0", "bin 1", "bin 2", "bin 3", "bin 4", "total", "95% CI"], rows) + "\n")
-    sweep = [r for r in show.runs if r.dir != "final"]
+    sweep = [r for r in show.runs if r.dir.startswith("q1-")]
     if sweep:
         rows = [
             [
