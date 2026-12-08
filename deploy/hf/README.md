@@ -16,4 +16,4 @@ Track 2 — Visual Task Factory). Generate a diagram from a seed, see the graph-
 ID buffer the certifier audits, the full certificate, and a one-edit twin whose answer flips. Then test
 any vision model on the pair with your own API key (used once, never stored).
 
-Source, tests and reproduction commands: see the GitHub repository linked from the submission.
+Source, tests and reproduction commands: https://github.com/fromjyce/Groundline
