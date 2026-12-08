@@ -52,3 +52,22 @@ Status: `TODO` · `DOING` · `BLOCKED (on whom/what)` · `DONE (commit)`.
 | L-5 | Move `Hints`/`Program` out of pid into families/base.py | TODO (before transit) | |
 | L-6 | Q7 `actuates` solver exists; Q7 program + Q8 not yet | DONE (2026-12-04) | grid_main now generates both question types. |
 | L-7 | `certify`, `eval`, and `report` CLI paths | DOING | Core offline Q1 pipeline works; non-boolean blind certification needs two providers, and defect injection remains incomplete. |
+
+## Finals (2026-12-08)
+
+| Item | Status | Notes |
+|---|---|---|
+| Local setup on new Mac | DONE | uv via pip; `make check` 93 passed, 91.8% coverage |
+| Twin minimal-pair bug | DONE | layout kept; regression test; v0.1.2 |
+| Certification speed for live demo | DONE | bin 4: 27 s → 1.1 s; equivalence test |
+| Hosted prototype (Streamlit + Docker + HF Space) | DOING | app redesigned (7 tabs); image ships `data/showcase`; deploy is the last step |
+| Q8 mirrored render, Q7 round-trip, Q5 placement-preserving twin | DONE | v0.2.0 |
+| Twins for Q2, Q3, Q4 (junction), Q6 | DONE | v0.2.0; Q4 bases are crossings, `join_layout` |
+| Two-family blind necessity (Qwen + GPT-OSS), cached + replay | DONE | 384 samples for the finals grid |
+| Seeded style variation + LOW_CONTRAST check + washout defect | DONE | `configs/grid_styles.yaml`, seed 2027 |
+| Negative controls in the defect self-test | DONE | control_rerender, control_shift |
+| Dataset export (`groundline export`, app download) | DONE | JSONL + images + card + SHA256SUMS |
+| Human baseline (try-it-yourself tab) | DONE | session-only, CSV download |
+| Generated results report | DONE | `scripts/make_report.py` → docs/RESULTS.md |
+| CI (GitHub Actions, macOS) | DONE | `.github/workflows/ci.yml` |
+| Model results on v0.2.0 images | DOING | Groq free tier: qwen 200k tokens/day ≈ 90 image calls; lanes resume from cache |

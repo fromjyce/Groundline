@@ -55,3 +55,38 @@ Design decisions not fixed by SPEC. Format: date — decision. Alternatives. Why
   closed valve is what decides the answer (not a missing pipe).
 - 2026-12-04 — Live provider calls are optional and cached. Replay/evaluation produces
   `NOT MEASURED` instead of fabricated scores when no cache or live configuration exists.
+- 2026-12-08 — Twins keep the base layout (state-only edits) or the base placement (topology edits),
+  and are rejected if they cannot. Alt: re-layout the twin (previous behaviour). Why: SPEC §7.4 minimal
+  pair; a re-laid-out twin confounds the answer flip with a different drawing.
+- 2026-12-08 — Sufficiency uses cropped, cached per-element masks and a single-pass pixel index instead
+  of per-element full-image PNG round-trips. Alt: keep the slow path. Why: makes live certification
+  possible in the hosted demo. Equivalence is tested against the ID-buffer rasterisation.
+- 2026-12-08 — Hosted prototype = Streamlit on a Hugging Face Docker Space. Logic lives in the typed
+  `groundline/service.py`; the UI is thin. Live model calls use bring-your-own-key against an allowlist
+  of provider endpoints (no arbitrary URLs from a public server). Keys are never stored, logged or cached,
+  and BYOK responses never enter the benchmark cache. Alt: a server-side key (cost/abuse risk) or no live
+  calls (weaker demo).
+- 2026-12-08 — Generator version 0.1.2: twin artifacts changed, so cached responses from earlier versions
+  must not be replayed as current results.
+- 2026-12-08 — Blind (necessity) independence is by model family (`family` in models.yaml), not by HTTP
+  gateway: Qwen (Alibaba) and GPT-OSS (OpenAI) on Groq, 3 samples each at temperature 0.8, cached and
+  replayable (`certify --replay`). It runs lazily, only for candidates that already passed unique,
+  sufficient and sensitive, to spend budget only where it decides the outcome. Alt: two gateways. Why:
+  what makes guesses independent is the weights, and only one key is available.
+- 2026-12-08 — Certificate checks run and are reported in the order unique → sufficient → sensitive →
+  necessary; a reject record carries every check result, and untested checks are `null`, not passes.
+- 2026-12-08 — Q4 twin = join the two crossing pipes with a tee at the crossing cell; both routes are
+  split there and keep every cell (`join_layout`), so the drawing changes from jump arc to junction dot.
+  Q4 bases are always crossings ("no"); the pair supplies the "yes". Alt: re-route the twin (drew loops).
+- 2026-12-08 — Q8 = the same graph and question drawn mirrored (right-to-left flow) and standard; the
+  answer is unchanged, so Q8 measures sensitivity to drawing convention (McNemar on paired correctness),
+  not an answer flip.
+- 2026-12-08 — Q5 balance 2–5 so the drop-one-feed twin (answer − 1) always exists; base + twin cover 1–5.
+- 2026-12-08 — Defect self-test includes two negative controls (unchanged re-render, 2 px whole-drawing
+  shift) that must pass, so the false-rejection rate is measured alongside detection.
+- 2026-12-08 — `Frozen.model_copy` drops `cached_property` indexes (`by_id`, `route_by_id`): pydantic copies
+  `__dict__`, so an updated copy otherwise answered lookups from the old fields.
+- 2026-12-08 — Generator version 0.2.0: twins for Q2–Q8, mirrored Q8 renders, Q4 crossing-only bases.
+- 2026-12-08 — The hosted image ships the macOS-built showcase (`data/showcase`) instead of rebuilding it:
+  cached responses are keyed by image bytes. B2 runs on gpt-oss-120b only (`graph_models`) to keep the
+  vision model's daily request budget for B0.

@@ -28,14 +28,12 @@ what, evidence (command), status.
   for the Q1 pilot. Node tags are supplied by the element-role table rather than OCR, arrow direction
   is inferred from pixel centroids, and signal direction uses symbol conventions. These paths need
   broader adversarial tests before treating every P&ID question type as fully certified.
-- 2026-12-05 — **Blind necessity is incomplete.** Non-boolean certification needs three text-only
-  samples from two distinct providers. Only one provider is configured, so those candidates reject
-  as `NECESSITY_UNTESTED`. The single-model B1 pilot has one response per item and is exploratory,
+- 2026-12-05 — *Superseded 2026-12-08:* blind necessity was incomplete with one configured model; two
+  model families now run (see below). Original note: non-boolean certification needs three text-only
+  samples from two distinct sources; with one, those candidates rejected as `NECESSITY_UNTESTED`. The single-model B1 pilot has one response per item and is exploratory,
   not a substitute for that certificate check. Boolean items use the paired opposite-answer
   construction; the live model did not flip its answer on the three tested pairs.
-- 2026-12-04 — **Twin mutation coverage is partial.** Q1, Q5, and Q7 have mutations; Q2, Q3, Q4, Q6,
-  and Q8 do not yet have answer-flipping mutation implementations and therefore cannot be certified
-  through the full twin requirement.
+- 2026-12-04 — *Superseded 2026-12-08 (v0.2.0):* twin mutation coverage was partial (Q1, Q5, Q7).
 - 2026-12-05 — **No P&ID domain review is recorded.** Generated sheets have not been independently
   reviewed for readability, plausibility, or answerability from the image alone. Synthetic
   self-consistency does not establish industrial realism.
@@ -52,3 +50,24 @@ what, evidence (command), status.
 - 2026-12-05 — **Full pilot and submission packaging remain incomplete.** No representative visual
   accuracy estimate, contamination estimate, set-level blind accuracy, 640-item certified dataset,
   video, or deck has been produced.
+- 2026-12-08 — *Resolved in v0.2.0:* Q8 is rendered mirrored (right-to-left) and paired with the standard
+  render of the same graph; Q7 signal variants are compared by role prefix and round-trip; Q5 uses a
+  placement-preserving drop-one-feed twin; Q2, Q3, Q4 and Q6 have twins. Twin coverage is now Q1–Q8.
+- 2026-12-08 — **Twins are rejected, not repaired.** A topology twin that cannot be drawn on the base
+  placement (route overlap < 0.90, or a block would grow) is rejected as `TWIN_NOFLIP`. This lowers yield
+  for Q2, Q3 and Q7 rather than shipping a re-laid-out, non-minimal pair.
+- 2026-12-08 — **Q4 bases are always crossings.** The twin turns the jump into a junction dot at the same
+  cell; the reverse edit (dot → jump) is not implemented. Every pair still holds one "no" and one "yes",
+  but a base-only subset would be all "no". Crossings within 3 cells of a route end are not asked about
+  (the split stub would be too short to see). Flow arrows on the split pipes are re-spaced, so the visual
+  diff is the dot plus a few arrowheads, not the dot alone.
+- 2026-12-08 — **Blind independence is by model family on one gateway.** Necessity uses Qwen and
+  GPT-OSS, both served by Groq. Different training lineages, same provider. A second provider would be
+  stronger evidence.
+- 2026-12-08 — **B2 (graph JSON) uses one model** (gpt-oss-120b) to stay within the Groq free-tier daily
+  request budget; the perception gap B2 − B0 therefore compares two different models and is reported as
+  such, not as a same-model gap.
+- 2026-12-08 — **The hosted showcase is the macOS build, shipped as data.** Cached model responses are
+  keyed by image bytes and Linux byte identity is untested, so the Docker image ships `data/showcase`
+  (built on macOS arm64) instead of re-rendering it. Live generation in the container runs on Linux, and
+  its bytes may differ from macOS for the same seed.

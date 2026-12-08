@@ -122,6 +122,32 @@ For the judge-facing demo, the selected 64-candidate run produced 16 certified Q
 one bin-4 pair. The demo dashboard displays eight pairs; model scores for these v0.1.1 images are
 `NOT MEASURED`. Keep these demo counts separate from the full five-seed result above.
 
+## Generator v0.1.2 — minimal-pair twin fix (2026-12-08)
+
+**Bug found and fixed.** Under v0.1.1 the twin was re-laid-out with a fresh random stream, so a "minimal
+pair" could be a different-looking drawing: on the demo run the bin-4 twin differed from its base in
+70,969 pixels, versus 141 for bins 0–1. Twins now keep the base layout exactly for state-only mutations
+(Q1), and keep every placement fixed and only re-route for topology mutations. A twin that cannot be drawn
+on the base placement is rejected. A regression test asserts layout equality and that the changed pixels
+fit inside one valve glyph (`tests/unit/test_certification.py::test_q1_twin_is_a_minimal_pair`). Boolean
+items whose twin cannot flip are now reported as `TWIN_NOFLIP`, not `NECESSITY_UNTESTED`.
+
+Same predeclared five seeds, same grid, unchanged thresholds:
+
+| Difficulty bin | 0 | 1 | 2 | 3 | 4 | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Certified base/twin pairs (of 20) | 9 | 10 | 9 | 6 | 7 | **41/100** |
+
+Rejections: `OCCLUDED` 35, `TWIN_NOFLIP` 14, `TINY_ELEMENT` 6, `ROUNDTRIP_MISMATCH` 4. Geometry self-test
+over the 82 certified artifacts: merge 82/82, check-valve arrow deletion 18/18 (64 n/a), label overlap
+82/82 (22 first caught by the label check), junction-dot shrink 50/50 (32 n/a), valve occlusion 82/82.
+The same positive-only caveats as below apply. Certification is also 10–25× faster (bin 4: 27 s → 1.1 s
+per item) through cropped per-element masks and a one-pass pixel index. Outcomes are unchanged and a test
+asserts pixel equality with the reference rasterisation.
+
+Reproduce (offline, ~90 s): `make showcase`. Then `uv run python -c "from groundline.service import
+load_showcase as l; s=l(); print(s.certified_by_bin, s.reject_reasons)"`.
+
 ## Expanded live Q1 comparison (incomplete)
 
 The configured Groq model (`groq-qwen3.8-27b`) was evaluated with the fixed answer-only prompt on
