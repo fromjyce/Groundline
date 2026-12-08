@@ -28,4 +28,15 @@ def test_app_shows_rejection_reason_for_untested_type() -> None:
     at.button(key="live_go").click()
     at.run()
     assert not at.exception, at.exception
-    assert any("Rejected by the certifier" in m.value for m in at.markdown)
+    assert any("Held back" in m.value or "The factory refused" in m.value for m in at.markdown)
+
+
+def test_byok_detects_the_provider_from_the_key() -> None:
+    at = AppTest.from_file(str(APP), default_timeout=180)
+    at.run()
+    key_box = next(t for t in at.text_input if t.label == "API key")
+    key_box.input("gsk_not_a_real_key").run()
+    assert not at.exception, at.exception
+    assert any("Detected from the key: Groq" in c.value for c in at.caption)
+    user_keys = [k for k in at.session_state if not str(k).startswith("$$")]  # skip the widget's own slot
+    assert all("gsk_not_a_real_key" not in str(at.session_state[k]) for k in user_keys)  # never copied into state

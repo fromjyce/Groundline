@@ -67,7 +67,10 @@ def test_evaluate_item_only_calls_allowlisted_providers(
     calls: list[str] = []
     expected = "yes" if certified_run.base.question.answer else "no"
 
-    def fake(base_url: str, api_key: str, model: str, prompt: str, png: bytes, params: object) -> ModelResponse:
+    def fake(
+        base_url: str, api_key: str, model: str, prompt: str, png: bytes, params: object, attempts: int = 8
+    ) -> ModelResponse:
+        assert attempts == 1  # interactive calls never sit in a retry loop
         calls.append(base_url)
         return ModelResponse(text=f"thinking\nANSWER: {expected}")
 
@@ -145,7 +148,7 @@ def test_load_showcase_reads_runs_pairs_and_rejects(tmp_path: Path) -> None:
     assert sum(show.certified.values()) == len(show.pairs) == len(show.pairs_in("mini", "Q1_REACH"))
     assert sum(show.certified.values()) + sum(show.reject_reasons.values()) == 3
     for pair in show.pairs:
-        assert show.image(pair.twin).startswith(b"\x89PNG")
+        assert show.image(pair.twin, pair.run).startswith(b"\x89PNG")
 
 
 def test_export_writes_certified_pairs_with_checksums(tmp_path: Path) -> None:
@@ -195,11 +198,42 @@ def test_label_audit_separates_flaws_from_untested() -> None:
     show.certified = Counter({("r", "Q1_REACH", 0): 4})
     show.reject_reasons = Counter(
         {("r", "Q1_REACH", "NONUNIQUE"): 1, ("r", "Q1_REACH", "OCCLUDED"): 2, ("r", "Q1_REACH", "LOW_CONTRAST"): 1,
-         ("r", "Q1_REACH", "NECESSITY_UNTESTED"): 3, ("other", "Q1_REACH", "BLIND_LEAK"): 9}
+         ("r", "Q1_REACH", "NECESSITY_UNTESTED"): 3, ("r", "Q1_REACH", "TWIN_NOFLIP"): 2,
+         ("other", "Q1_REACH", "BLIND_LEAK"): 9}
     )  # fmt: skip
     audit = service.label_audit(show, "r")
     assert (audit.candidates, audit.certified, audit.untested, audit.other) == (10, 4, 3, 0)
     assert audit.flawed["Answer not unique"] == 1
     assert audit.flawed["Evidence not visible at the model's resolution"] == 3
-    assert audit.flawed_total == 4
+    assert audit.flawed_total == 4 and audit.no_twin == 2  # a missing twin is not a label flaw
     assert service.label_audit(show).flawed["Answerable without the image"] == 9
+
+
+def test_provider_is_detected_from_the_key_prefix() -> None:
+    assert service.detect_provider("gsk_abc") == "groq"
+    assert service.detect_provider(" sk-or-v1-abc ") == "openrouter"  # before plain sk-
+    assert service.detect_provider("sk-proj-abc") == "openai"
+    assert service.detect_provider("AIzaSyabc") == "google"
+    assert service.detect_provider("xyz") is None
+    assert all(p in service.PROVIDERS for _, p in service.KEY_PREFIXES)
+
+
+def test_vision_models_filters_the_providers_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    import types
+
+    seen: list[str] = []
+
+    class FakeOpenAI:
+        def __init__(self, base_url: str, api_key: str, timeout: float, max_retries: int) -> None:
+            seen.append(base_url)
+            assert max_retries == 0
+            ids = ["whisper-large-v3", "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "meta-llama/llama-4-scout"]
+            self.models = types.SimpleNamespace(list=lambda: [types.SimpleNamespace(id=i, model_extra={}) for i in ids])
+
+    import openai
+
+    monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
+    assert service.vision_models("groq", "gsk_x") == ["qwen/qwen3.8-27b", "meta-llama/llama-4-scout"]
+    assert seen == [service.PROVIDERS["groq"].base_url]
+    with pytest.raises(ValueError, match="allowlisted"):
+        service.vision_models("https://evil.example", "k")

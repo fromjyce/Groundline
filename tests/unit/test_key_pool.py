@@ -48,6 +48,25 @@ def test_keys_rotate_and_fail_over(monkeypatch: pytest.MonkeyPatch) -> None:
     assert used[4:] == ["key-b"]
 
 
+def test_dead_key_fails_over_and_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    from openai import AuthenticationError
+
+    used: list[str] = []
+
+    def fake(base_url: str, key: str, model: str, prompt: str, png: bytes, params: object) -> ModelResponse:
+        used.append(key)
+        if key == "key-a":
+            exc = AuthenticationError.__new__(AuthenticationError)
+            Exception.__init__(exc, "invalid key")
+            raise exc
+        return ModelResponse(text="ANSWER: yes")
+
+    monkeypatch.setattr(dispatch, "call_openai_compat", fake)
+    for _ in range(3):
+        assert dispatch.invoke_model(MODEL, {}, "q", b"").text == "ANSWER: yes"
+    assert used == ["key-a", "key-b", "key-b", "key-b"]  # tried once, then skipped
+
+
 def test_all_keys_limited_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake(*_: object) -> ModelResponse:
         raise _limited()

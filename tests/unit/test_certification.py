@@ -75,7 +75,7 @@ def test_certification_writes_only_a_passing_base_and_twin(tmp_path: Path, gener
     assert all(record["measured"] is False for record in records)
     assert all(record["parse_failed"] is None for record in records)
     assert main(["report", "--run", str(scores_dir)]) == 0
-    metrics = json.loads((scores_dir / "metrics.json").read_text())
+    (metrics,) = json.loads((scores_dir / "metrics.json").read_text())["models"].values()
     assert metrics["accuracy"] is None
     assert metrics["accuracy_wilson_95"] is None
     assert metrics["parse_failures"] == 0
@@ -223,12 +223,12 @@ def test_eval_records_unparseable_live_response_as_parse_failure(
     assert all(record["parse_failed"] is True for record in records)
     assert all(record["correct"] is False for record in records)
     assert main(["report", "--run", str(tmp_path / "eval")]) == 0
-    metrics = json.loads((tmp_path / "eval" / "metrics.json").read_text())
+    (metrics,) = json.loads((tmp_path / "eval" / "metrics.json").read_text())["models"].values()
     assert metrics["accuracy"] == 0.0
     assert metrics["parse_failures"] == 2
     assert metrics["parse_failure_rate"] == 1.0
     report = (tmp_path / "eval" / "report.html").read_text()
-    assert "Measured responses: 2; accuracy: 0.000; parse failures: 2" in report
+    assert "measured 2; accuracy 0.000; parse failures 2" in report
     assert "No measured model responses are present" not in report
 
 
@@ -262,7 +262,7 @@ def test_eval_writes_remaining_rows_as_unmeasured_after_provider_rate_limit(
         == 2
     )
     output = capsys.readouterr()
-    assert "provider rate limit reached" in output.err
+    assert "rate limit reached" in output.err
     records = json.loads((tmp_path / "eval" / "scores.json").read_text())
     assert len(records) == 2
     assert all(record["measured"] is False for record in records)

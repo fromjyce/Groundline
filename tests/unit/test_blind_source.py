@@ -47,7 +47,7 @@ def test_replay_never_calls_a_model_and_ignores_partial_samples(
 
     live = cli.blind_source(CONFIG, tmp_path)
     assert live is not None
-    assert live(QUESTION) == {"fam-a": ["ANSWER: 3"] * 3, "fam-b": ["ANSWER: 3"] * 3}
+    assert live(QUESTION) == {"fam-a/a": ["ANSWER: 3"] * 3, "fam-b/b": ["ANSWER: 3"] * 3}
     assert calls == ["m-a"] * 3 + ["m-b"] * 3
     assert replay(QUESTION) == live(QUESTION) and len(calls) == 6  # second pass served from cache
 
@@ -55,6 +55,16 @@ def test_replay_never_calls_a_model_and_ignores_partial_samples(
         if path.is_file():
             path.unlink()  # one missing sample: that family contributes nothing in replay
     assert len(replay(QUESTION)) == 1
+
+
+def test_necessity_scores_every_model_and_counts_families() -> None:
+    from groundline.certify.necessity import check_necessity
+
+    right, wrong = ["ANSWER: 2."] * 3, ["ANSWER: 5"] * 3
+    # two models of one family: the second one's leak must not be dropped
+    assert check_necessity(QUESTION, {"fam-a/x": wrong, "fam-a/y": right, "fam-b/z": wrong}).code == "BLIND_LEAK"
+    assert check_necessity(QUESTION, {"fam-a/x": wrong, "fam-a/y": wrong}).code == "NECESSITY_UNTESTED"
+    assert check_necessity(QUESTION, {"fam-a/x": wrong, "fam-b/z": wrong}).passed
 
 
 def test_interleave_pairs_round_robins_cells_and_keeps_twins_adjacent() -> None:
