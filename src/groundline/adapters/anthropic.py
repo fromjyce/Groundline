@@ -41,8 +41,10 @@ def call_anthropic(
                 "content": content,
             }
         ],
-        "max_tokens": int(cast(int, params.get("max_tokens", 2048))),
+        "max_tokens": int(cast(int, params.get("max_tokens", params.get("max_completion_tokens", 2048)))),
     }
+    if "temperature" in params:
+        payload["temperature"] = float(cast(float, params["temperature"]))
     request = urllib.request.Request(
         api_url,
         data=json.dumps(payload).encode(),

@@ -6,7 +6,7 @@ import re
 from collections.abc import Callable, Sequence
 
 from groundline.core.errors import GroundlineError
-from groundline.core.schemas import Cell, Edge, Layout, Node, ProcessGraph, QType, Question
+from groundline.core.schemas import VALVE_KINDS, Cell, Edge, Layout, Node, ProcessGraph, QType, Question
 from groundline.families.pid.answers import answer_question
 
 Mutation = Callable[[ProcessGraph, Question], ProcessGraph]
@@ -64,7 +64,8 @@ def _feed_chain(graph: ProcessGraph, edge: Edge) -> tuple[str, ...] | None:
     while True:
         n = graph.by_id[node]
         touching = [e for e in graph.edges if node in (e.u, e.v)]
-        if len(touching) > 2 or n.kind in ("tee", "instrument", "controller") or len(chain) > 3:
+        # only a source and its inline valves form a removable feed: never a pump, exchanger or vessel
+        if len(touching) > 2 or not (n.kind == "source" or n.kind in VALVE_KINDS) or len(chain) > 3:
             return None
         chain.append(node)
         if n.kind == "source":
@@ -166,7 +167,9 @@ def q7_repoint(graph: ProcessGraph, question: Question) -> ProcessGraph:
     if not output:
         return graph
     old = sorted(output, key=lambda e: e.id)[0]
-    for target in sorted(valves, key=lambda n: n.id):
+    driven = {e.v for e in graph.edges if e.kind == "signal" and e.id != old.id}
+    # a control valve has one signal port: re-point to a valve no other controller drives
+    for target in sorted((v for v in valves if v.id not in driven), key=lambda n: n.id):
         if target.id == old.v:
             continue
         edge = Edge(id=old.id, u=old.u, v=target.id, kind="signal", directed=True)
@@ -207,9 +210,10 @@ def q4_join_at_crossing(graph: ProcessGraph, question: Question, layout: Layout)
     incoming = next(iter(graph.in_edges(graph.by_tag[match[2]].id)), None)
     if outgoing is None or incoming is None:
         return None
-    crossing = next((x for x in layout.crossings if set(x.edges) == {outgoing.id, incoming.id}), None)
-    if crossing is None:
+    crossings = [x for x in layout.crossings if set(x.edges) == {outgoing.id, incoming.id}]
+    if len(crossings) != 1:  # crossing twice: a dot at one and a jump at the other would contradict itself
         return None
+    crossing = crossings[0]
     tee = f"xt{len(graph.nodes):03d}"
     while tee in graph.by_id:
         tee += "x"

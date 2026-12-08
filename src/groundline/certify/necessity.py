@@ -9,11 +9,11 @@ import re
 from collections.abc import Mapping, Sequence
 
 from groundline.core.schemas import CheckResult, Question
+from groundline.eval.parse import SEQ_SPLIT, answer_line, parse_int
 
 
 def _answer_line(response: str) -> str:
-    matches = re.findall(r"(?im)^ANSWER:\s*(.+?)\s*$", response)
-    return matches[-1].strip().lower() if matches else ""
+    return (answer_line(response) or "").lower()
 
 
 def _normalize(question: Question, response: str) -> object:
@@ -21,21 +21,19 @@ def _normalize(question: Question, response: str) -> object:
     if question.answer_type == "bool":
         return value in ("yes", "true") if value in ("yes", "true", "no", "false") else None
     if question.answer_type == "int":
-        try:
-            return int(value)
-        except ValueError:
-            return None
+        return parse_int(value)
     if question.answer_type == "tag_set":
         return tuple(sorted(part.strip().upper() for part in value.split(",") if part.strip()))
     if question.answer_type == "tag_seq":
-        return tuple(part.strip().upper() for part in re.split(r"\s*(?:->|,)\s*", value) if part.strip())
+        return tuple(part.strip().upper() for part in re.split(SEQ_SPLIT, value) if part.strip())
     return value.upper()
 
 
 def check_necessity(question: Question, responses: Mapping[str, Sequence[str]]) -> CheckResult:
-    """Require 3 text-only samples from each of at least two distinct providers."""
+    """Require 3 text-only samples from each of at least two distinct families. Keys are "family/model" (or a
+    bare family); every model is scored on its own samples, so a second model in one family is never dropped."""
     providers = {name: samples[:3] for name, samples in responses.items() if len(samples) >= 3}
-    if len(providers) < 2:
+    if len({name.split("/", 1)[0] for name in providers}) < 2:
         return CheckResult(
             passed=False,
             code="NECESSITY_UNTESTED",

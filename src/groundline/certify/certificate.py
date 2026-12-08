@@ -8,9 +8,16 @@ from pathlib import Path
 
 from groundline.certify.necessity import check_necessity
 from groundline.certify.sensitivity import check_sensitive
-from groundline.certify.sufficiency import MIN_CNR, MIN_CONTRAST, MIN_CONTRAST_KEPT, check_sufficiency
+from groundline.certify.sufficiency import (
+    MIN_CNR,
+    MIN_CONTRAST,
+    MIN_CONTRAST_KEPT,
+    MIN_CUE_PX,
+    MIN_ELEMENT_PX,
+    check_sufficiency,
+)
 from groundline.certify.uniqueness import check_unique
-from groundline.core.errors import RouteFail
+from groundline.core.errors import GroundlineError, RouteFail
 from groundline.core.hashing import item_hash
 from groundline.core.schemas import Candidate, Certificate, CheckResult, Item, Layout, ProcessGraph, Question
 from groundline.families.pid.answers import answer_question
@@ -70,11 +77,11 @@ def certify_candidate(
         blind_responses = blind(candidate.question) if callable(blind) else (blind or {})
         necessary = check_necessity(candidate.question, blind_responses)
     threshold = {
-        "min_visible_px": 40,
+        "min_visible_px": MIN_ELEMENT_PX,
         "min_visible_frac": 0.60,
         "min_sep_px": 4,
         "min_label_px": 8,
-        "min_cue_px": 1,
+        "min_cue_px": MIN_CUE_PX,
     }
     if candidate.layout.style is not None:
         threshold |= {"min_contrast": MIN_CONTRAST, "min_contrast_kept": MIN_CONTRAST_KEPT, "min_cnr": MIN_CNR}
@@ -146,7 +153,7 @@ def _make_twin(candidate: Candidate, family: PidFamily) -> Candidate | None:
             continue
         try:
             answer = answer_question(graph, candidate.question)
-        except (ValueError, StopIteration):
+        except (GroundlineError, ValueError, StopIteration):  # e.g. NonUnique: the mutation made it ambiguous
             continue
         if answer == candidate.question.answer:
             continue

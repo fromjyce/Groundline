@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from pathlib import Path
 
 
@@ -22,5 +24,13 @@ def cache_get(cache: Path, key: str) -> str | None:
 
 
 def cache_put(cache: Path, key: str, response: str) -> None:
+    """Atomic: write a temp file in the same directory, then rename, so a crash never leaves a truncated entry."""
     cache.mkdir(parents=True, exist_ok=True)
-    (cache / f"{key}.json").write_text(response)
+    fd, tmp = tempfile.mkstemp(dir=cache, prefix=f".{key}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(response)
+        os.replace(tmp, cache / f"{key}.json")
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise

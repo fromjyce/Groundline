@@ -7,30 +7,36 @@ import json
 import time
 import urllib.parse
 import urllib.request
+from typing import cast
 
 from groundline.adapters.base import ModelResponse
 
 
-def call_google(api_url: str, api_key: str, model: str, prompt: str, png: bytes) -> ModelResponse:
+def call_google(
+    api_url: str, api_key: str, model: str, prompt: str, png: bytes, params: dict[str, object] | None = None
+) -> ModelResponse:
     started = time.monotonic()
     model_name = urllib.parse.quote(model, safe="")
-    key = urllib.parse.quote(api_key)
-    url = f"{api_url.rstrip('/')}/models/{model_name}:generateContent?key={key}"
+    url = f"{api_url.rstrip('/')}/models/{model_name}:generateContent"  # key goes in a header, never the URL
     parts: list[dict[str, object]] = [{"text": prompt}]
     if png:
         parts.append({"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode("ascii")}})
-    payload = {
-        "contents": [
-            {
-                "role": "user",
-                "parts": parts,
-            }
-        ],
-    }
+    params = params or {}
+    config: dict[str, object] = {}
+    if "temperature" in params:
+        config["temperature"] = float(cast(float, params["temperature"]))
+    if "seed" in params:
+        config["seed"] = int(cast(int, params["seed"]))
+    tokens = params.get("max_tokens", params.get("max_completion_tokens"))
+    if tokens is not None:
+        config["maxOutputTokens"] = int(cast(int, tokens))
+    payload: dict[str, object] = {"contents": [{"role": "user", "parts": parts}]}
+    if config:
+        payload["generationConfig"] = config
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
-        headers={"content-type": "application/json"},
+        headers={"content-type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=120) as response:

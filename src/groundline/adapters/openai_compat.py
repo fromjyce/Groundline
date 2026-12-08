@@ -27,8 +27,10 @@ def call_openai_compat(
     prompt: str,
     png: bytes,
     params: dict[str, object],
+    attempts: int = ATTEMPTS,
 ) -> ModelResponse:
-    """Call an OpenAI-compatible vision endpoint with the supplied exact-size PNG."""
+    """Call an OpenAI-compatible vision endpoint with the supplied exact-size PNG. Batch collection retries
+    (`attempts`); interactive callers pass attempts=1."""
     try:
         from openai import APIStatusError, OpenAI
     except ImportError as exc:
@@ -36,7 +38,7 @@ def call_openai_compat(
     client = OpenAI(base_url=base_url, api_key=api_key, timeout=90.0, max_retries=0)
     encoded = base64.b64encode(png).decode("ascii")
     started = time.monotonic()
-    for attempt in range(ATTEMPTS):
+    for attempt in range(attempts):
         try:
             result = client.chat.completions.create(
                 model=model,
@@ -74,15 +76,15 @@ def call_openai_compat(
             if exc.status_code == 429:
                 wait = _retry_after(exc)
                 # Per-minute token limits reset quickly: wait them out. Daily limits do not: stop.
-                if wait > MAX_RATE_WAIT_S or attempt == ATTEMPTS - 1:
+                if wait > MAX_RATE_WAIT_S or attempt == attempts - 1:
                     raise
                 time.sleep(wait)
                 continue
-            if attempt == ATTEMPTS - 1:
+            if attempt == attempts - 1:
                 raise
             time.sleep(2**attempt)
         except Exception:
-            if attempt == ATTEMPTS - 1:
+            if attempt == attempts - 1:
                 raise
             time.sleep(2**attempt)
     raise RuntimeError("unreachable")

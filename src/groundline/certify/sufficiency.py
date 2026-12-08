@@ -64,8 +64,13 @@ def _solo_cached(width: int, height: int, primitives: tuple[Primitive, ...]) -> 
     return _Solo(np.asarray(im) > 0)
 
 
+MIN_ELEMENT_PX = 40  # glyphs, pipes, labels
+MIN_CUE_PX = 8  # small cues (jump arcs, junction dots, flow arrows) are checked by _check_cues instead
+CUE_ROLES = ("jump", "dot", "arrow")
+
+
 def _check_visibility(scene: Scene, ids: NDArray[np.uint32], evidence: Sequence[str]) -> CheckResult:
-    selected = [e for e in scene.elements if e.ref in evidence]
+    selected = [e for e in scene.elements if e.ref in evidence and e.role not in CUE_ROLES]
     if not selected:
         return CheckResult(passed=False, code="OCCLUDED", detail="no evidence elements")
     for element in selected:
@@ -73,7 +78,7 @@ def _check_visibility(scene: Scene, ids: NDArray[np.uint32], evidence: Sequence[
         visible_pixels = int(np.count_nonzero(ids == element.id))
         if solo_pixels == 0:
             return CheckResult(passed=False, code="OCCLUDED", detail=f"element {element.id} has no raster")
-        if visible_pixels < 40:
+        if visible_pixels < MIN_ELEMENT_PX:
             return CheckResult(passed=False, code="TINY_ELEMENT", detail=f"element {element.id}: {visible_pixels}px")
         if visible_pixels < solo_pixels * 0.60:
             return CheckResult(passed=False, code="OCCLUDED", detail=f"element {element.id} visibility below 0.60")
@@ -145,9 +150,9 @@ def _check_labels(scene: Scene, ids: NDArray[np.uint32]) -> CheckResult:
 
 def _check_cues(ids: NDArray[np.uint32], roles: Sequence[Element], evidence: Sequence[str]) -> CheckResult:
     for element in roles:
-        if element.role in ("jump", "dot", "arrow") and element.ref in evidence:
+        if element.role in CUE_ROLES and element.ref in evidence:
             count = int(np.count_nonzero(ids == element.id))
-            if count < 8:
+            if count < MIN_CUE_PX:
                 return CheckResult(passed=False, code="TINY_ELEMENT", detail=f"{element.role} {element.ref}: {count}px")
     return CheckResult(passed=True)
 
@@ -216,6 +221,7 @@ def _check_round_trip(
             )
         )
     pixel_edges: list[Edge] = []
+    undrawn: list[int] = []  # edges whose direction the pixels do not show (no arrow, no controller cue)
     for pixel_edge in rebuilt.edges:
         if len(pixel_edge.endpoints) != 2 or pixel_edge.role not in ("pipe", "signal"):
             return CheckResult(
@@ -223,6 +229,8 @@ def _check_round_trip(
                 code="ROUNDTRIP_MISMATCH",
                 detail=f"{pixel_edge.ref}: pixels do not identify exactly two endpoints",
             )
+        if pixel_edge.flow is None:
+            undrawn.append(len(pixel_edges))
         source, target = pixel_edge.flow or (pixel_edge.endpoints[0], pixel_edge.endpoints[1])
         edge_kind: Literal["process", "signal"] = "process" if pixel_edge.role == "pipe" else "signal"
         pixel_edges.append(
@@ -233,14 +241,13 @@ def _check_round_trip(
                 kind=edge_kind,
             )
         )
+    nodes = tuple(sorted(pixel_nodes, key=lambda node: node.id))
+
+    def solve(edges: list[Edge]) -> object:
+        return answer_question(ProcessGraph(nodes=nodes, edges=tuple(sorted(edges, key=lambda e: e.id))), question)
+
     try:
-        pixel_answer = answer_question(
-            ProcessGraph(
-                nodes=tuple(sorted(pixel_nodes, key=lambda node: node.id)),
-                edges=tuple(sorted(pixel_edges, key=lambda edge: edge.id)),
-            ),
-            question,
-        )
+        pixel_answer = solve(pixel_edges)
     except (GroundlineError, KeyError, ValueError, StopIteration) as exc:
         return CheckResult(
             passed=False,
@@ -253,6 +260,21 @@ def _check_round_trip(
             code="ROUNDTRIP_MISMATCH",
             detail=f"pixel graph answer {pixel_answer!r} differs from {question.answer!r}",
         )
+    # An edge drawn without a direction cue was oriented arbitrarily above. The answer must not depend on
+    # that choice: reverse each such edge in turn and require the same answer.
+    for i in undrawn:
+        flipped = list(pixel_edges)
+        flipped[i] = flipped[i].model_copy(update={"u": flipped[i].v, "v": flipped[i].u})
+        try:
+            same = solve(flipped) == pixel_answer
+        except (GroundlineError, KeyError, ValueError, StopIteration):
+            same = False
+        if not same:
+            return CheckResult(
+                passed=False,
+                code="ROUNDTRIP_MISMATCH",
+                detail=f"{pixel_edges[i].id}: flow direction is not drawn and reversing it changes the answer",
+            )
     return CheckResult(passed=True)
 
 

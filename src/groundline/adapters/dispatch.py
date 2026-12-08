@@ -19,6 +19,7 @@ class ProviderConfigurationError(RuntimeError):
 
 MAX_POOL_KEYS = 8
 KEY_COOLDOWN_S = 900.0  # a key that hit a long (daily) rate limit is skipped this long
+DEAD_KEY_COOLDOWN_S = 86_400.0  # a key the provider refused (revoked/expired/no access) is skipped for a day
 _next: dict[str, int] = {}
 _cooling: dict[tuple[str, int], float] = {}
 
@@ -34,11 +35,11 @@ def _call_with_pool(pool: str, keys: list[str], model_id: str, call: Callable[[s
     """Round-robin across keys; on a rate limit the call long-waits on, try the next key. Responses are
     cached by (provider, model, prompt, image, params), never by key, so which key served a call does not
     change any result."""
-    from openai import RateLimitError
+    from openai import AuthenticationError, PermissionDeniedError, RateLimitError
 
     start = _next.get(pool, 0)
     _next[pool] = start + 1
-    last: RateLimitError | None = None
+    last: Exception | None = None
     now = time.monotonic()
     order = [(start + i) % len(keys) for i in range(len(keys))]
     ready = [i for i in order if _cooling.get((pool, i), 0.0) <= now] or order
@@ -47,6 +48,9 @@ def _call_with_pool(pool: str, keys: list[str], model_id: str, call: Callable[[s
             return call(keys[index])
         except RateLimitError as exc:
             _cooling[(pool, index)] = time.monotonic() + KEY_COOLDOWN_S
+            last = exc
+        except (AuthenticationError, PermissionDeniedError) as exc:
+            _cooling[(pool, index)] = time.monotonic() + DEAD_KEY_COOLDOWN_S
             last = exc
     assert last is not None
     raise last
@@ -85,5 +89,5 @@ def invoke_model(
         api_url, api_key = os.environ.get(url_env, ""), os.environ.get(key_env, "")
         if not api_url or not api_key:
             raise ProviderConfigurationError(f"model '{model_id}' has no configured Google endpoint/key")
-        return call_google(api_url, api_key, model_id, prompt, image)
+        return call_google(api_url, api_key, model_id, prompt, image, params)
     raise ValueError(f"unsupported provider '{provider}'")

@@ -7,14 +7,16 @@ import getpass
 import json
 import sys
 from collections import Counter
+from html import escape as html_escape
 from pathlib import Path
 from typing import Any, TypedDict
 
-from openai import RateLimitError
+from openai import APIError, RateLimitError
 
 from groundline import GENERATOR_VERSION
 from groundline.adapters.dispatch import ProviderConfigurationError, invoke_model
 from groundline.analysis.metrics import accuracy, by_qtype, wilson
+from groundline.analysis.report import by_model
 from groundline.certify.certificate import BlindSource, certify_candidate
 from groundline.certify.defects import CONTROLS, DefectNotApplicable, geometry_detection
 from groundline.core.hashing import config_hash
@@ -172,7 +174,7 @@ def blind_source(model_config: dict[str, Any], cache: Path, replay: bool = False
                     cache_put(cache, key, cached)
                 texts.append(str(json.loads(cached).get("text", "")))
             else:
-                out.setdefault(family, []).extend(texts)
+                out[f"{family}/{model.get('name', model.get('model'))}"] = texts
         return out
 
     return sample
@@ -195,7 +197,7 @@ def cmd_certify(a: argparse.Namespace) -> int:
         try:
             if certify_candidate(candidate, run, source) is not None:
                 count += 1
-        except (RateLimitError, ProviderConfigurationError) as exc:
+        except (APIError, OSError, ProviderConfigurationError) as exc:  # provider/network errors; OSError: urllib
             print(f"groundline certify: blind check stopped ({type(exc).__name__}); rerun to resume from cache",
                   file=sys.stderr)  # fmt: skip
             return 2
@@ -233,7 +235,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
     baseline = a.baseline
     model_config = load_yaml(a.models) if a.models else {"models": []}
     records: list[dict[str, object]] = []
-    rate_limited = False
+    stopped: set[str] = set()  # models whose provider stopped answering (rate limit, dead key, outage)
     for item in items:
         image = b"" if baseline in ("b1", "b2") else (run / item.image_path).read_bytes()
         if baseline == "b2":
@@ -254,20 +256,18 @@ def cmd_eval(a: argparse.Namespace) -> int:
             params.update(model.get("params", {}))
             key = call_key(provider, model_id, prompt, image, params)
             cached = cache_get(cache, key)
-            if cached is None and not replay and not rate_limited:
+            if cached is None and not replay and name not in stopped:
                 defaults = model_config.get("defaults", {})
                 try:
                     response = invoke_model(model, defaults, prompt, image)
                 except ProviderConfigurationError as exc:
                     print(f"groundline eval: {exc}; add local endpoint/key values to .env", file=sys.stderr)
                     return 2
-                except RateLimitError:
-                    print(
-                        "groundline eval: provider rate limit reached; remaining items will be NOT MEASURED; "
-                        "cached responses are preserved",
-                        file=sys.stderr,
-                    )
-                    rate_limited = True
+                except (APIError, OSError) as exc:  # one model's provider failing never blanks the others
+                    what = "rate limit reached" if isinstance(exc, RateLimitError) else type(exc).__name__
+                    print(f"groundline eval: {name}: {what}; its remaining items will be NOT MEASURED; "
+                          "cached responses are preserved", file=sys.stderr)  # fmt: skip
+                    stopped.add(name)
                 else:
                     payload = {
                         "text": response.text,
@@ -299,17 +299,14 @@ def cmd_eval(a: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "scores.json").write_text(json.dumps(records, sort_keys=True, indent=1) + "\n")
     print(f"{out / 'scores.json'}: {len(records)} item scores")
-    return 2 if rate_limited else 0
+    return 2 if stopped else 0
 
 
-def cmd_report(a: argparse.Namespace) -> int:
-    run = Path(a.run)
-    scores_path = run / "scores.json"
-    records = json.loads(scores_path.read_text()) if scores_path.exists() else []
+def _model_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     overall, ci = accuracy(records)
     measured_items = sum(bool(record.get("measured")) for record in records)
     parse_failures = sum(bool(record.get("measured")) and record.get("parse_failed") is True for record in records)
-    metrics = {
+    return {
         "accuracy": overall,
         "accuracy_wilson_95": {"low": ci[0], "high": ci[1]} if ci is not None else None,
         "by_qtype": by_qtype(records),
@@ -321,22 +318,30 @@ def cmd_report(a: argparse.Namespace) -> int:
         "parse_failures": parse_failures,
         "parse_failure_rate": parse_failures / measured_items if measured_items else None,
     }
+
+
+def cmd_report(a: argparse.Namespace) -> int:
+    """Metrics per model: rows from different models are never pooled into one accuracy."""
+    run = Path(a.run)
+    scores_path = run / "scores.json"
+    records = json.loads(scores_path.read_text()) if scores_path.exists() else []
+    metrics = {"models": {model: _model_metrics(rows) for model, rows in by_model(records).items()}}
     out = Path(a.out) if a.out else run
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(metrics, sort_keys=True, indent=1) + "\n")
+    lines = [
+        f"<li>{html_escape(model)}: measured {m['measured_items']}; accuracy "
+        f"{'NOT MEASURED' if m['accuracy'] is None else format(m['accuracy'], '.3f')}; "
+        f"parse failures {m['parse_failures']}</li>"
+        for model, m in metrics["models"].items()
+    ]
+    measured = any(m["measured_items"] for m in metrics["models"].values())
     html = [
         "<!doctype html><html><head><meta charset='utf-8'><title>Groundline report</title></head><body>",
         "<h1>Groundline report</h1>",
-        (
-            "<p>No measured model responses are present.</p>"
-            if overall is None
-            else (
-                f"<p>Measured responses: {measured_items}; accuracy: {overall:.3f}; "
-                f"parse failures: {parse_failures}</p>"
-            )
-        ),
+        f"<ul>{''.join(lines)}</ul>" if measured else "<p>No measured model responses are present.</p>",
         "<h2>Metrics</h2>",
-        f"<pre>{json.dumps(metrics, sort_keys=True, indent=2)}</pre>",
+        f"<pre>{html_escape(json.dumps(metrics, sort_keys=True, indent=2))}</pre>",
         "</body></html>",
     ]
     (out / "report.html").write_text("\n".join(html))

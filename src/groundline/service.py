@@ -79,11 +79,53 @@ class Provider:
 
 
 PROVIDERS: dict[str, Provider] = {
-    "groq": Provider("Groq", "https://api.groq.com/openai/v1", "meta-llama/llama-4-scout-17b-16e-instruct"),
+    "groq": Provider("Groq", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b"),
     "openrouter": Provider("OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
     "openai": Provider("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
     "google": Provider("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.0-flash"),
 }
+
+
+# Key prefix -> provider, most specific first. Detection is local; the key is only ever sent to the match.
+KEY_PREFIXES: tuple[tuple[str, str], ...] = (("sk-or-", "openrouter"), ("gsk_", "groq"), ("AIza", "google"),
+                                             ("sk-", "openai"))  # fmt: skip
+_NOT_VISION = ("audio", "realtime", "transcribe", "tts", "embedding", "search", "moderation", "whisper", "guard",
+               "dall-e", "gpt-image", "orpheus")  # fmt: skip
+
+
+def detect_provider(api_key: str) -> str | None:
+    key = api_key.strip()
+    return next((provider for prefix, provider in KEY_PREFIXES if key.startswith(prefix)), None)
+
+
+def _looks_vision(provider: str, model_id: str, extra: dict[str, Any]) -> bool:
+    mid = model_id.lower()
+    if any(word in mid for word in _NOT_VISION):
+        return False
+    if provider == "openrouter":
+        return "image" in (extra.get("architecture") or {}).get("input_modalities", [])
+    if provider == "google":
+        return "gemini" in mid
+    if provider == "openai":
+        return mid.startswith(("gpt-4o", "gpt-4.1", "gpt-5", "o3", "o4"))
+    return mid == PROVIDERS["groq"].default_model or "llama-4" in mid or "vision" in mid
+
+
+def vision_models(provider: str, api_key: str) -> list[str]:
+    """Image-capable models this key can use, from the allowlisted provider's /models list (default first).
+    One request, no retries; the key is not stored."""
+    if provider not in PROVIDERS:
+        raise ValueError(f"provider {provider!r} is not allowlisted")
+    from openai import OpenAI
+
+    client = OpenAI(base_url=PROVIDERS[provider].base_url, api_key=api_key.strip(), timeout=15.0, max_retries=0)
+    found = {
+        m.id.removeprefix("models/")
+        for m in client.models.list()
+        if _looks_vision(provider, m.id.removeprefix("models/"), dict(m.model_extra or {}))
+    }
+    default = PROVIDERS[provider].default_model
+    return sorted(found, key=lambda mid: (mid != default, mid))
 
 
 @dataclass
@@ -219,9 +261,10 @@ def evaluate_item(item: Item, png: bytes, provider: str, model: str, api_key: st
     if not api_key.strip() or not model.strip() or len(model) > 200:
         raise ValueError("an API key and a model id are required")
     params: dict[str, object] = {"temperature": 0.1, "max_tokens": 1024}
-    response = call_openai_compat(
-        PROVIDERS[provider].base_url, api_key.strip(), model.strip(), visual_prompt(item.question), png, params
-    )
+    response = call_openai_compat(  # one attempt: an interactive request never sits in a retry loop
+        PROVIDERS[provider].base_url, api_key.strip(), model.strip(), visual_prompt(item.question), png, params,
+        attempts=1,
+    )  # fmt: skip
     parsed = parse_answer(response.text, item)
     return EvalResult(
         item_id=item.item_id,
@@ -280,8 +323,8 @@ class Showcase:
             p for p in self.pairs if (run is None or p.run == run) and (qtype is None or p.base.question.qtype == qtype)
         ]
 
-    def image(self, item: Item) -> bytes:
-        run = next(p.run for p in self.pairs if item.item_id in (p.base.item_id, p.twin.item_id))
+    def image(self, item: Item, run: str) -> bytes:
+        """The PNG of `item` in `run`. Item ids repeat across runs, so the run is always required."""
         return (self.roots[run] / item.image_path).read_bytes()
 
 
@@ -342,8 +385,8 @@ AUDIT: dict[str, tuple[str, ...]] = {
         "SEP_FAIL", "OCCLUDED", "TINY_ELEMENT", "LABEL_COLLISION", "LOW_CONTRAST",
     ),
     "Answerable without the image": ("BLIND_LEAK",),
-    "No clean one-edit twin": ("TWIN_NOFLIP", "ROUTE_FAIL"),
 }  # fmt: skip
+NO_TWIN = ("TWIN_NOFLIP", "ROUTE_FAIL")  # a sound task the factory could not pair: not a label flaw
 
 
 @dataclass(frozen=True)
@@ -352,6 +395,7 @@ class LabelAudit:
     certified: int  # certified pairs (a pair counts once: its base candidate)
     flawed: dict[str, int]  # AUDIT category -> rejected candidates
     untested: int  # NECESSITY_UNTESTED: not a flaw, the blind check has not run yet
+    no_twin: int  # TWIN_NOFLIP / ROUTE_FAIL: no clean one-edit twin, not a label flaw
     other: int  # any code outside AUDIT
 
     @property
@@ -365,12 +409,14 @@ def label_audit(show: Showcase, run: str | None = None) -> LabelAudit:
 
     code_to_cat = {code: cat for cat, codes in AUDIT.items() for code in codes}
     flawed = dict.fromkeys(AUDIT, 0)
-    untested = other = 0
+    untested = no_twin = other = 0
     for (r, _, code), n in show.reject_reasons.items():
         if not keep(r):
             continue
         if code == "NECESSITY_UNTESTED":
             untested += n
+        elif code in NO_TWIN:
+            no_twin += n
         elif code in code_to_cat:
             flawed[code_to_cat[code]] += n
         else:
@@ -380,6 +426,7 @@ def label_audit(show: Showcase, run: str | None = None) -> LabelAudit:
         certified=sum(n for (r, _, _), n in show.certified.items() if keep(r)),
         flawed=flawed,
         untested=untested,
+        no_twin=no_twin,
         other=other,
     )
 
