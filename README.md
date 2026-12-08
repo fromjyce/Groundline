@@ -12,7 +12,7 @@
 ![ruff](https://img.shields.io/badge/lint-ruff-informational)
 ![coverage ≥ 85%](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)
 
-[**Results**](docs/RESULTS.md) · [**Technical overview**](docs/TECHNICAL_OVERVIEW.md) ·
+[**Live demo**](https://groundline-teamjar.streamlit.app/) · [**Results**](docs/RESULTS.md) · [**Technical overview**](docs/TECHNICAL_OVERVIEW.md) ·
 [**Design decisions**](docs/DECISIONS.md) · [**Limitations**](docs/LIMITATIONS.md) · [**Deploy**](docs/DEPLOY.md)
 
 *Innodata AI Hackathon 2026 · Track 2: Visual Task Factory · finalist*
