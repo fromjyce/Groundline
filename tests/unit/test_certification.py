@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from openai import RateLimitError
+from PIL import Image
 
 from groundline.adapters.base import ModelResponse
 from groundline.certify.certificate import certify_candidate
@@ -17,7 +19,7 @@ from groundline.core.errors import RouteFail
 from groundline.core.schemas import Edge, Node, ProcessGraph, Question
 from groundline.families.pid.answers import answer_question
 from groundline.families.pid.family import PidFamily
-from groundline.families.pid.mutations import q5_toggle_inlet, q7_repoint
+from groundline.families.pid.mutations import q5_drop_feed, q7_repoint
 from groundline.generate import Generated, Spec, generate_one
 from groundline.io.config import load_bins
 from groundline.io.store import load_items, write_generated, write_rejection
@@ -101,6 +103,28 @@ def test_bin_four_q1_certifies_with_compact_cell_rendering(tmp_path: Path) -> No
     assert item is not None
     assert item.bin == 4
     assert any(stored.twin_of == item.item_id for stored in load_items(tmp_path))
+
+
+@pytest.mark.parametrize(("bin_id", "seed"), [(0, 1), (4, 101)])
+def test_q1_twin_is_a_minimal_pair(tmp_path: Path, bin_id: int, seed: int) -> None:
+    """SPEC §7.4: the twin keeps every placement and route; only the toggled valve glyph changes."""
+    result = generate_one(PidFamily(), Spec("pid", "Q1_REACH", bin_id, 0, seed, load_bins()[bin_id], 1536))
+    assert isinstance(result, Generated)
+    write_generated(tmp_path, result)
+    item = certify_candidate(result.candidate, tmp_path)
+    assert item is not None
+    twin = next(stored for stored in load_items(tmp_path) if stored.twin_of == item.item_id)
+    assert twin.layout == item.layout
+    changed = [(a, b) for a, b in zip(item.graph.nodes, twin.graph.nodes, strict=True) if a != b]
+    assert len(changed) == 1 and changed[0][0].state != changed[0][1].state
+    assert {e.id for e in twin.graph.edges} == {e.id for e in item.graph.edges}
+    assert (tmp_path / item.idbuf_path).read_bytes() == (tmp_path / twin.idbuf_path).read_bytes()
+    base_px = np.asarray(Image.open(tmp_path / item.image_path).convert("L"), dtype=np.int16)
+    twin_px = np.asarray(Image.open(tmp_path / twin.image_path).convert("L"), dtype=np.int16)
+    diff = np.abs(base_px - twin_px) > 40
+    assert diff.any()
+    ys, xs = diff.nonzero()
+    assert xs.max() - xs.min() < 40 and ys.max() - ys.min() < 40  # one valve glyph, nothing else
 
 
 def test_viewer_compares_base_twin_predictions_and_baseline(tmp_path: Path, generated_q1: Generated) -> None:
@@ -269,7 +293,7 @@ def test_twin_layout_failure_rejects_candidate_without_aborting(
     def fail_layout(*args: object, **kwargs: object) -> None:
         raise RouteFail("forced twin layout failure")
 
-    monkeypatch.setattr(PidFamily, "layout", fail_layout)
+    monkeypatch.setattr("groundline.certify.certificate.twin_layout", fail_layout)
     assert certify_candidate(generated_q1.candidate, tmp_path) is None
     assert load_items(tmp_path) == []
 
@@ -424,19 +448,25 @@ def test_q5_and_q7_mutations_flip_answers() -> None:
             Node(id="s1", kind="source", tag="IN-1"),
             Node(id="s2", kind="source", tag="IN-2"),
             Node(id="tank", kind="tank", tag="TK-1"),
+            Node(id="v2", kind="valve_gate", tag="XV-2", state="open"),
         ),
-        edges=(Edge(id="in1", u="s1", v="tank", kind="process"),),
+        edges=(
+            Edge(id="in1", u="s1", v="tank", kind="process"),
+            Edge(id="in2", u="s2", v="v2", kind="process"),
+            Edge(id="in3", u="v2", v="tank", kind="process"),
+        ),
     )
     count_question = Question(
         qtype="Q5_COUNT_INLETS",
         text="How many inlets?",
         answer_type="int",
-        answer=1,
-        evidence=("tank", "in1"),
+        answer=2,
+        evidence=("tank", "in1", "in3"),
         program="count_in(TK-1)",
     )
-    q5_twin = q5_toggle_inlet(q5_graph, count_question)
-    assert answer_question(q5_twin, count_question) == 2
+    q5_twin = q5_drop_feed(q5_graph, count_question)
+    assert answer_question(q5_twin, count_question) == 1
+    assert {n.id for n in q5_twin.nodes} == {"s1", "tank"}  # the whole feed line (source + valve) is erased
 
     q7_graph = ProcessGraph(
         nodes=(
@@ -456,3 +486,21 @@ def test_q5_and_q7_mutations_flip_answers() -> None:
     )
     q7_twin = q7_repoint(q7_graph, control_question)
     assert answer_question(q7_twin, control_question) == "CV-2"
+
+
+def test_cropped_solo_mask_matches_idbuffer_raster(generated_q1: Generated) -> None:
+    """The fast per-element mask must be pixel-identical to rasterising the element alone in the ID buffer."""
+    from groundline.certify.sufficiency import _solo
+    from groundline.core.schemas import Scene
+    from groundline.render.idbuffer import idbuf_png
+
+    candidate = generated_q1.candidate
+    scene = PidFamily().scene(candidate.graph, candidate.layout, max(candidate.render_px))
+    for element in scene.elements[:: max(1, len(scene.elements) // 25)]:
+        alone = Scene(width_px=scene.width_px, height_px=scene.height_px, elements=(element,),
+                      geometry={element.id: scene.geometry[element.id]})  # fmt: skip
+        reference = decode(idbuf_png(alone)) == element.id
+        solo = _solo(scene, element)
+        full = np.zeros_like(reference)
+        full[solo.y0 : solo.y1, solo.x0 : solo.x1] = solo.mask
+        assert np.array_equal(full, reference), element

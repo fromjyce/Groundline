@@ -93,7 +93,8 @@ def test_answers_match_solver_and_types(qtype: str) -> None:
                 assert (q.answer[0], q.answer[-1]) == tuple(args(q))
 
 
-BALANCE = {"Q1_REACH": {True, False}, "Q4_CONNECTED_AT": {True, False}, "Q5_COUNT_INLETS": {1, 2, 3, 4, 5},
+# Q5 base answers are 2–5; the drop-one-feed twin supplies 1. Q4 bases are crossings; the twin supplies "yes".
+BALANCE = {"Q1_REACH": {True, False}, "Q4_CONNECTED_AT": {False}, "Q5_COUNT_INLETS": {2, 3, 4, 5},
            "Q2_ISOLATE": {1, 2}}  # fmt: skip
 
 

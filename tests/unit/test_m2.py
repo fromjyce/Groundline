@@ -15,7 +15,7 @@ from groundline.eval.parse import parse_answer
 from groundline.eval.prompts import format_answer, text_prompt, visual_prompt
 from groundline.eval.score import exact_match, set_f1
 from groundline.families.pid.answers import answer_question
-from groundline.families.pid.mutations import q1_toggle, q5_toggle_inlet, q7_repoint
+from groundline.families.pid.mutations import q1_toggle, q5_drop_feed, q7_repoint
 
 
 def simple_graph() -> ProcessGraph:
@@ -113,7 +113,7 @@ def test_sensitivity_mutations_and_defects(tmp_path) -> None:
     assert not check_sensitive(graph, twin, True, True).passed
     assert check_sensitive(graph, twin, True, False).passed
     assert try_mutations(graph, question, [q1_toggle], lambda g, q: g.nodes[1].state == "open") is not None
-    assert q5_toggle_inlet(graph, question).nodes
+    assert q5_drop_feed(graph, question) == graph  # not a count question: no edit
     assert q7_repoint(graph, question) == graph
 
     ids: NDArray[np.uint32] = np.ones((5, 5), dtype=np.uint32)
