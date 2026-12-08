@@ -10,6 +10,32 @@ build.
 > own key. That key is never stored, logged or cached. If you want judges-only access instead, create the
 > Space as **Private** in step 2 and invite them: everything else is identical.
 
+## Option A: Streamlit Community Cloud (free, deploys from GitHub)
+
+Use this if a Docker Space is not available on your plan. Nothing is built in the cloud except the Python
+environment; the app reads the macOS-built `data/showcase` from the repository.
+
+1. Commit what the app reads and push to `main`:
+   ```bash
+   git add app/requirements.txt app/streamlit_app.py pyproject.toml data/showcase data/cache docs
+   git commit -m "deploy: Streamlit Community Cloud"
+   git push
+   ```
+   `data/showcase` (~95 MB of JSON and PNG) must be in the repo: the cloud runs Linux, and rebuilding it
+   there would change image bytes and orphan the cached model answers.
+2. share.streamlit.io → sign in with GitHub → **Create app** → **Deploy a public app from GitHub**.
+3. Repository `fromjyce/Groundline`, branch `main`, main file path `app/streamlit_app.py`.
+4. **Advanced settings** → Python **3.11**. Leave **Secrets empty**: the app needs none.
+5. Optional: set a custom subdomain (e.g. `groundline`). Click **Deploy** and wait for the first build
+   (a few minutes; it installs `app/requirements.txt`, pinned from `uv.lock`).
+6. Smoke test the public URL in a private browser window (step 5 below applies unchanged).
+
+Updating: every push to `main` redeploys. Rolling back: revert the commit and push, or reboot the app from
+its menu. The app is public; to restrict it, use the app's **Share** settings to make it private and invite
+viewers by email.
+
+## Option B: Hugging Face Docker Space
+
 ## 0. Prerequisites (once per machine)
 
 | Need | Check | Install |

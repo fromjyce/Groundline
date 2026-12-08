@@ -10,12 +10,18 @@ import csv
 import html
 import io
 import random
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import altair as alt
 import streamlit as st
+
+# Hosted from a plain checkout (Streamlit Community Cloud) the package is not installed: use ../src.
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
 from groundline import GENERATOR_VERSION
 from groundline.analysis.metrics import wilson
