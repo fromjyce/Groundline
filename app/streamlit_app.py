@@ -21,6 +21,7 @@ from groundline import GENERATOR_VERSION
 from groundline.analysis.metrics import wilson
 from groundline.analysis.report import Pair, by_model, discordance, grouped_pair_stats, pair_stats
 from groundline.core.schemas import CheckResult, Item, QType
+from groundline.eval.parse import parse_answer
 from groundline.eval.score import exact_match
 from groundline.io.export import card, dataset_rows, dataset_zip, llava_row, summarize
 from groundline.service import (
@@ -30,6 +31,7 @@ from groundline.service import (
     PipelineRun,
     Showcase,
     changed_pixels,
+    detect_provider,
     diff_overlay,
     evaluate_item,
     label_audit,
@@ -38,9 +40,11 @@ from groundline.service import (
     replay_blind,
     run_pipeline,
     spec_for,
+    vision_models,
 )
 
 ASSETS = Path(__file__).resolve().parent / "assets"
+REPO_URL = "https://github.com/fromjyce/Groundline"
 LOGO, FAVICON = ASSETS / "logo.png", ASSETS / "favicon.png"
 st.set_page_config(page_title="Groundline · certified visual reasoning tasks", page_icon=str(FAVICON), layout="wide")
 
@@ -161,6 +165,8 @@ hr {{ margin: 1.6rem 0; border-color: {LINE}; }}
 .gl-footer {{ display: flex; align-items: center; gap: 10px; margin-top: 40px; padding-top: 16px;
              border-top: 1px solid {LINE}; font-size: .8rem; color: {MUTED}; }}
 .gl-footer img {{ width: 22px; height: 22px; }}
+.gl-footer a {{ color: {MUTED}; text-decoration: underline; text-underline-offset: 2px; }}
+.gl-footer a:hover {{ color: {BLUE}; }}
 [data-testid="stImageCaption"] {{ color: {MUTED}; font-size: .8rem; }}
 .gl-finding {{ margin: 14px 0 4px 0; padding: 12px 16px; border: 1px solid {LINE}; border-radius: 6px;
               font-size: .95rem; color: {INK}; line-height: 1.5; }}
@@ -393,7 +399,7 @@ with tabs[0]:
         assert pair is not None
         info = QTYPES[pair.base.question.qtype]
         question(pair.base.question.text, info.label)
-        base_png, twin_png = SHOW.image(pair.base), SHOW.image(pair.twin)
+        base_png, twin_png = SHOW.image(pair.base, pair.run), SHOW.image(pair.twin, pair.run)
         a, b = st.columns(2, gap="medium")
         a.image(base_png, caption=f"Base · solver answer: {fmt(pair.base.question.answer)}")
         b.image(twin_png, caption=f"Twin · solver answer: {fmt(pair.twin.question.answer)}")
@@ -565,19 +571,22 @@ with ch_you:
             format_func=lambda q: QTYPES[q].label,
             key="hb_types",
         )
-        candidates = [i for p in pool for i in (p.base, p.twin) if not qfilter or i.question.qtype in qfilter]
+        # item ids repeat across runs: a task is identified by (run, item id)
+        candidates = [(p.run, i) for p in pool for i in (p.base, p.twin) if not qfilter or i.question.qtype in qfilter]
         next_task = st.button("Next task", icon=":material/skip_next:")
         if (
             next_task
             or "hb_item" not in st.session_state
-            or st.session_state["hb_item"] not in {i.item_id for i in candidates}
+            or st.session_state["hb_item"] not in {(r_, i.item_id) for r_, i in candidates}
         ):
-            st.session_state["hb_item"] = random.Random(len(human) * 7919 + int(time.time())).choice(candidates).item_id
+            hb_run, hb = random.Random(len(human) * 7919 + int(time.time())).choice(candidates)
+            st.session_state["hb_item"] = (hb_run, hb.item_id)
             st.session_state.pop("hb_done", None)
-        by_id = {i.item_id: i for p in pool for i in (p.base, p.twin)}
-        item = by_id[st.session_state["hb_item"]]
+        by_key = {(p.run, i.item_id): i for p in pool for i in (p.base, p.twin)}
+        item_run, _ = st.session_state["hb_item"]
+        item = by_key[st.session_state["hb_item"]]
         question(item.question.text, QTYPES[item.question.qtype].label)
-        st.image(SHOW.image(item))
+        st.image(SHOW.image(item, item_run))
         with st.form("hb_form", clear_on_submit=False):
             if item.question.answer_type == "bool":
                 guess = st.radio("Your answer", ["yes", "no"], horizontal=True, index=None)
@@ -623,30 +632,64 @@ with ch_model:
     st.caption("Ask a vision model about a certified pair at the exact certified pixel size. Your key is used for "
                "these two requests only: never stored, logged or cached. Responses are not added to the "
                "benchmark.")  # fmt: skip
-    sources: dict[str, tuple[Item, bytes, Item, bytes]] = {}
+    sources: dict[str, tuple[Item, bytes, Item, bytes, str | None]] = {}
     live = st.session_state.get("run")
     if live is not None and live.certified:
-        sources[f"Live factory: {live.base.item_id}"] = (live.base, live.images["base"], live.twin, live.images["twin"])
+        sources[f"Live factory: {live.base.item_id}"] = (
+            live.base, live.images["base"], live.twin, live.images["twin"], None,
+        )  # fmt: skip
     for p in FINAL[:40]:
         sources[f"Benchmark: {p.base.item_id} ({QTYPES[p.base.question.qtype].label})"] = (
-            p.base,
-            SHOW.image(p.base),
-            p.twin,
-            SHOW.image(p.twin),
-        )
+            p.base, SHOW.image(p.base, p.run), p.twin, SHOW.image(p.twin, p.run), p.run,
+        )  # fmt: skip
     if not sources:
         status("info", "Generate a certified pair in the Live factory first.")
     else:
         choice = st.selectbox("Pair to test", list(sources))
-        base_item, base_png, twin_item, twin_png = sources[choice]
+        base_item, base_png, twin_item, twin_png, src_run = sources[choice]
         question(base_item.question.text, QTYPES[base_item.question.qtype].label)
         p1, p2 = st.columns(2)
-        p1.image(base_png, caption="Base")
-        p2.image(twin_png, caption="Twin")
+        p1.image(base_png, caption=f"Base · solver answer: {fmt(base_item.question.answer)}")
+        p2.image(twin_png, caption=f"Twin · solver answer: {fmt(twin_item.question.answer)}")
+        cached_rows = [
+            {"model": r.get("model"), "item": "base" if r["item_id"] == base_item.item_id else "twin",
+             "answer": fmt(parse_answer(str(r.get("response", "")), base_item if r["item_id"] == base_item.item_id
+                                        else twin_item)),
+             "correct": "yes" if r.get("correct") else "no"}
+            for r in SHOW.scores.get("b0", [])
+            if src_run is not None and r.get("run") == src_run and r.get("measured")
+            and r["item_id"] in (base_item.item_id, twin_item.item_id)
+        ]  # fmt: skip
+        with st.expander("Answers already collected for this pair (no key needed)", icon=":material/history:",
+                         expanded=bool(cached_rows)):  # fmt: skip
+            if cached_rows:
+                st.dataframe(sorted(cached_rows, key=lambda r: (str(r["model"]), r["item"])), hide_index=True,
+                             width="stretch")  # fmt: skip
+            else:
+                st.caption("NOT MEASURED for this pair yet.")
+        key = st.text_input("API key", type="password", placeholder="paste a Groq, OpenAI, OpenRouter or Gemini key")
+        detected = detect_provider(key) if key else None
         c1, c2 = st.columns(2)
-        provider = c1.selectbox("Provider", list(PROVIDERS), format_func=lambda p: PROVIDERS[p].label)
-        model = c2.text_input("Model id (vision-capable)", value=PROVIDERS[provider].default_model)
-        key = st.text_input("API key", type="password", placeholder="paste a key for this provider")
+        names = list(PROVIDERS)
+        provider = c1.selectbox("Provider", names, index=names.index(detected) if detected else 0,
+                                format_func=lambda p: PROVIDERS[p].label, key=f"byok_provider_{detected}")  # fmt: skip
+        if key:
+            c1.caption(f"Detected from the key: {PROVIDERS[detected].label}" if detected
+                       else "Could not tell the provider from this key: choose it above.")  # fmt: skip
+        found = st.session_state.get("byok_models")
+        options = found[1] if found and found[0] == provider and found[1] else None
+        if options:
+            model = c2.selectbox("Model (image-capable)", options, key=f"byok_model_{provider}")
+        else:
+            model = c2.text_input("Model id (image-capable)", value=PROVIDERS[provider].default_model,
+                                  key=f"byok_model_text_{provider}")  # fmt: skip
+        if c2.button("Find image models for this key", disabled=not key, icon=":material/search:"):
+            try:
+                with st.spinner("Asking the provider which models this key can use …"):
+                    st.session_state["byok_models"] = (provider, vision_models(provider, key))
+                st.rerun()
+            except Exception as exc:  # shown without echoing request data
+                status("fail", f"Could not list models: {type(exc).__name__}.", "Check the key, or type a model id.")
         wait = EVAL_COOLDOWN_S - (time.time() - float(st.session_state.get("last_eval", 0.0)))
         if st.button("Ask the model about base and twin", type="primary", disabled=not key, icon=":material/send:"):
             if wait > 0:
@@ -795,7 +838,8 @@ with tabs[3]:
         if AUDIT.candidates:
             takeaway(f"{AUDIT.flawed_total} of {AUDIT.candidates} candidates "
                      f"({pct(AUDIT.flawed_total / AUDIT.candidates)}) had a solver label but a flawed task. "
-                     f"{AUDIT.untested} more were held back: their text-only check has not run yet.")  # fmt: skip
+                     f"{AUDIT.no_twin} more were sound but had no clean one-edit twin, and {AUDIT.untested} are "
+                     "held back until their text-only check runs.")  # fmt: skip
         audit_bars = (
             alt.Chart(alt.Data(values=[{"reason": k, "n": v} for k, v in AUDIT.flawed.items() if v]))
             .mark_bar(color=BLUE, cornerRadiusEnd=3, height=14)
@@ -986,7 +1030,7 @@ with tabs[4]:
         )
         pair = subset[idx]
         question(pair.base.question.text, QTYPES[pair.base.question.qtype].label)
-        base_png, twin_png = SHOW.image(pair.base), SHOW.image(pair.twin)
+        base_png, twin_png = SHOW.image(pair.base, pair.run), SHOW.image(pair.twin, pair.run)
         a, b = st.columns(2, gap="medium")
         a.image(base_png, caption=f"Base · {fmt(pair.base.question.answer)}")
         b.image(twin_png, caption=f"Twin · {fmt(pair.twin.question.answer)}")
@@ -1093,6 +1137,8 @@ with tabs[5]:
 
 st.markdown(
     f'<div class="gl-footer"><img src="{_data_uri(FAVICON)}" alt=""/>Groundline v{GENERATOR_VERSION} · '
-    "certified visual-reasoning tasks · source, docs and reproduction steps in the repository README</div>",
+    "certified visual-reasoning tasks · "
+    f'<a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">source, docs and reproduction steps in the '
+    "repository README</a></div>",
     unsafe_allow_html=True,
 )
