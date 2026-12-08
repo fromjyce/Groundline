@@ -42,9 +42,29 @@ checks that a minimally changed twin changes the answer. Model responses can be 
 without network calls. A missing response remains **NOT MEASURED** rather than being treated as a
 score.
 
+## Hosted prototype
+
+**Live demo:** _<Hugging Face Space URL>_ — no install, no credentials.
+
+- **Live task factory:** pick a question type, difficulty bin and seed; Groundline generates the diagram,
+  certifies it in about a second, and shows the solver answer, the pixel ID buffer, every certificate check,
+  and the one-edit twin with the changed pixels highlighted. Rejected tasks show their reason code.
+- **Test a vision model:** run any vision model on the current base/twin pair with your own API key
+  (Groq, OpenRouter, OpenAI or Gemini endpoints only). The key is used for that request and is never
+  stored, logged or cached.
+- **Benchmark evidence:** the predeclared five-seed Q1 sweep, rebuilt deterministically at deploy time:
+  yield by bin, rejection reasons, the certifier defect self-test, and replayed model scores.
+
+Run the same app locally (binds `127.0.0.1:8501`):
+
+```bash
+make setup
+make app
+```
+
 ## Quick start
 
-Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/).
+Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/) (`pip install uv` works if Homebrew is unavailable).
 
 ```bash
 make setup
@@ -114,9 +134,10 @@ reproduce reported evaluation results.
 
 Results below describe the current documented experiments; they are not broad benchmark claims.
 
-- **Renderer v0.1.1 certification sweep:** 100 Q1 candidates across five seeds; 40 certified
-  base/twin pairs across bins 0–4, including 7/20 candidates in bin 4. Certification thresholds
-  were not relaxed. Certification yield is not model accuracy.
+- **Generator v0.1.2 certification sweep** (`make showcase`): 100 Q1 candidates across five predeclared
+  seeds; 41 certified base/twin pairs across bins 0–4 (9/10/9/6/7), including 7/20 in bin 4. Every twin is
+  now a true minimal pair: same layout, only the toggled valve glyph changes. Thresholds were not relaxed.
+  Certification yield is not model accuracy.
 - **Historical Groq evaluation, renderer v0.1.0:** 45/82 eligible image items measured, with 23/45
   exact matches (Wilson 95% CI 37.0–65.0%). Among 22 fully measured pairs, the model answered
   `no` for both images and flipped on 0/22 pairs. B1 text-only was not measured.
@@ -124,8 +145,9 @@ Results below describe the current documented experiments; they are not broad be
   This was a positive-only synthetic test over 80 artifacts representing 40 dependent pairs; it
   does not measure false positives or establish general certifier reliability.
 
-The historical model results apply **only to v0.1.0 images**. No live model evaluation has been run
-on the changed v0.1.1 images. See [the findings log](docs/findings.md) for experiment details,
+The historical model results apply **only to v0.1.0 images**. Model results on v0.1.2 images appear in the
+hosted app's Benchmark tab only if they were collected into the committed cache (`data/cache/`); otherwise
+they are shown as NOT MEASURED. See [the findings log](docs/findings.md) for experiment details,
 denominators, and reproduction commands.
 
 ## Scope and limitations
@@ -134,7 +156,9 @@ Groundline is currently a prototype with a deliberately narrow evidence base:
 
 - Certified evaluation evidence is focused on Q1 reachability tasks; full Q1–Q8 coverage is not
   complete.
-- The v0.1.1 renderer has certification-yield results, but no live model scores.
+- Model scores on current (v0.1.2) images exist only where collected into `data/cache/`.
+- Q8 "reversed convention" is generated as a question but is not yet drawn mirrored, so it is not
+  claimed as a convention test.
 - Non-boolean blind necessity checks requiring two distinct providers have not been completed.
 - No independent P&ID-literate domain review is recorded; synthetic consistency does not establish
   industrial realism.
@@ -150,6 +174,10 @@ For the full architecture, evaluation status, and risks, see the
 | Path | Contents |
 |---|---|
 | `src/groundline/` | Graph/task generation, P&ID rendering, certification, evaluation, and CLI |
+| `src/groundline/service.py`, `app/` | Typed service layer and Streamlit UI for the hosted prototype |
+| `scripts/` | Showcase build, response collection, Hugging Face deploy |
+| `Dockerfile`, `deploy/hf/` | Container image and Space metadata |
+| `data/cache/` | Committed model-response cache (responses only, never keys) replayed offline |
 | `configs/` | Generation grids and model configuration |
 | `tests/` | Unit, property, and golden-image tests |
 | `docs/TECHNICAL_OVERVIEW.md` | Architecture, status, evaluation alignment, and demo guidance |
