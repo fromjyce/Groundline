@@ -81,6 +81,7 @@ ICONS = {
     "alert": '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4M12 17h.01"/>',
     "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+    "external": '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
     "shield": '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/>',
 }
 
@@ -166,6 +167,7 @@ hr {{ margin: 1.6rem 0; border-color: {LINE}; }}
              border-top: 1px solid {LINE}; font-size: .8rem; color: {MUTED}; }}
 .gl-footer img {{ width: 22px; height: 22px; }}
 .gl-footer a {{ color: {MUTED}; text-decoration: underline; text-underline-offset: 2px; }}
+.gl-footer a svg {{ vertical-align: -2px; margin-left: 2px; }}
 .gl-footer a:hover {{ color: {BLUE}; }}
 [data-testid="stImageCaption"] {{ color: {MUTED}; font-size: .8rem; }}
 .gl-finding {{ margin: 14px 0 4px 0; padding: 12px 16px; border: 1px solid {LINE}; border-radius: 6px;
@@ -1139,6 +1141,6 @@ st.markdown(
     f'<div class="gl-footer"><img src="{_data_uri(FAVICON)}" alt=""/>Groundline v{GENERATOR_VERSION} · '
     "certified visual-reasoning tasks · "
     f'<a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">source, docs and reproduction steps in the '
-    "repository README</a></div>",
+    f"repository README {icon('external', 13)}</a></div>",
     unsafe_allow_html=True,
 )

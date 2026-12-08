@@ -32,10 +32,29 @@ def _drawing_only(png: bytes) -> Image.Image:
     return im.crop((max(0, cols[0] - 12), max(0, rows[0] - 12), min(im.width, cols[-1] + 12), cut + 6))
 
 
+def _wrap(text: str, size: int, width: int) -> list[str]:
+    """Greedy word wrap to `width` pixels in the render font."""
+    f, lines, line = font(size), [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if line and f.getlength(trial) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return [*lines, line] if line else lines
+
+
 def _caption(im: Image.Image, text: str) -> Image.Image:
-    out = Image.new("RGB", (im.width, im.height + 44), "white")
-    out.paste(im, (0, 44))
-    ImageDraw.Draw(out).text((8, 10), text, fill=(25, 25, 25), font=font(22))
+    """Caption above the image, wrapped to its width. ASCII only: the render font has no dashes or arrows."""
+    size, pad, step = 22, 8, 30
+    lines = _wrap(text, size, im.width - 2 * pad)
+    top = pad + step * len(lines) + 6
+    out = Image.new("RGB", (im.width, im.height + top), "white")
+    out.paste(im, (0, top))
+    draw = ImageDraw.Draw(out)
+    for i, line in enumerate(lines):
+        draw.text((pad, pad + i * step), line, fill=(25, 25, 25), font=font(size))
     return out
 
 
@@ -70,8 +89,12 @@ def build(show: Showcase) -> list[Path]:
         base_png, twin_png = show.image(p.base, p.run), show.image(p.twin, p.run)
         figure = _stack(
             [
-                _caption(_drawing_only(base_png), f"Base — {p.base.question.text}  →  {_fmt(p.base.question.answer)}"),
-                _caption(_drawing_only(twin_png), f"Twin — same question, one edit  →  {_fmt(p.twin.question.answer)}"),
+                _caption(
+                    _drawing_only(base_png), f"Base: {p.base.question.text}  Answer: {_fmt(p.base.question.answer)}"
+                ),
+                _caption(
+                    _drawing_only(twin_png), f"Twin: same question, one edit.  Answer: {_fmt(p.twin.question.answer)}"
+                ),
                 _caption(_drawing_only(diff_overlay(base_png, twin_png)), "Changed pixels (red)"),
             ]
         )
