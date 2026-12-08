@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, find_objects
 
 from groundline.core.schemas import Element
 from groundline.render.idbuffer import decode
@@ -35,9 +35,44 @@ class PixelGraph:
     edges: tuple[PixelEdge, ...]
 
 
-def _touching_ids(ids: NDArray[np.uint32], mask: NDArray[np.bool_], candidates: set[int]) -> set[int]:
-    near = binary_dilation(mask, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool))
-    return {int(i) for i in np.unique(ids[near]) if int(i) in candidates}
+@dataclass(frozen=True)
+class PixelIndex:
+    """One pass over the ID buffer: per element id, its bounding box (slices) and pixel centroid
+    (row, col). Equivalent to scanning `ids == id` per element, without O(elements × pixels) cost."""
+
+    boxes: dict[int, tuple[slice, slice]]
+    centers: dict[int, NDArray[np.float64]]
+
+
+def index_ids(ids: NDArray[np.uint32]) -> PixelIndex:
+    if ids.size == 0:
+        return PixelIndex(boxes={}, centers={})
+    values, inverse = np.unique(ids, return_inverse=True)
+    labels = inverse.reshape(ids.shape) + 1  # compact labels 1..K so find_objects stays small
+    flat = labels.ravel()
+    rows, cols = np.indices(ids.shape)
+    counts = np.bincount(flat)
+    sum_r = np.bincount(flat, weights=rows.ravel())
+    sum_c = np.bincount(flat, weights=cols.ravel())
+    boxes: dict[int, tuple[slice, slice]] = {}
+    centers: dict[int, NDArray[np.float64]] = {}
+    for k, box in enumerate(find_objects(labels), start=1):
+        value = int(values[k - 1])
+        if box is None or value == 0:
+            continue
+        boxes[value] = (box[0], box[1])
+        centers[value] = np.array([sum_r[k] / counts[k], sum_c[k] / counts[k]])
+    return PixelIndex(boxes=boxes, centers=centers)
+
+
+def _touching_ids(ids: NDArray[np.uint32], element_id: int, box: tuple[slice, slice], candidates: set[int]) -> set[int]:
+    """Ids 4-adjacent to (or under) the element's pixels. Only a 1-px border around its bbox can be touched."""
+    height, width = ids.shape
+    y0, y1 = max(0, box[0].start - 1), min(height, box[0].stop + 1)
+    x0, x1 = max(0, box[1].start - 1), min(width, box[1].stop + 1)
+    window = ids[y0:y1, x0:x1]
+    near = binary_dilation(window == element_id, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool))
+    return {int(i) for i in np.unique(window[near]) if int(i) in candidates}
 
 
 def reconstruct(idbuf: NDArray[np.uint32] | bytes, roles: Sequence[Element]) -> PixelGraph:
@@ -49,19 +84,18 @@ def reconstruct(idbuf: NDArray[np.uint32] | bytes, roles: Sequence[Element]) -> 
     endpoint_elements = {e.id: e for e in roles if e.role in ("node", "dot")}
     pipe_roles = {e.id: e for e in roles if e.role in ("pipe", "signal")}
     endpoint_ids = set(endpoint_elements)
-    centers = {
-        element.id: np.mean(np.argwhere(ids == element.id), axis=0) for element in roles if np.any(ids == element.id)
-    }
+    index = index_ids(ids)
+    centers = index.centers
     nodes = tuple(
         PixelNode(ref=e.ref, variant=e.variant, tag=e.tag)
         for e in sorted(endpoint_elements.values(), key=lambda item: (item.ref, item.id))
-        if np.any(ids == e.id)
+        if e.id in index.boxes
     )
     arrows = {e.ref: e for e in roles if e.role == "arrow"}
     edges: list[PixelEdge] = []
     for element in sorted(pipe_roles.values(), key=lambda item: item.ref):
-        mask = ids == element.id
-        touched = _touching_ids(ids, mask, endpoint_ids) if np.any(mask) else set()
+        box = index.boxes.get(element.id)
+        touched = _touching_ids(ids, element.id, box, endpoint_ids) if box is not None else set()
         refs = tuple(sorted(endpoint_elements[ident].ref for ident in touched))
         arrow = arrows.get(element.ref)
         direction = arrow.variant if arrow is not None else None
@@ -89,14 +123,19 @@ def reconstruct(idbuf: NDArray[np.uint32] | bytes, roles: Sequence[Element]) -> 
                     upstream = refs[0] if refs[1] == downstream else refs[1]
                     flow = (upstream, downstream)
             elif element.role == "signal":
-                controller_ids = [ident for ident in touched if endpoint_elements[ident].variant == "controller"]
+                controller_ids = [
+                    ident
+                    for ident in touched
+                    if (endpoint_elements[ident].variant or "").split(":", 1)[0] == "controller"
+                ]
                 if len(controller_ids) == 1:
                     controller = endpoint_elements[controller_ids[0]]
                     other_id = next(ident for ident in touched if ident != controller.id)
                     other = endpoint_elements[other_id]
-                    if other.variant == "valve_control":
+                    other_kind = (other.variant or "").split(":", 1)[0]  # valve variants carry ":open"/":closed"
+                    if other_kind == "valve_control":
                         flow = (controller.ref, other.ref)
-                    elif other.variant == "instrument":
+                    elif other_kind == "instrument":
                         flow = (other.ref, controller.ref)
         edges.append(
             PixelEdge(

@@ -2,28 +2,66 @@
 
 from __future__ import annotations
 
+import io
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import Literal, cast
 
 import numpy as np
 from numpy.typing import NDArray
+from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt
 
-from groundline.certify.pixelgraph import reconstruct
+from groundline.certify.pixelgraph import index_ids, reconstruct
 from groundline.core.errors import GroundlineError
-from groundline.core.schemas import CheckResult, Edge, Element, Node, NodeKind, ProcessGraph, Question, Scene
+from groundline.core.schemas import CheckResult, Edge, Element, Node, NodeKind, Primitive, ProcessGraph, Question, Scene
 from groundline.families.pid.answers import answer_question
-from groundline.render.idbuffer import decode, idbuf_png
+from groundline.render.idbuffer import decode
+from groundline.render.raster import draw_primitive
+
+MIN_SEP = 4.0
 
 
-def _solo_mask(scene: Scene, element: Element) -> NDArray[np.bool_]:
-    solo = Scene(
-        width_px=scene.width_px,
-        height_px=scene.height_px,
-        elements=(element,),
-        geometry={element.id: scene.geometry[element.id]},
-    )
-    return cast(NDArray[np.bool_], decode(idbuf_png(solo)) == element.id)
+class _Solo:
+    """An element rasterised alone, stored as a tight crop: mask[y0:y1, x0:x1] of the full sheet."""
+
+    __slots__ = ("mask", "x0", "x1", "y0", "y1")
+
+    def __init__(self, full: NDArray[np.bool_]) -> None:
+        ys, xs = np.nonzero(full.any(axis=1))[0], np.nonzero(full.any(axis=0))[0]
+        if not len(xs):
+            self.y0 = self.x0 = self.y1 = self.x1 = 0
+            self.mask = np.zeros((0, 0), dtype=bool)
+            return
+        self.y0, self.y1, self.x0, self.x1 = int(ys[0]), int(ys[-1]) + 1, int(xs[0]), int(xs[-1]) + 1
+        self.mask = full[self.y0 : self.y1, self.x0 : self.x1]
+
+    def count(self) -> int:
+        return int(np.count_nonzero(self.mask))
+
+    def overlaps(self, other: _Solo) -> bool:
+        y0, y1 = max(self.y0, other.y0), min(self.y1, other.y1)
+        x0, x1 = max(self.x0, other.x0), min(self.x1, other.x1)
+        if y0 >= y1 or x0 >= x1:
+            return False
+        a = self.mask[y0 - self.y0 : y1 - self.y0, x0 - self.x0 : x1 - self.x0]
+        b = other.mask[y0 - other.y0 : y1 - other.y0, x0 - other.x0 : x1 - other.x0]
+        return bool(np.any(a & b))
+
+
+def _solo(scene: Scene, element: Element) -> _Solo:
+    """Rasterise one element exactly as the ID buffer draws it (same routine, no anti-aliasing)."""
+    return _solo_cached(scene.width_px, scene.height_px, scene.geometry[element.id])
+
+
+@lru_cache(maxsize=8192)
+def _solo_cached(width: int, height: int, primitives: tuple[Primitive, ...]) -> _Solo:
+    """Pure function of the primitives, so base and twin share every unchanged element's mask."""
+    im = Image.new("L", (width, height), 0)
+    draw = ImageDraw.Draw(im)
+    for primitive in primitives:
+        draw_primitive(draw, primitive, 1.0, 255, 255, text_box=True)
+    return _Solo(np.asarray(im) > 0)
 
 
 def _check_visibility(scene: Scene, ids: NDArray[np.uint32], evidence: Sequence[str]) -> CheckResult:
@@ -31,7 +69,7 @@ def _check_visibility(scene: Scene, ids: NDArray[np.uint32], evidence: Sequence[
     if not selected:
         return CheckResult(passed=False, code="OCCLUDED", detail="no evidence elements")
     for element in selected:
-        solo_pixels = int(np.count_nonzero(_solo_mask(scene, element)))
+        solo_pixels = _solo(scene, element).count()
         visible_pixels = int(np.count_nonzero(ids == element.id))
         if solo_pixels == 0:
             return CheckResult(passed=False, code="OCCLUDED", detail=f"element {element.id} has no raster")
@@ -43,24 +81,30 @@ def _check_visibility(scene: Scene, ids: NDArray[np.uint32], evidence: Sequence[
 
 
 def _check_separation(ids: NDArray[np.uint32], roles: Sequence[Element], graph: ProcessGraph) -> CheckResult:
+    """Min pixel distance between unconnected pipes must be ≥ MIN_SEP. Distances are computed on a
+    window around each pipe padded by MIN_SEP; anything outside it is already ≥ MIN_SEP away."""
     elements = [e for e in roles if e.role in ("pipe", "signal")]
+    height, width = ids.shape
+    boxes = index_ids(ids).boxes
     for index, first in enumerate(elements):
         edge_a = graph.edge_by_id.get(first.ref)
-        if edge_a is None:
+        if edge_a is None or first.id not in boxes:
             continue
-        mask_a = ids == first.id
-        if not mask_a.any():
-            continue
-        distances = distance_transform_edt(~mask_a)
+        rows, cols = boxes[first.id]
+        pad = int(MIN_SEP) + 1
+        y0, y1 = max(0, rows.start - pad), min(height, rows.stop + pad)
+        x0, x1 = max(0, cols.start - pad), min(width, cols.stop + pad)
+        window = ids[y0:y1, x0:x1]
+        distances = distance_transform_edt(window != first.id)
         for second in elements[index + 1 :]:
             edge_b = graph.edge_by_id.get(second.ref)
             if edge_b is None or {edge_a.u, edge_a.v} & {edge_b.u, edge_b.v}:
                 continue
-            mask_b = ids == second.id
+            mask_b = window == second.id
             if not mask_b.any():
                 continue
             distance = float(np.min(distances[mask_b]))
-            if distance < 4.0:
+            if distance < MIN_SEP:
                 return CheckResult(
                     passed=False,
                     code="SEP_FAIL",
@@ -72,28 +116,29 @@ def _check_separation(ids: NDArray[np.uint32], roles: Sequence[Element], graph: 
 def _check_labels(scene: Scene, ids: NDArray[np.uint32]) -> CheckResult:
     labels = [e for e in scene.elements if e.role == "label"]
     ink = [e for e in scene.elements if e.role not in ("label", "legend")]
-    solo_ink = [(element, _solo_mask(scene, element)) for element in ink]
+    solo_ink = [(element, _solo(scene, element)) for element in ink]
     for label in labels:
-        mask = _solo_mask(scene, label)
-        ys, xs = np.nonzero(mask)
-        if not len(xs):
+        solo = _solo(scene, label)
+        total = solo.count()
+        if not total:
             return CheckResult(passed=False, code="LABEL_COLLISION", detail=f"label {label.ref} missing")
         visible_pixels = int(np.count_nonzero(ids == label.id))
-        if visible_pixels < int(len(xs) * 0.60):
+        if visible_pixels < int(total * 0.60):
             return CheckResult(passed=False, code="LABEL_COLLISION", detail=f"label {label.ref} is occluded")
-        height = int(ys.max() - ys.min() + 1)
+        rows = np.nonzero(solo.mask.any(axis=1))[0]
+        height = int(rows.max() - rows.min() + 1)
         if height < 8:
             return CheckResult(passed=False, code="LABEL_COLLISION", detail=f"label {label.ref} is {height}px high")
-        for other, other_mask in solo_ink:
+        for other, other_solo in solo_ink:
             if other.ref == label.ref:
                 continue
-            if np.any(mask & other_mask):
+            if solo.overlaps(other_solo):
                 return CheckResult(
                     passed=False,
                     code="LABEL_COLLISION",
                     detail=f"label {label.ref} overlaps {other.role} {other.ref}",
                 )
-        if not np.any(ids == label.id):
+        if not visible_pixels:
             return CheckResult(passed=False, code="LABEL_COLLISION", detail=f"label {label.ref} hidden")
     return CheckResult(passed=True)
 
@@ -217,8 +262,10 @@ def check_sufficiency(
     evidence: Sequence[str],
     graph: ProcessGraph | None = None,
     question: Question | None = None,
+    png: bytes | None = None,
 ) -> CheckResult:
-    """Run evidence visibility, separation, labels, cues and topology round-trip checks."""
+    """Run evidence visibility, separation, labels, cues and topology round-trip checks, then (for a styled
+    sheet, given its PNG) the photometric contrast check on the evidence pixels."""
     ids = decode(idbuf)
     visible = _check_visibility(scene, ids, evidence)
     if not visible.passed:
@@ -240,5 +287,52 @@ def check_sufficiency(
                 code="ROUNDTRIP_MISMATCH",
                 detail="question is required to re-solve the pixel graph",
             )
-        return _check_round_trip(ids, scene.elements, graph, question)
+        round_trip = _check_round_trip(ids, scene.elements, graph, question)
+        if not round_trip.passed:
+            return round_trip
+    if png is not None and scene.style is not None:
+        return check_contrast(scene, ids, png, evidence)
     return CheckResult(passed=True)
+
+
+# Photometric thresholds for styled sheets (SPEC §7.2 visibility, extended to tone/blur/noise).
+MIN_CONTRAST = 60.0  # grey levels between paper and an evidence element's mean ink
+MIN_CONTRAST_KEPT = 0.35  # fraction of the reference-style contrast that must survive the style
+MIN_CNR = 4.0  # contrast-to-noise ratio
+
+
+def check_contrast(scene: Scene, ids: NDArray[np.uint32], png: bytes, evidence: Sequence[str]) -> CheckResult:
+    """Every evidence element must stay legible after the sheet's tone, blur and noise.
+
+    Contrast of an element = paper level − mean grey over its ink pixels (its ID-buffer pixels that are dark
+    in the reference render), measured on the styled PNG and on the same Scene in the reference style
+    (black on white, no blur, no noise)."""
+    from groundline.render.raster import render_visual
+
+    style = scene.style
+    if style is None:
+        return CheckResult(passed=True)
+    styled = np.asarray(Image.open(io.BytesIO(png)).convert("L"), dtype=np.float32)
+    clean_png = render_visual(scene.model_copy(update={"style": None}))
+    clean = np.asarray(Image.open(io.BytesIO(clean_png)).convert("L"), dtype=np.float32)
+    if styled.shape != ids.shape or clean.shape != ids.shape:
+        return CheckResult(passed=False, code="LOW_CONTRAST", detail="image and ID buffer sizes differ")
+    paper = float(np.median(styled))
+    worst = (float("inf"), "")
+    for element in (e for e in scene.elements if e.ref in evidence):
+        mask = (ids == element.id) & (clean < 128)  # the element's ink, not its paper-filled interior
+        if not mask.any():
+            continue
+        c_styled = paper - float(styled[mask].mean())
+        c_clean = 255.0 - float(clean[mask].mean())
+        kept = c_styled / c_clean if c_clean > 0 else 1.0
+        cnr = c_styled / max(style.noise, 1.0)
+        if c_styled < MIN_CONTRAST or kept < MIN_CONTRAST_KEPT or cnr < MIN_CNR:
+            return CheckResult(
+                passed=False,
+                code="LOW_CONTRAST",
+                detail=f"element {element.id} ({element.role} {element.ref}): contrast {c_styled:.0f} grey levels, "
+                f"{kept:.0%} of reference, CNR {cnr:.1f}",
+            )
+        worst = min(worst, (c_styled, element.ref))
+    return CheckResult(passed=True, detail=f"min evidence contrast {worst[0]:.0f} grey levels" if worst[1] else "")

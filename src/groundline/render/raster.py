@@ -7,9 +7,10 @@ from __future__ import annotations
 import io
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from groundline.core.schemas import Arc, Circle, Polygon, Polyline, Primitive, Rect, Scene, Text
+from groundline.core.schemas import Arc, Circle, Polygon, Polyline, Primitive, Rect, RenderStyle, Scene, Text
 
 SS = 4
 INK, PAPER = 0, 255
@@ -66,10 +67,26 @@ def png_bytes(im: Image.Image) -> bytes:
 
 
 def render_visual(scene: Scene) -> bytes:
-    """Greyscale PNG at exactly (width_px, height_px)."""
-    big = Image.new("L", (scene.width_px * SS, scene.height_px * SS), PAPER)
+    """Greyscale PNG at exactly (width_px, height_px). Reference style unless scene.style is set."""
+    style = scene.style
+    ink, paper = (INK, PAPER) if style is None else (style.ink, style.paper)
+    big = Image.new("L", (scene.width_px * SS, scene.height_px * SS), paper)
     d = ImageDraw.Draw(big)
     for el in scene.elements:
         for p in scene.geometry[el.id]:
-            draw_primitive(d, p, SS, INK, PAPER, text_box=False)
-    return png_bytes(big.resize((scene.width_px, scene.height_px), Image.Resampling.LANCZOS))
+            draw_primitive(d, p, SS, ink, paper, text_box=False)
+    im = big.resize((scene.width_px, scene.height_px), Image.Resampling.LANCZOS)
+    if style is not None:
+        im = _degrade(im, style)
+    return png_bytes(im)
+
+
+def _degrade(im: Image.Image, style: RenderStyle) -> Image.Image:
+    """Scan-like degradation: Gaussian blur, then seeded Gaussian sensor noise. Deterministic."""
+    if style.blur > 0:
+        im = im.filter(ImageFilter.GaussianBlur(radius=style.blur))
+    if style.noise > 0:
+        rng = np.random.default_rng(style.noise_seed)
+        a = np.asarray(im, dtype=np.float32) + rng.normal(0.0, style.noise, size=(im.height, im.width))
+        im = Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), "L")
+    return im

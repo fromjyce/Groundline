@@ -21,7 +21,18 @@ from groundline.core.schemas import (
 )  # fmt: skip
 from groundline.families.pid import symbols as S
 from groundline.families.pid.legend import legend
-from groundline.render.geometry import arrow_spot, arrowhead, dashes, gap_pieces, hop_pieces, scale, simplify
+from groundline.render.geometry import (
+    MIRRORED_HEADING,
+    arrow_spot,
+    arrowhead,
+    dashes,
+    gap_pieces,
+    hop_pieces,
+    mirror_x,
+    restyle,
+    scale,
+    simplify,
+)
 
 C = S.C
 HOP_R, UNDER_GAP = 6.0, 4.5
@@ -110,7 +121,10 @@ def _node(g: ProcessGraph, p: Placed) -> tuple[list[Primitive], list[Primitive]]
     x0, y0, w, h = p.x * C, p.y * C, p.w * C, p.h * C
     cx, k = x0 + w / 2, nd.kind
     if k in ("source", "sink"):
-        return S.g_pentagon(x0, y0 + 1, w, h - 2), [Text(x=x0 + (w - 8) / 2 + 1, y=y0 + h / 2, size=9, text=nd.tag)]
+        # Flag is 14 units tall (1 unit beyond its 12-unit cell each side, inside the routing clearance)
+        # so the tag text has a margin instead of sitting on the border.
+        return S.g_pentagon(x0, y0 - 1, w, h + 2), [Text(x=x0 + (w - 8) / 2 + 1, y=y0 + h / 2 - 0.5, size=9,
+                                                         text=nd.tag)]  # fmt: skip
     if k in ("valve_gate", "valve_globe", "valve_check"):
         y = y0 + 1.5 * C
         glyph = S.g_check(cx, y) if k == "valve_check" else S.g_valve(cx, y, nd.state == "closed", k == "valve_globe")
@@ -172,7 +186,17 @@ def drafts(g: ProcessGraph, L: Layout) -> tuple[list[Draft], float, float]:
     legend_drafts: list[Draft] = [("legend", ref, None, prims) for ref, prims in leg]
     pipes.sort(key=lambda d: d[0] == "signal")
     order = [*pipes, *nodes, *_arrows(g, L, L.crossings), *jumps, *dots, *labels]
+    if L.mirrored:
+        order = [_mirror(d, L.cols * C) for d in order]
     return [*order, *legend_drafts], w_units, L.rows * C + leg_h + 6
+
+
+def _mirror(d: Draft, axis: float) -> Draft:
+    """Reflect one drawing element; arrow headings swap E↔W so pixel reconstruction reads flow correctly."""
+    role, ref, variant, prims = d
+    if role == "arrow" and variant is not None:
+        variant = MIRRORED_HEADING[variant]
+    return (role, ref, variant, [mirror_x(p, axis) for p in prims])
 
 
 def build_scene(g: ProcessGraph, L: Layout, long_side: int = LONG_SIDE) -> Scene:
@@ -182,5 +206,7 @@ def build_scene(g: ProcessGraph, L: Layout, long_side: int = LONG_SIDE) -> Scene
     for i, (role, ref, variant, prims) in enumerate(ds, start=1):
         tag = g.by_id[ref].tag if role == "node" else None
         elements.append(Element(id=i, ref=ref, role=role, variant=variant, tag=tag))
-        geometry[i] = tuple(scale(p, s) for p in prims)
-    return Scene(width_px=round(w * s), height_px=round(h * s), elements=tuple(elements), geometry=geometry)
+        scaled = tuple(scale(p, s) for p in prims)
+        geometry[i] = tuple(restyle(p, L.style) for p in scaled) if L.style is not None else scaled
+    return Scene(width_px=round(w * s), height_px=round(h * s), elements=tuple(elements), geometry=geometry,
+                 style=L.style)  # fmt: skip

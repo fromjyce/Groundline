@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from groundline import GENERATOR_VERSION
 from groundline.core.errors import GroundlineError, ReasonCode, RouteFail
 from groundline.core.hashing import config_hash, item_hash
 from groundline.core.rng import make_rng
-from groundline.core.schemas import Candidate, DifficultyVector, Layout, ProcessGraph, QType
+from groundline.core.schemas import Candidate, DifficultyVector, Layout, ProcessGraph, QType, RenderStyle
 from groundline.families.base import Family
 from groundline.render.idbuffer import idbuf_png
 from groundline.render.raster import render_visual
@@ -31,14 +33,19 @@ class Spec:
     seed: int
     difficulty: DifficultyVector
     long_side: int
+    styled: bool = False  # sample a RenderStyle (line weight, label size, ink/paper, blur, noise)
 
     @property
     def item_id(self) -> str:
         return f"{self.family}-{self.qtype.split('_')[0]}-b{self.bin}-{self.index:03d}"
 
     def config(self) -> dict[str, object]:
-        return {"family": self.family, "qtype": self.qtype, "bin": self.bin, "index": self.index,
-                "difficulty": self.difficulty.model_dump(), "long_side": self.long_side}  # fmt: skip
+        config: dict[str, object] = {"family": self.family, "qtype": self.qtype, "bin": self.bin,
+                                     "index": self.index, "difficulty": self.difficulty.model_dump(),
+                                     "long_side": self.long_side}  # fmt: skip
+        if self.styled:  # only when set, so reference-style hashes are unchanged
+            config["styled"] = True
+        return config
 
 
 @dataclass(frozen=True)
@@ -76,6 +83,11 @@ def generate_one(fam: Family, s: Spec) -> Generated | Rejected:
         g = fam.sample(rng, s.difficulty, prog.hints(want))
         try:
             L = _layout(fam, g, s, attempt)
+            if prog.mirrored:
+                L = L.model_copy(update={"mirrored": True})
+            if s.styled:
+                L = L.model_copy(update={"style": sample_style(make_rng(s.seed, s.family, s.qtype, s.bin, s.index,
+                                                                          attempt, "style"))})  # fmt: skip
             q = prog.compile(g, L, make_rng(s.seed, s.family, s.qtype, s.bin, s.index, attempt, "question"), want)
         except GroundlineError as e:
             reasons.append(e.code)
@@ -95,11 +107,27 @@ def generate_one(fam: Family, s: Spec) -> Generated | Rejected:
 
 
 def plan(family: str, qtypes: list[QType], bins: dict[int, DifficultyVector], n: int, seed: int,
-         long_side: int) -> list[Spec]:  # fmt: skip
+         long_side: int, styled: bool = False) -> list[Spec]:  # fmt: skip
     """Deal n items round-robin over (qtype, bin) cells, in sorted cell order."""
     cells = [(q, b) for q in sorted(qtypes) for b in sorted(bins)]
     out = []
     for k in range(n):
         q, b = cells[k % len(cells)]
-        out.append(Spec(family, q, b, k // len(cells), seed, bins[b], long_side))
+        out.append(Spec(family, q, b, k // len(cells), seed, bins[b], long_side, styled))
     return out
+
+
+def sample_style(rng: np.random.Generator) -> RenderStyle:
+    """A plausible sheet style: drafting pen weight, label size, toner/paper tone, scan blur and noise.
+    Ranges are moderate on purpose; whether a sample stays readable is decided by the certificate
+    (visibility, separation, labels on the Scene; LOW_CONTRAST on the PNG), not assumed here."""
+    clean_scan = rng.random() < 0.35
+    return RenderStyle(
+        stroke=round(float(rng.uniform(0.8, 1.35)), 2),
+        text=round(float(rng.uniform(0.9, 1.2)), 2),
+        ink=int(rng.integers(0, 91)),
+        paper=int(rng.integers(215, 256)),
+        blur=0.0 if clean_scan else round(float(rng.uniform(0.3, 1.2)), 2),
+        noise=0.0 if clean_scan else round(float(rng.uniform(2.0, 10.0)), 1),
+        noise_seed=int(rng.integers(0, 2**31 - 1)),
+    )

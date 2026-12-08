@@ -19,10 +19,12 @@ from groundline.core.schemas import (
     ProcessGraph,
     Question,
     Rect,
+    RenderStyle,
     Scene,
     Text,
 )
 from groundline.render.idbuffer import idbuf_png
+from groundline.render.raster import render_visual
 
 
 class DefectNotApplicable(ValueError):
@@ -102,7 +104,14 @@ def inject_geometry_defect(
     evidence: tuple[str, ...],
     defect: str,
 ) -> Scene:
-    """Return a scene with one controlled defect applied to its rendered geometry."""
+    """Return a scene with one controlled defect applied to its rendered geometry.
+
+    Controls (`control_rerender`, `control_shift`) change nothing that matters and must PASS; they
+    measure the false-rejection rate, which a positive-only self-test cannot."""
+    if defect == "control_rerender":
+        return scene
+    if defect == "control_shift":
+        return _shift(scene, 2.0, 1.0)
     if defect == "merge":
         return _merge_pipes(scene, graph)
     if defect == "delete":
@@ -113,7 +122,40 @@ def inject_geometry_defect(
         return _shrink_evidence_dot(scene, evidence)
     if defect == "occlude":
         return _occlude_evidence_valve(scene, graph, evidence)
+    if defect == "washout":
+        return _washout(scene)
     raise ValueError(f"unknown geometry defect: {defect}")
+
+
+CONTROLS = ("control_rerender", "control_shift")
+WASHOUT = RenderStyle(ink=150, paper=205, blur=2.2, noise=18.0, noise_seed=7)
+
+
+def _washout(scene: Scene) -> Scene:
+    """Photometric defect: faded toner on grey paper, heavy blur and noise. Geometry is untouched, so only
+    the contrast check can catch it (the ID buffer is identical)."""
+    base = scene.style or RenderStyle()
+    return scene.model_copy(update={"style": base.model_copy(update=WASHOUT.model_dump(exclude={"stroke", "text"}))})
+
+
+def _shift(scene: Scene, dx: float, dy: float) -> Scene:
+    """Translate the whole drawing by a few pixels (a benign change: topology and visibility unchanged)."""
+    if dx >= MARGIN_PX or dy >= MARGIN_PX:
+        raise DefectNotApplicable("shift larger than the sheet margin")
+
+    def move(p: Primitive) -> Primitive:
+        if isinstance(p, Polyline | Polygon):
+            return p.model_copy(update={"points": tuple((x + dx, y + dy) for x, y in p.points)})
+        if isinstance(p, Circle | Arc):
+            return p.model_copy(update={"cx": p.cx + dx, "cy": p.cy + dy})
+        if isinstance(p, Rect):
+            return p.model_copy(update={"x0": p.x0 + dx, "x1": p.x1 + dx, "y0": p.y0 + dy, "y1": p.y1 + dy})
+        return p.model_copy(update={"x": p.x + dx, "y": p.y + dy})
+
+    return scene.model_copy(update={"geometry": {k: tuple(move(p) for p in v) for k, v in scene.geometry.items()}})
+
+
+MARGIN_PX = 8.0
 
 
 def _merge_pipes(scene: Scene, graph: ProcessGraph) -> Scene:
@@ -293,21 +335,19 @@ def geometry_detection(
     defect: str,
 ) -> tuple[bool, str, bool]:
     """Rerender a geometry mutation; report rejection and whether the expected check fired."""
-    expected_codes = {
+    expected_codes: dict[str, set[str | None]] = {
+        "control_rerender": {None},
+        "control_shift": {None},
         "merge": {"SEP_FAIL"},
         "delete": {"ROUNDTRIP_MISMATCH"},
         "label_overlap": {"LABEL_COLLISION"},
         "shrink": {"TINY_ELEMENT", "OCCLUDED"},
         "occlude": {"OCCLUDED", "TINY_ELEMENT"},
+        "washout": {"LOW_CONTRAST"},
     }
     mutated = inject_geometry_defect(scene, graph, evidence, defect)
-    result = check_sufficiency(
-        mutated,
-        idbuf_png(mutated),
-        evidence,
-        graph,
-        question,
-    )
+    png = render_visual(mutated) if mutated.style is not None else None  # contrast applies to styled sheets
+    result = check_sufficiency(mutated, idbuf_png(mutated), evidence, graph, question, png)
     expected = expected_codes[defect]
     reason = result.code or "PASSED"
     if result.detail:

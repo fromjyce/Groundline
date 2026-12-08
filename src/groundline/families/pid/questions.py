@@ -28,6 +28,7 @@ from groundline.core.schemas import (
 from groundline.families.pid.grammar import Hints
 from groundline.graph import solvers as S
 
+MIN_STUB_CELLS = 3  # Q4: each half of a split pipe keeps at least this many cells (TINY_ELEMENT otherwise)
 IKIND = {"P": "pressure transmitter (PT)", "F": "flow transmitter (FT)", "T": "temperature transmitter (TT)",
          "L": "level transmitter (LT)"}  # fmt: skip
 Q1_RULE = ("Pipes can carry flow in either direction, except that a check valve passes flow only in its "
@@ -146,6 +147,8 @@ def q4_connected(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: Ans
             pairs |= {(i.id, o.id) for i in ins for o in outs}
     else:
         for x in L.crossings:
+            if not all(_clear_of_ends(L.route_by_id[e].points, x.at) for e in x.edges):
+                continue  # the junction twin would leave a one-cell stub too short to read
             for a, b in (x.edges, x.edges[::-1]):
                 e1, e2 = E[a], E[b]
                 if e1.kind == e2.kind == "process" and from_ok(e1) and into_ok(e2) and e1.u != e2.v \
@@ -165,6 +168,11 @@ def q4_connected(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: Ans
     nodes = {E[a].u, E[a].v, E[b].u, E[b].v}
     return Question(qtype="Q4_CONNECTED_AT", text=text, answer_type="bool", answer=bool(want),
                     evidence=_evidence(g, nodes, (a, b)), program=f"connected(out({ta}),in({tb}))")  # fmt: skip
+
+
+def _clear_of_ends(points: tuple[tuple[int, int], ...], cell: tuple[int, int]) -> bool:
+    k = points.index(cell)
+    return k >= MIN_STUB_CELLS and len(points) - k - 1 >= MIN_STUB_CELLS
 
 
 def q5_inlets(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: AnswerValue | None) -> Question:
@@ -261,7 +269,10 @@ def q8_convention(g: ProcessGraph, L: Layout, rng: np.random.Generator, want: An
         raise NoCandidate("Q8")
     a, b, seq = pick(rng, cands)
     ta, tb = _tag(g, a), _tag(g, b)
-    text = f"Following the piping flow convention from {ta} to {tb}, list in order every tagged item on the way."
+    text = (
+        f"Following the flow arrows from {ta} to {tb}, list in order every tagged item on the way, "
+        f"starting with {ta} and ending with {tb}."
+    )
     return Question(
         qtype="Q8_CONVENTION",
         text=text,
@@ -282,6 +293,7 @@ class Program:
     compile: Compile
     want_for: Callable[[int], AnswerValue | None]
     hints: Callable[[AnswerValue | None], Hints] = lambda w: Hints()
+    mirrored: bool = False  # render right→left; the pair partner is the standard render (Q8)
 
 
 PROGRAMS: dict[QType, Program] = {
@@ -291,11 +303,14 @@ PROGRAMS: dict[QType, Program] = {
         Program("Q2_ISOLATE", "tag_set", q2_isolate, lambda i: i % 4 + 1,
                 lambda w: Hints(inlets=int(w) if isinstance(w, int) else None)),
         Program("Q3_UPSTREAM_INSTR", "tag", q3_upstream, lambda i: None),
-        Program("Q4_CONNECTED_AT", "bool", q4_connected, lambda i: i % 2 == 0),
-        Program("Q5_COUNT_INLETS", "int", q5_inlets, lambda i: i % 5 + 1,
+        # Base is always a crossing ("no"); its twin joins the lines with a dot ("yes"). Every pair holds
+        # both answers, so the scored set stays 50/50 while each pair differs by a single glyph.
+        Program("Q4_CONNECTED_AT", "bool", q4_connected, lambda i: False),
+        # 2–5 so the drop-one-feed twin (answer − 1) exists; base + twin together cover 1–5.
+        Program("Q5_COUNT_INLETS", "int", q5_inlets, lambda i: i % 4 + 2,
                 lambda w: Hints(inlets=int(w) if isinstance(w, int) else None)),
         Program("Q6_PATH", "tag_seq", q6_path, lambda i: None),
         Program("Q7_ACTUATES", "tag", q7_actuates, lambda i: None),
-        Program("Q8_CONVENTION", "tag_seq", q8_convention, lambda i: None),
+        Program("Q8_CONVENTION", "tag_seq", q8_convention, lambda i: None, mirrored=True),
     )
 }  # fmt: skip

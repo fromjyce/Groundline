@@ -10,11 +10,13 @@ JSON is written with sorted keys and fixed indentation; no timestamps, so reruns
 from __future__ import annotations
 
 import json
+import shutil
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from groundline.core.hashing import canonical_json
-from groundline.core.schemas import Candidate, Item
+from groundline.core.schemas import Candidate, CheckResult, Item
 from groundline.generate import Generated, Rejected
 
 
@@ -56,11 +58,29 @@ def write_item(run: Path, item: Item) -> None:
     (d / "item.json").write_text(_dump(item))
 
 
-def write_rejection(run: Path, item_id: str, code: str, stage: str) -> None:
+def write_rejection(
+    run: Path,
+    item_id: str,
+    code: str,
+    stage: str,
+    detail: str = "",
+    checks: Mapping[str, CheckResult | None] | None = None,
+) -> None:
+    """Reason-coded reject record; `checks` keeps every certificate check result for auditing."""
     d = run / "rejects"
     d.mkdir(parents=True, exist_ok=True)
-    rec = {"item_id": item_id, "code": code, "attempts": [], "stage": stage}
+    rec: dict[str, Any] = {"item_id": item_id, "code": code, "attempts": [], "stage": stage, "detail": detail}
+    if checks is not None:
+        rec["checks"] = {name: c.model_dump() if c is not None else None for name, c in checks.items()}
     (d / f"{item_id}.json").write_text(_dump(rec))
+
+
+def reset_certification(run: Path, item_id: str) -> None:
+    """Forget a previous certify outcome for one candidate so re-certifying (e.g. after the blind cache
+    fills) cannot leave a stale item or reject behind. Generation rejects have no candidate: untouched."""
+    for name in (item_id, f"{item_id}-tw"):
+        shutil.rmtree(run / "items" / name, ignore_errors=True)
+    (run / "rejects" / f"{item_id}.json").unlink(missing_ok=True)
 
 
 def load_items(run: Path) -> list[Item]:

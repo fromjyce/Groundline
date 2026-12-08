@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import itertools
 
-from groundline.core.schemas import Arc, Circle, Point, Polygon, Polyline, Primitive, Rect, Text
+from groundline.core.schemas import Arc, Circle, Point, Polygon, Polyline, Primitive, Rect, RenderStyle, Text
 
 Piece = list[Point]
 
@@ -29,6 +29,32 @@ def scale(p: Primitive, s: float) -> Primitive:
     if isinstance(p, Arc):
         return Arc(cx=r(p.cx), cy=r(p.cy), r=r(p.r), start=p.start, end=p.end, width=r(p.width))
     return Text(x=r(p.x), y=r(p.y), size=r(p.size), text=p.text, anchor=p.anchor, bold=p.bold)
+
+
+def mirror_x(p: Primitive, axis: float) -> Primitive:
+    """Reflect a primitive across the vertical line x = axis/2 (x → axis − x). Text is moved, not
+    reflected, so labels stay readable; arcs map angle θ → 180° − θ with start/end swapped."""
+
+    def pt(q: Point) -> Point:
+        return (round(axis - q[0], 3), q[1])
+
+    if isinstance(p, Polyline):
+        return p.model_copy(update={"points": tuple(map(pt, p.points))})
+    if isinstance(p, Polygon):
+        return p.model_copy(update={"points": tuple(map(pt, p.points))})
+    if isinstance(p, Circle):
+        return p.model_copy(update={"cx": round(axis - p.cx, 3)})
+    if isinstance(p, Rect):
+        return p.model_copy(update={"x0": round(axis - p.x1, 3), "x1": round(axis - p.x0, 3)})
+    if isinstance(p, Arc):
+        return p.model_copy(update={"cx": round(axis - p.cx, 3), "start": (180 - p.end) % 360,
+                                    "end": (180 - p.start) % 360})  # fmt: skip
+    if p.anchor != "middle":
+        raise ValueError("only centred text can be mirrored without reflowing")
+    return p.model_copy(update={"x": round(axis - p.x, 3)})
+
+
+MIRRORED_HEADING = {"E": "W", "W": "E", "N": "N", "S": "S"}
 
 
 def simplify(points: list[Point]) -> list[Point]:
@@ -117,3 +143,12 @@ def arrow_spot(points: list[Point], avoid: list[Point], min_len: float, clear: f
             if all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > clear for q in avoid):
                 return p, d
     return None
+
+
+def restyle(p: Primitive, style: RenderStyle) -> Primitive:
+    """Apply the geometric part of a RenderStyle: stroke widths and label sizes (not positions)."""
+    if isinstance(p, Text):
+        return p.model_copy(update={"size": round(p.size * style.text, 3)})
+    if p.width > 0 and style.stroke != 1.0:
+        return p.model_copy(update={"width": round(p.width * style.stroke, 3)})
+    return p

@@ -6,6 +6,19 @@ from typing import Any, cast
 
 from groundline.adapters.base import ModelResponse
 
+ATTEMPTS = 8
+MAX_RATE_WAIT_S = 75.0
+
+
+def _retry_after(exc: Exception) -> float:
+    """Seconds the provider asks us to wait (Retry-After header), default 20 s, floor 1 s."""
+    response = getattr(exc, "response", None)
+    raw = response.headers.get("retry-after") if response is not None else None
+    try:
+        return max(1.0, float(raw)) if raw is not None else 20.0
+    except ValueError:
+        return 20.0
+
 
 def call_openai_compat(
     base_url: str,
@@ -17,13 +30,13 @@ def call_openai_compat(
 ) -> ModelResponse:
     """Call an OpenAI-compatible vision endpoint with the supplied exact-size PNG."""
     try:
-        from openai import OpenAI
+        from openai import APIStatusError, OpenAI
     except ImportError as exc:
         raise RuntimeError("OpenAI-compatible adapter requires the optional 'openai' package") from exc
-    client = OpenAI(base_url=base_url, api_key=api_key)
+    client = OpenAI(base_url=base_url, api_key=api_key, timeout=90.0, max_retries=0)
     encoded = base64.b64encode(png).decode("ascii")
     started = time.monotonic()
-    for attempt in range(4):
+    for attempt in range(ATTEMPTS):
         try:
             result = client.chat.completions.create(
                 model=model,
@@ -54,8 +67,22 @@ def call_openai_compat(
                 output_tokens=getattr(usage, "completion_tokens", 0),
                 latency_ms=int((time.monotonic() - started) * 1000),
             )
+        except APIStatusError as exc:
+            # 4xx other than 429 (bad key, unknown model, bad request) will not succeed on retry.
+            if 400 <= exc.status_code < 500 and exc.status_code != 429:
+                raise
+            if exc.status_code == 429:
+                wait = _retry_after(exc)
+                # Per-minute token limits reset quickly: wait them out. Daily limits do not: stop.
+                if wait > MAX_RATE_WAIT_S or attempt == ATTEMPTS - 1:
+                    raise
+                time.sleep(wait)
+                continue
+            if attempt == ATTEMPTS - 1:
+                raise
+            time.sleep(2**attempt)
         except Exception:
-            if attempt == 3:
+            if attempt == ATTEMPTS - 1:
                 raise
             time.sleep(2**attempt)
     raise RuntimeError("unreachable")

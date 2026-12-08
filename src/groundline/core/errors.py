@@ -16,6 +16,7 @@ ReasonCode = Literal[
     "TINY_ELEMENT",
     "NO_CANDIDATE",
     "NECESSITY_UNTESTED",
+    "LOW_CONTRAST",
 ]
 
 

@@ -6,8 +6,9 @@ the origin at the top-left. Tuples are used instead of lists so models stay hash
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from functools import cached_property
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -34,6 +35,16 @@ Point = tuple[float, float]
 
 class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    def model_copy(self, *, update: Mapping[str, Any] | None = None, deep: bool = False) -> Self:
+        """pydantic's model_copy copies __dict__, including cached_property indexes (by_id, route_by_id),
+        which then describe the *old* fields. Drop them so each copy rebuilds its own index."""
+        copied = super().model_copy(update=update, deep=deep)
+        for cls in type(self).__mro__:
+            for name, attr in vars(cls).items():
+                if isinstance(attr, cached_property):
+                    copied.__dict__.pop(name, None)
+        return copied
 
 
 # ---------- graph ----------
@@ -126,12 +137,34 @@ class Crossing(Frozen):
     style: Literal["jump", "junction"]
 
 
+class RenderStyle(Frozen):
+    """Seeded drawing style (variation axis independent of graph difficulty). None = the reference style.
+
+    Geometric knobs (stroke, text) change the Scene, so the ID buffer and every sufficiency check see them.
+    Photometric knobs (ink, paper, blur, noise) change only the visual PNG; the certifier's contrast check
+    measures them on the evidence pixels. A twin always inherits its base's style (minimal pair)."""
+
+    stroke: float = Field(1.0, ge=0.6, le=1.6)  # line/outline width multiplier
+    text: float = Field(1.0, ge=0.8, le=1.3)  # label size multiplier
+    ink: int = Field(0, ge=0, le=255)  # grey level of drawn lines
+    paper: int = Field(255, ge=0, le=255)  # grey level of the sheet
+    blur: float = Field(0.0, ge=0.0, le=3.0)  # Gaussian blur radius, px (scan softness)
+    noise: float = Field(0.0, ge=0.0, le=30.0)  # Gaussian sensor noise, grey levels (σ)
+    noise_seed: int = 0
+
+
 class Layout(Frozen):
+    """mirrored: draw right→left (Q8 convention test). Placement and routing are unchanged; only the
+    rendered drawing is reflected, so the same layout yields a standard and a mirrored sheet.
+    style: seeded drawing style shared by base and twin (None = reference style)."""
+
     cols: int
     rows: int
     placed: tuple[Placed, ...]
     routes: tuple[Route, ...]
     crossings: tuple[Crossing, ...]
+    mirrored: bool = False
+    style: RenderStyle | None = None
 
     @cached_property
     def placed_by_id(self) -> dict[str, Placed]:
@@ -219,6 +252,7 @@ class Scene(Frozen):
     height_px: int
     elements: tuple[Element, ...]
     geometry: dict[int, tuple[Primitive, ...]]
+    style: RenderStyle | None = None  # photometric part applies to the visual PNG only
 
 
 # ---------- questions & items ----------

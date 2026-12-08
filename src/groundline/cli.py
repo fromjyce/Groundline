@@ -8,17 +8,17 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from openai import RateLimitError
 
 from groundline import GENERATOR_VERSION
 from groundline.adapters.dispatch import ProviderConfigurationError, invoke_model
 from groundline.analysis.metrics import accuracy, by_qtype, wilson
-from groundline.certify.certificate import certify_candidate
-from groundline.certify.defects import DefectNotApplicable, geometry_detection
+from groundline.certify.certificate import BlindSource, certify_candidate
+from groundline.certify.defects import CONTROLS, DefectNotApplicable, geometry_detection
 from groundline.core.hashing import config_hash
-from groundline.core.schemas import Item, QType
+from groundline.core.schemas import Item, QType, Question
 from groundline.eval.cache import cache_get, cache_put, call_key
 from groundline.eval.parse import parse_answer
 from groundline.eval.prompts import visual_prompt
@@ -27,8 +27,16 @@ from groundline.families.pid.family import FAMILIES
 from groundline.generate import Generated, generate_one, plan
 from groundline.io.config import REPO, load_bins, load_yaml
 from groundline.io.env import load_env
+from groundline.io.export import export_dataset
 from groundline.io.manual_log import log_manual
-from groundline.io.store import load_candidates, load_items, write_generated, write_manifest, write_rejected
+from groundline.io.store import (
+    load_candidates,
+    load_items,
+    reset_certification,
+    write_generated,
+    write_manifest,
+    write_rejected,
+)
 from groundline.io.viewer import write_viewer
 
 
@@ -68,7 +76,7 @@ def cmd_generate(a: argparse.Namespace) -> int:
     long_side = int(load_yaml(REPO / "configs" / "render.yaml")["long_side_px"])
     n = a.n if a.n is not None else len(qtypes) * len(bins) * int(grid["per_cell"])
     run = Path(a.out) if a.out else REPO / "runs" / f"{a.family}-s{a.seed}-n{n}"
-    specs = plan(a.family, qtypes, bins, n, a.seed, long_side)
+    specs = plan(a.family, qtypes, bins, n, a.seed, long_side, bool(grid.get("styles", False)))
     codes: Counter[str] = Counter()
     for s in specs:
         r = generate_one(fam, s)
@@ -106,50 +114,119 @@ def cmd_pending(name: str, milestone: str) -> int:
     return 2
 
 
+def _model_index(model_config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """name -> model entry across `models` and `text_models` (text entries win on duplicate names)."""
+    entries = [*model_config.get("models", []), *model_config.get("text_models", [])]
+    return {str(m.get("name", m.get("model"))): m for m in entries}
+
+
+def _merged_params(model_config: dict[str, Any], model: dict[str, Any], *extra: dict[str, Any]) -> dict[str, Any]:
+    params = dict(model_config.get("defaults", {}).get("params", {}))
+    params.update(model.get("params", {}))
+    for more in extra:
+        params.update(more)
+    return params
+
+
+def _baseline_models(model_config: dict[str, Any], baseline: str) -> list[dict[str, Any]]:
+    """B0 → `models` (vision). B1 → `text_models`. B2 → `graph_models` (names) if set, else `text_models`."""
+    if baseline == "b0":
+        return list(model_config.get("models", []))
+    text = list(model_config.get("text_models", [])) or list(model_config.get("models", []))
+    if baseline == "b2" and model_config.get("graph_models"):
+        wanted = set(model_config["graph_models"])
+        return [m for m in text if m.get("name") in wanted]
+    return text
+
+
+def blind_source(model_config: dict[str, Any], cache: Path, replay: bool = False) -> BlindSource | None:
+    """Text-only sampler for necessity: k samples per configured blind model, grouped by model family.
+    Returns None when fewer than two distinct families are configured (necessity is then untested).
+    replay=True reads the cache only; a model with any missing sample contributes nothing, so the item
+    is NECESSITY_UNTESTED rather than certified on partial evidence."""
+    blind = model_config.get("blind", {})
+    index = _model_index(model_config)
+    chosen = [index[name] for name in blind.get("models", []) if name in index]
+    if len({str(m.get("family", m.get("name"))) for m in chosen}) < 2:
+        return None
+    samples = int(blind.get("samples", 3))
+    defaults = model_config.get("defaults", {})
+
+    def sample(question: Question) -> dict[str, list[str]]:
+        prompt = visual_prompt(question)
+        out: dict[str, list[str]] = {}
+        for model in chosen:
+            family = str(model.get("family", model.get("name")))
+            texts: list[str] = []
+            for k in range(samples):
+                params = _merged_params(model_config, model, blind.get("params", {}), {"seed": k})
+                key = call_key(
+                    str(model.get("provider", "openai_compat")), str(model.get("model")), prompt, b"", params
+                )
+                cached = cache_get(cache, key)
+                if cached is None:
+                    if replay:
+                        break  # partial evidence never counts: this model contributes nothing
+                    result = invoke_model({**model, "params": params}, {**defaults, "params": {}}, prompt, b"")
+                    cached = json.dumps({"text": result.text}, sort_keys=True)
+                    cache_put(cache, key, cached)
+                texts.append(str(json.loads(cached).get("text", "")))
+            else:
+                out.setdefault(family, []).extend(texts)
+        return out
+
+    return sample
+
+
 def cmd_certify(a: argparse.Namespace) -> int:
     run = Path(a.run)
     if run.name == "candidates":
         run = run.parent
     model_config = load_yaml(a.blind_models)
     load_env(REPO / ".env")
-    count = 0
     candidates = load_candidates(run)
     if not candidates:
         raise ValueError(f"{run}: no candidates found")
+    cache = Path(a.cache) if a.cache else run / "cache" / "blind"
+    source = None if a.no_blind else blind_source(model_config, cache, replay=a.replay)
+    count = 0
     for candidate in candidates:
-        responses: dict[str, list[str]] = {}
-        configured_models = model_config.get("models", [])
-        blind_models = (
-            configured_models
-            if candidate.question.answer_type != "bool"
-            and len({str(m.get("provider", "openai_compat")) for m in configured_models}) >= 2
-            else []
-        )
-        for model in blind_models:
-            provider = str(model.get("provider", "openai_compat"))
-            response_list = responses.setdefault(provider, [])
-            for sample in range(3):
-                params = dict(model_config.get("defaults", {}).get("params", {}))
-                params.update(model.get("params", {}))
-                params["seed"] = sample
-                prompt = visual_prompt(candidate.question)
-                key = call_key(provider, str(model.get("model", "")), prompt, b"", params)
-                cached = cache_get(run / "cache" / "blind", key)
-                if cached is None:
-                    result = invoke_model(model, model_config.get("defaults", {}), prompt, b"")
-                    cached = json.dumps({"text": result.text}, sort_keys=True)
-                    cache_put(run / "cache" / "blind", key, cached)
-                response_list.append(str(json.loads(cached).get("text", "")))
-        if certify_candidate(candidate, run, responses) is not None:
-            count += 1
+        reset_certification(run, candidate.item_id)
+        try:
+            if certify_candidate(candidate, run, source) is not None:
+                count += 1
+        except (RateLimitError, ProviderConfigurationError) as exc:
+            print(f"groundline certify: blind check stopped ({type(exc).__name__}); rerun to resume from cache",
+                  file=sys.stderr)  # fmt: skip
+            return 2
     print(f"{run}: {count}/{len(candidates)} candidates certified")
     return 0
+
+
+def interleave_pairs(items: list[Item]) -> list[Item]:
+    """Round-robin over (qtype, bin) cells; each base is followed by its twin; unpaired items last."""
+    by_id = {i.item_id: i for i in items}
+    twins = {i.twin_of: i for i in items if i.twin_of is not None}
+    cells: dict[tuple[str, int], list[Item]] = {}
+    for base in (i for i in items if i.twin_of is None and i.item_id in twins):
+        cells.setdefault((base.question.qtype, base.bin), []).append(base)
+    ordered: list[Item] = []
+    queues = [cells[k] for k in sorted(cells)]
+    while any(queues):
+        for queue in queues:
+            if queue:
+                base = queue.pop(0)
+                ordered += [base, twins[base.item_id]]
+    seen = {i.item_id for i in ordered}
+    return ordered + [i for i in by_id.values() if i.item_id not in seen]
 
 
 def cmd_eval(a: argparse.Namespace) -> int:
     items_path = Path(a.items)
     run = items_path.parent if items_path.name == "items" else items_path
     items = load_items(run)
+    if getattr(a, "interleave", False):
+        items = interleave_pairs(items)
     cache = Path(a.cache)
     replay = bool(a.replay)
     load_env(REPO / ".env")
@@ -169,7 +246,7 @@ def cmd_eval(a: argparse.Namespace) -> int:
             prompt = visual_prompt(item.question)
         else:
             prompt = visual_prompt(item.question)
-        for model in model_config.get("models", []):
+        for model in _baseline_models(model_config, baseline):
             name = str(model.get("name", model.get("model", "unnamed")))
             model_id = str(model.get("model", name))
             provider = str(model.get("provider", "openai_compat"))
@@ -291,8 +368,14 @@ def cmd_inject_defects(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export(a: argparse.Namespace) -> int:
+    summary = export_dataset([Path(r) for r in a.runs], Path(a.out))
+    print(f"{a.out}: {summary['pairs']} certified pairs, {summary['rows']} images")
+    return 0
+
+
 def _run_geometry_defects(run: Path, items: list[Item]) -> DefectReport:
-    defect_names = ("merge", "delete", "label_overlap", "shrink", "occlude")
+    defect_names = ("merge", "delete", "label_overlap", "shrink", "occlude", "washout", *CONTROLS)
     details: dict[str, list[dict[str, object]]] = {name: [] for name in defect_names}
     for item in items:
         family = FAMILIES[item.family]
@@ -358,16 +441,30 @@ def parser() -> argparse.ArgumentParser:
     c = sub.add_parser("certify", help="certify generated candidates")
     c.add_argument("--in", dest="run", required=True)
     c.add_argument("--blind-models", default=str(REPO / "configs" / "models.yaml"))
+    c.add_argument("--cache", default=None, help="blind-response cache dir (default: <run>/cache/blind)")
+    c.add_argument("--no-blind", action="store_true", help="never run blind checks (non-boolean items untested)")
+    c.add_argument("--replay", action="store_true", help="blind check from cache only; no network")
     e = sub.add_parser("eval", help="evaluate certified items")
     e.add_argument("--items", required=True)
     e.add_argument("--models", default=str(REPO / "configs" / "models.yaml"))
     e.add_argument("--cache", default="cache")
     e.add_argument("--out", default="runs/eval")
     e.add_argument("--replay", action="store_true")
-    e.add_argument("--baseline", choices=["b0", "b1", "b2", "b3", "b4"], default="b0")
+    e.add_argument(
+        "--baseline",
+        choices=["b0", "b1", "b2"],
+        default="b0",
+        help="b0 image+question, b1 question only, b2 question + canonical graph JSON (no image)",
+    )
+    e.add_argument("--interleave", action="store_true",
+                   help="query pairs round-robin over (type, bin), base+twin together, so a quota stop still "
+                   "leaves every type covered")  # fmt: skip
     r = sub.add_parser("report", help="generate report.html")
     r.add_argument("--run", required=True)
     r.add_argument("--out", default=None)
+    x = sub.add_parser("export", help="write certified pairs as a dataset (images/, data.jsonl, card, checksums)")
+    x.add_argument("--in", dest="runs", action="append", required=True, help="run directory (repeatable)")
+    x.add_argument("--out", required=True)
     d = sub.add_parser("inject-defects", help="rerender controlled geometry defects and recertify")
     d.add_argument("--in", dest="run", required=True)
     d.add_argument("--n", type=int, default=200)
@@ -387,6 +484,7 @@ def main(argv: list[str] | None = None) -> int:
         "eval": cmd_eval,
         "report": cmd_report,
         "inject-defects": cmd_inject_defects,
+        "export": cmd_export,
     }[a.cmd](a)
 
 
