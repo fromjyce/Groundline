@@ -1,0 +1,36 @@
+# Local default: loopback only. The container overrides address/port for the hosting proxy (see Dockerfile).
+[server]
+address = "127.0.0.1"
+port = 8501
+headless = true
+enableXsrfProtection = true
+maxUploadSize = 1
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false
+
+# Brand: navy #122a42 and blue #29629d from the logo, on white and neutral greys. Chart palette validated
+# (all-pairs CVD and contrast) with the dataviz validator.
+[theme]
+base = "light"
+primaryColor = "#29629d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f7fa"
+textColor = "#1b2533"
+linkColor = "#29629d"
+borderColor = "#e3e7ed"
+dataframeBorderColor = "#e9ecf1"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif"
+headingFont = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif"
+headingFontWeights = [650, 600, 600, 600, 600, 600]
+baseFontSize = 15
+chartCategoricalColors = ["#29629d", "#c4772f", "#1a9a80"]
+chartSequentialColors = ["#f1f4f8", "#dfe7f0", "#c6d4e4", "#a9c0d9", "#8aa8cb", "#6a8db9", "#4f77a6", "#3a6292", "#264a73", "#122a42"]
