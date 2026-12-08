@@ -1,66 +1,65 @@
-# Groundline
+<div align="center">
 
-**A reproducible visual-task factory for P&ID-style process diagrams.**
+# 🧭 Groundline
 
-Groundline generates synthetic piping and instrumentation diagrams (P&IDs), creates questions
-about their connectivity, and checks whether each question has visible evidence in the rendered
-image. It is an offline-first research prototype for evaluating visual reasoning—not an industrial
-P&ID reader, process simulator, or safety system.
+**A visual-task factory whose answers are proven from the pixels, not guessed by a model.**
 
-## Why Groundline?
+[![CI](https://github.com/fromjyce/Groundline/actions/workflows/ci.yml/badge.svg)](https://github.com/fromjyce/Groundline/actions/workflows/ci.yml)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+![mypy strict](https://img.shields.io/badge/types-mypy%20--strict-informational)
+![ruff](https://img.shields.io/badge/lint-ruff-informational)
+![coverage ≥ 85%](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)
 
-A vision model can recognize a valve or vessel and still misunderstand how the components connect.
-Groundline focuses on those relationships: it builds a typed process graph, renders that graph as a
-diagram, and derives reference answers from graph solvers rather than from the model being tested.
-This gives each generated task a traceable source of truth and a path to inspect how it was
-validated.
+[**Results**](docs/RESULTS.md) · [**Technical overview**](docs/TECHNICAL_OVERVIEW.md) ·
+[**Design decisions**](docs/DECISIONS.md) · [**Limitations**](docs/LIMITATIONS.md) · [**Deploy**](docs/DEPLOY.md)
 
-## How it works
+*Innodata AI Hackathon 2026 · Track 2: Visual Task Factory · finalist*
 
-```text
-Seed + generation config
-          |
-          v
-Typed process graph ──> Question + graph-solver reference answer
-          |
-          v
-Layout and routed diagram geometry
-          |
-          v
-Rendered P&ID + aligned pixel ID buffer
-          |
-          v
-Certification ──> accepted base/twin items or reason-coded rejection
-          |
-          v
-Optional model evaluation ──> cached responses, replay, and reports
-```
+</div>
 
-The image and flat-colour ID buffer are rendered from shared geometry. Certification checks
-selected answer, evidence-visibility, and pixel/topology conditions; where implemented, it also
-checks that a minimally changed twin changes the answer. Model responses can be cached and replayed
-without network calls. A missing response remains **NOT MEASURED** rather than being treated as a
-score.
+![A certified minimal pair: base, twin and the changed pixels](docs/assets/pair_q1.png)
 
-## Hosted prototype
+Groundline generates engineering diagrams (P&ID-style process sheets), asks visual-reasoning questions about
+them, and ships a task only after a four-part **certificate** passes:
 
-**Live demo:** _<Hugging Face Space URL>_ — no install, no credentials.
+| Check | Guarantee |
+|---|---|
+| **Unique** | A graph solver (never an LLM) derives the answer; set and sequence answers have exactly one solution. |
+| **Visible** | Every piece of evidence is visible at the exact pixel size sent to the model. The graph is rebuilt from a per-element **ID-buffer** render and re-solved, and must give the same answer. On styled sheets, ink contrast after blur and noise is measured too. |
+| **Sensitive** | A **minimal-pair twin** changes one visual detail and flips the answer: a valve toggled, a crossing turned into a junction, a feed removed, and so on. Q8 instead pairs a mirrored drawing with the standard one. |
+| **Needs the image** | Text alone can't answer it. Two model families each get 3 blind text-only samples and must not reach 2/3 correct. Boolean pairs pass by construction: same text, opposite answers. |
 
-- **Live task factory:** pick a question type, difficulty bin and seed; Groundline generates the diagram,
-  certifies it in about a second, and shows the solver answer, the pixel ID buffer, every certificate check,
-  and the one-edit twin with the changed pixels highlighted. Rejected tasks show their reason code.
-- **Test a vision model:** run any vision model on the current base/twin pair with your own API key
-  (Groq, OpenRouter, OpenAI or Gemini endpoints only). The key is used for that request and is never
-  stored, logged or cached.
-- **Benchmark evidence:** the predeclared five-seed Q1 sweep, rebuilt deterministically at deploy time:
-  yield by bin, rejection reasons, the certifier defect self-test, and replayed model scores.
+Because every task comes as a pair with identical text, **pair accuracy** separates models that read the drawing
+from models that guess. A single accuracy number hides that difference.
 
-Run the same app locally (binds `127.0.0.1:8501`):
+> Synthetic research prototype for evaluating and training diagram understanding. Not an industrial P&ID reader,
+> process simulator or safety system.
 
-```bash
-make setup
-make app
-```
+## Contents
+
+[What is in the box](#what-is-in-the-box) · [Quick start](#quick-start) · [CLI](#cli) ·
+[How it works](#how-it-works) · [For evaluators](#for-evaluators) · [Repository guide](#repository-guide) ·
+[Limits](#limits-see-docslimitationsmd) · [FAQ](#faq) · [Security](#security)
+
+## What is in the box
+
+- **8 question types** × **5 difficulty bins**: reachability under valve states, isolation sets (min cut),
+  upstream instruments, junction vs crossing, inlet counts, ordered paths, control loops, and drawing
+  convention (mirrored sheets).
+- **Seeded style variation**: line weight, label size, toner/paper tone, scan blur and sensor noise. Each
+  style is certified, not assumed. Base and twin share one style, so the pair stays minimal.
+- **Certifier self-test**: injected defects (merged lines, deleted evidence, label overlap, shrink, occlusion,
+  photometric washout) must be rejected. Two negative controls (unchanged re-render, 2 px shift) must pass,
+  which measures the false-rejection rate.
+- **Evaluation** in three conditions on the same certified pairs: B0 image + question, B1 question only,
+  B2 question + graph JSON. Every call is cached, the replay is offline, and missing responses stay
+  **NOT MEASURED**. They are never imputed.
+- **Dataset export**: `images/` + `data.jsonl` + dataset card + SHA-256 checksums.
+- **Hosted app** with seven tabs: overview, live factory, try-it-yourself (human baseline), bring-your-own-key
+  model test, results, dataset explorer and download, method & limits.
+
+Measured results are in **[docs/RESULTS.md](docs/RESULTS.md)**. That file is generated from the showcase by
+`scripts/make_report.py`; no number in it is typed by hand.
 
 ## Quick start
 
@@ -68,126 +67,107 @@ Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/) (`pip install uv`
 
 ```bash
 make setup
-make demo
+make check        # ruff, mypy --strict, ~110 tests incl. golden images and an app smoke test
+make app          # the hosted app, locally on 127.0.0.1:8501
+make demo         # 20 candidates → certify → static viewer at runs/demo/index.html
 ```
 
-Open `runs/demo/index.html` to explore the generated run. The demo generates 20 candidates using a
-fixed seed, certifies eligible items, and builds a local viewer; it does not require model API
-credentials. **`make demo` replaces the existing `runs/demo` directory.**
+No API key is needed for any of these. Blind checks and model scores replay from the committed cache in
+`data/cache/`.
 
-Run the project checks with:
+## CLI
 
 ```bash
-make check
+uv run groundline generate --grid configs/grid_final.yaml --seed 2026 --out runs/final
+uv run groundline certify  --in runs/final --cache data/cache/blind --replay   # drop --replay to call models
+uv run groundline inject-defects --in runs/final --n 200
+uv run groundline eval --items runs/final/items --cache data/cache/b0 --out runs/final/eval_b0 --baseline b0 --replay
+uv run groundline export --in runs/final --out runs/final-dataset
 ```
 
-## Try the CLI
+Reproduce the full benchmark offline: `make showcase` (about 15 min; writes `runs/showcase` and the slim
+`data/showcase` the app ships). Then `uv run python scripts/make_report.py` writes `docs/RESULTS.md`.
+To spend API budget filling the cache, run `make collect` (Groq key in `.env`; see
+`scripts/collect_showcase_responses.py` for the per-model lanes).
 
-Generate and certify a fresh run:
+## How it works
 
-```bash
-uv run groundline generate \
-  --family pid \
-  --grid configs/grid_pilot.yaml \
-  --n 20 \
-  --seed 7 \
-  --out runs/my-run
-
-uv run groundline certify --in runs/my-run
-uv run groundline viewer --run runs/my-run
+```text
+seed + grid ──> typed process graph ──> question program + graph-solver answer
+                     │
+                     ▼
+        orthogonal layout + A* routing (crossings = jumps, junctions = dots)
+                     │
+                     ▼
+        one Scene ──> visual PNG (+ seeded style)  and  flat-colour ID buffer
+                     │
+                     ▼
+certificate: unique · visible (pixel round-trip, contrast) · sensitive (minimal-pair twin) · needs the image
+                     │
+                     ▼
+     certified base/twin pair ──> eval B0/B1/B2 (cached, replayable) ──> report, dataset export
 ```
 
-Open `runs/my-run/index.html`. For reproducibility, keep the seed, grid, renderer version, and
-resulting run artifacts together.
+Twins keep every component in place. State edits keep the whole layout. Topology edits keep the placement
+and must reuse ≥ 90% of the routes, or they are rejected. The Q4 twin keeps every pipe cell and swaps the
+jump for a dot.
 
-### Optional model evaluation
+## For evaluators
 
-Live evaluation uses the model/provider settings in `configs/models.yaml` and credentials supplied
-locally through environment variables or `.env`. Never put API keys in source files, commits, issues,
-or screenshots. The offline demo and test suite do not need credentials.
+Where each judging criterion is addressed, and how to check it yourself:
 
-```bash
-uv run groundline eval \
-  --items runs/my-run/items \
-  --models configs/models.yaml \
-  --cache runs/my-run/cache \
-  --out runs/my-run/eval
+| Criterion | Where to look | Check it |
+|---|---|---|
+| Working implementation | `src/groundline/` (CLI: generate → certify → inject-defects → eval → report/export), `app/` | `make check`, `make demo`, `make app` |
+| Accuracy & validation | `certify/` (solvers, ID-buffer round-trip, contrast, blind check), defect self-test with controls | Results tab §3, [RESULTS.md](docs/RESULTS.md) self-test table |
+| Meaningful variation | 8 question types × 5 bins (`configs/families/pid.yaml`), seeded drawing styles, mirrored convention pairs | `configs/grid_final.yaml`, `configs/grid_styles.yaml`, Results tab §1 |
+| Originality & engineering | minimal pairs that keep the placement, pixel-audited certificate, cache-replayable eval, [DECISIONS.md](docs/DECISIONS.md) | `tests/property/`, `tests/golden/` |
+| Practical impact & clarity | certified dataset export (JSONL + checksums), pair accuracy, human baseline, BYOK model test | `groundline export`, Dataset and Try-it-yourself tabs |
 
-uv run groundline report --run runs/my-run/eval
-```
-
-Replay only responses already in the cache:
-
-```bash
-uv run groundline eval \
-  --items runs/my-run/items \
-  --models configs/models.yaml \
-  --cache runs/my-run/cache \
-  --out runs/my-run/replay \
-  --replay
-```
-
-Replay does not make API calls or fill in missing measurements. It is the recommended way to
-reproduce reported evaluation results.
-
-## Current evidence
-
-Results below describe the current documented experiments; they are not broad benchmark claims.
-
-- **Generator v0.1.2 certification sweep** (`make showcase`): 100 Q1 candidates across five predeclared
-  seeds; 41 certified base/twin pairs across bins 0–4 (9/10/9/6/7), including 7/20 in bin 4. Every twin is
-  now a true minimal pair: same layout, only the toggled valve glyph changes. Thresholds were not relaxed.
-  Certification yield is not model accuracy.
-- **Historical Groq evaluation, renderer v0.1.0:** 45/82 eligible image items measured, with 23/45
-  exact matches (Wilson 95% CI 37.0–65.0%). Among 22 fully measured pairs, the model answered
-  `no` for both images and flipped on 0/22 pairs. B1 text-only was not measured.
-- **Geometry mutation experiment, renderer v0.1.1:** all applicable tested mutations were rejected.
-  This was a positive-only synthetic test over 80 artifacts representing 40 dependent pairs; it
-  does not measure false positives or establish general certifier reliability.
-
-The historical model results apply **only to v0.1.0 images**. Model results on v0.1.2 images appear in the
-hosted app's Benchmark tab only if they were collected into the committed cache (`data/cache/`); otherwise
-they are shown as NOT MEASURED. See [the findings log](docs/findings.md) for experiment details,
-denominators, and reproduction commands.
-
-## Scope and limitations
-
-Groundline is currently a prototype with a deliberately narrow evidence base:
-
-- Certified evaluation evidence is focused on Q1 reachability tasks; full Q1–Q8 coverage is not
-  complete.
-- Model scores on current (v0.1.2) images exist only where collected into `data/cache/`.
-- Q8 "reversed convention" is generated as a question but is not yet drawn mirrored, so it is not
-  claimed as a convention test.
-- Non-boolean blind necessity checks requiring two distinct providers have not been completed.
-- No independent P&ID-literate domain review is recorded; synthetic consistency does not establish
-  industrial realism.
-- The geometry mutation experiment is preliminary and does not establish specificity or the
-  specification's general defect-detection target.
-
-These boundaries are part of the results, not claims that the missing validation has been completed.
-For the full architecture, evaluation status, and risks, see the
-[technical overview](docs/TECHNICAL_OVERVIEW.md) and [limitations](docs/LIMITATIONS.md).
+Every number in the docs comes from a command: `make showcase` (offline, deterministic) and then
+`uv run python scripts/make_report.py`.
 
 ## Repository guide
 
 | Path | Contents |
 |---|---|
-| `src/groundline/` | Graph/task generation, P&ID rendering, certification, evaluation, and CLI |
-| `src/groundline/service.py`, `app/` | Typed service layer and Streamlit UI for the hosted prototype |
-| `scripts/` | Showcase build, response collection, Hugging Face deploy |
-| `Dockerfile`, `deploy/hf/` | Container image and Space metadata |
-| `data/cache/` | Committed model-response cache (responses only, never keys) replayed offline |
-| `configs/` | Generation grids and model configuration |
-| `tests/` | Unit, property, and golden-image tests |
-| `docs/TECHNICAL_OVERVIEW.md` | Architecture, status, evaluation alignment, and demo guidance |
-| `docs/findings.md` | Measured results, experiment denominators, and reproduction steps |
-| `docs/LIMITATIONS.md` | Known gaps and unvalidated claims |
-| `docs/SUBMISSION.md` | Hackathon submission and deck guidance |
+| `src/groundline/` | Generation, rendering, certification, evaluation, export, CLI |
+| `src/groundline/service.py`, `app/` | Typed service layer and the Streamlit app |
+| `src/groundline/analysis/` | Metrics: Wilson intervals, pair statistics, exact McNemar |
+| `configs/` | Difficulty bins, predeclared grids (`grid_final`, `grid_styles`, `grid_q1_pilot`), models |
+| `data/cache/` | Committed model-response cache (responses only, never keys) |
+| `data/showcase/` | Prebuilt benchmark the app and Docker image ship (built on macOS arm64) |
+| `scripts/` | Showcase build, response collection, report, Hugging Face deploy |
+| `docs/RESULTS.md` | Generated results |
+| `docs/TECHNICAL_OVERVIEW.md`, `docs/DECISIONS.md`, `docs/LIMITATIONS.md` | Design, decisions, known gaps |
+
+## Limits (see docs/LIMITATIONS.md)
+
+- Clean synthetic sheets: not ISA-complete, not reviewed by a P&ID engineer. Styles cover tone, weight, blur
+  and noise, but not rotation or handwriting.
+- Blind independence is by model family (Qwen and GPT-OSS), both on one gateway (Groq).
+- Model results cover the configured models only, within free-tier daily token caps. Anything not collected
+  is NOT MEASURED.
+- Byte determinism is verified on macOS arm64; Linux renders may differ.
+
+## FAQ
+
+**Why P&ID diagrams?** Connectivity is the hard part of reading engineering drawings, and it has an exact ground
+truth: a graph. Valves, junctions versus crossings, flow direction and control loops give eight distinct
+reasoning skills on one engine.
+
+**Isn't synthetic data too easy?** The certificate guarantees answerability, not easiness. Difficulty bins scale
+size, density, recycles and loops. Styles add tone, blur and noise. The twin shows whether a model used the image.
+
+**Can I add my own model?** Add it to `configs/models.yaml` (any OpenAI-compatible endpoint), then run
+`groundline eval`. Responses are cached and replayable. For multiple keys per provider (e.g. several Groq orgs),
+set `GROQ_API_KEY`, `GROQ_API_KEY_2`, …; they are used round-robin with failover on daily caps.
+
+**Why are some cells NOT MEASURED?** They have no cached model response yet (free-tier daily caps). Missing
+values are reported, never imputed.
 
 ## Security
 
-Keep provider credentials local and untracked. Before making a repository public, verify that no
-secrets are present in tracked files **or Git history**; removing a key from the latest file version
-does not remove it from earlier commits. Revoke and replace any credential that may have been
-exposed.
+Keys live only in a local, git-ignored `.env`. In the hosted app, bring-your-own-key calls go only to an
+allowlist of provider endpoints. Keys are never stored, logged or cached, and those responses never enter
+the benchmark. Before publishing the repository, check that no secret is in tracked files **or Git history**.
