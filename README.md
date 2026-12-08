@@ -15,8 +15,6 @@
 [**Live demo**](https://groundline-teamjar.streamlit.app/) · [**Results**](docs/RESULTS.md) · [**Technical overview**](docs/TECHNICAL_OVERVIEW.md) ·
 [**Design decisions**](docs/DECISIONS.md) · [**Limitations**](docs/LIMITATIONS.md) · [**Deploy**](docs/DEPLOY.md)
 
-*Innodata AI Hackathon 2026 · Track 2: Visual Task Factory · finalist*
-
 </div>
 
 ![A certified minimal pair: base, twin and the changed pixels](docs/assets/pair_q1.png)
