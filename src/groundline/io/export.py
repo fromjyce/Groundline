@@ -1,8 +1,10 @@
-"""Export certified items as a portable dataset: images/, data.jsonl, a dataset card and SHA-256 checksums.
+"""Export certified items as a portable dataset: images/, data.jsonl, train_llava.jsonl, a dataset card and
+SHA-256 checksums.
 
-One JSONL row per image. Base and twin share `pair_id`; `role` says which is which. Only certified
-items are exported (an item without a certified twin is never written), so every row carries a passed
-certificate. Output is deterministic: rows sorted by id, JSON keys sorted, no timestamps.
+One JSONL row per image in data.jsonl (evaluation format). train_llava.jsonl carries the same rows as
+single-turn image conversations (LLaVA-style) for fine-tuning. Base and twin share `pair_id`; `role` says
+which is which. Only certified items are exported (an item without a certified twin is never written), so
+every row carries a passed certificate. Output is deterministic: rows sorted by id, JSON keys sorted, no timestamps.
 """
 
 from __future__ import annotations
@@ -57,6 +59,50 @@ def row(item: Item, pair_id: str, role: str, image: str) -> dict[str, Any]:
     }
 
 
+def answer_text(item: Item) -> str:
+    """The answer as the target string for training: yes/no, an integer, or tags joined by ', '."""
+    a = item.question.answer
+    if isinstance(a, bool):
+        return "yes" if a else "no"
+    return ", ".join(a) if isinstance(a, tuple) else str(a)
+
+
+def llava_row(item: Item, row_id: str, image: str) -> dict[str, Any]:
+    return {
+        "id": row_id,
+        "image": image,
+        "conversations": [
+            {"from": "human", "value": f"<image>\n{item.question.text}"},
+            {"from": "gpt", "value": answer_text(item)},
+        ],
+    }
+
+
+def dataset_rows(runs: Sequence[Path]) -> list[dict[str, Any]]:
+    """data.jsonl rows for every certified pair, without reading any image bytes."""
+    rows = []
+    for run in runs:
+        for base, twin in certified_pairs(run):
+            pair_id = f"{run.name}/{base.item_id}"
+            for item, role in ((base, "base"), (twin, "twin")):
+                image = f"images/{run.name}/{item.item_id}.png"
+                rows.append(row(item, pair_id, role, image) | {"id": f"{run.name}/{item.item_id}"})
+    rows.sort(key=lambda r: str(r["id"]))
+    return rows
+
+
+def summarize(rows: Sequence[dict[str, Any]], runs: Sequence[Path]) -> dict[str, Any]:
+    return {
+        "generator_version": GENERATOR_VERSION,
+        "rows": len(rows),
+        "pairs": len(rows) // 2,
+        "by_qtype": dict(sorted(Counter(str(r["qtype"]) for r in rows if r["role"] == "base").items())),
+        "by_bin": {str(k): v for k, v in sorted(Counter(int(r["bin"]) for r in rows if r["role"] == "base").items())},
+        "styled_pairs": sum(1 for r in rows if r["role"] == "base" and r["drawing"]["style"] is not None),
+        "runs": [run.name for run in runs],
+    }
+
+
 def export_dataset(runs: Sequence[Path], out: Path) -> dict[str, Any]:
     """Write the dataset under `out` (replacing images/ and data.jsonl) and return its summary."""
     files = dict(_dataset_files(runs))
@@ -81,34 +127,38 @@ def dataset_zip(runs: Sequence[Path]) -> bytes:
 
 def _dataset_files(runs: Sequence[Path]) -> Iterable[tuple[str, bytes]]:
     rows: list[dict[str, Any]] = []
+    train: list[dict[str, Any]] = []
     images: dict[str, bytes] = {}
     for run in runs:
         for base, twin in certified_pairs(run):
             pair_id = f"{run.name}/{base.item_id}"
             for item, role in ((base, "base"), (twin, "twin")):
                 name = f"images/{run.name}/{item.item_id}.png"
+                row_id = f"{run.name}/{item.item_id}"
                 images[name] = (run / item.image_path).read_bytes()
-                rows.append(row(item, pair_id, role, name) | {"id": f"{run.name}/{item.item_id}"})
+                rows.append(row(item, pair_id, role, name) | {"id": row_id})
+                train.append(llava_row(item, row_id, name))
     rows.sort(key=lambda r: str(r["id"]))
-    jsonl = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode()
-    summary = {
-        "generator_version": GENERATOR_VERSION,
-        "rows": len(rows),
-        "pairs": len(rows) // 2,
-        "by_qtype": dict(sorted(Counter(str(r["qtype"]) for r in rows if r["role"] == "base").items())),
-        "by_bin": {str(k): v for k, v in sorted(Counter(int(r["bin"]) for r in rows if r["role"] == "base").items())},
-        "styled_pairs": sum(1 for r in rows if r["role"] == "base" and r["drawing"]["style"] is not None),
-        "runs": [run.name for run in runs],
-    }
+    train.sort(key=lambda r: str(r["id"]))
+    summary = summarize(rows, runs)
     summary_bytes = (json.dumps(summary, indent=1, sort_keys=True) + "\n").encode()
-    card = _card(summary).encode()
-    files = {"data.jsonl": jsonl, "summary.json": summary_bytes, "README.md": card, **images}
+    files = {
+        "data.jsonl": _jsonl(rows),
+        "train_llava.jsonl": _jsonl(train),
+        "summary.json": summary_bytes,
+        "README.md": card(summary).encode(),
+        **images,
+    }
     sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items()))
     yield from sorted(files.items())
     yield "SHA256SUMS", sums.encode()
 
 
-def _card(summary: dict[str, Any]) -> str:
+def _jsonl(rows: Iterable[dict[str, Any]]) -> bytes:
+    return "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode()
+
+
+def card(summary: dict[str, Any]) -> str:
     qtypes = ", ".join(f"{k} {v}" for k, v in summary["by_qtype"].items())
     return f"""# Groundline certified P&ID minimal pairs
 
@@ -126,6 +176,9 @@ for non-boolean questions a blind text-only check by two model families.
 Columns: `id`, `pair_id`, `role` (base|twin), `image`, `width`, `height`, `question`, `answer_type`, `answer`,
 `qtype`, `bin`, `program`, `drawing` (mirrored, style), `certificate` (per-check pass), `generator_version`,
 `seed`, `item_hash`.
+
+`train_llava.jsonl` holds the same images as single-turn conversations (`<image>` + question → answer string)
+for fine-tuning. Keep base and twin in the same split: splitting a pair leaks its answer.
 
 Scoring: exact match on the typed answer; report **pair accuracy** (both base and twin right) next to item
 accuracy, because a reader that ignores the image cannot get a boolean pair right.

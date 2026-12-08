@@ -257,6 +257,7 @@ class RunInfo:
     label: str
     grid: str
     seed: int
+    seconds: dict[str, float] = field(default_factory=dict)  # wall time per build stage, when recorded
 
 
 @dataclass
@@ -291,7 +292,13 @@ def load_showcase(root: Path = SHOWCASE) -> Showcase:
     summary = json.loads((root / "summary.json").read_text())
     show = Showcase(available=True, generator_version=str(summary.get("generator_version", GENERATOR_VERSION)))
     for meta in summary.get("runs", []):
-        info = RunInfo(str(meta["dir"]), str(meta.get("label", meta["dir"])), str(meta["grid"]), int(meta["seed"]))
+        info = RunInfo(
+            str(meta["dir"]),
+            str(meta.get("label", meta["dir"])),
+            str(meta["grid"]),
+            int(meta["seed"]),
+            {str(k): float(v) for k, v in meta.get("seconds", {}).items()},
+        )
         run = root / info.dir
         if not run.is_dir():
             continue
@@ -321,8 +328,60 @@ def load_showcase(root: Path = SHOWCASE) -> Showcase:
         for baseline in BASELINE_LABELS:
             scores = run / f"eval_{baseline}" / "scores.json"
             if scores.exists():
-                show.scores.setdefault(baseline, []).extend(json.loads(scores.read_text()))
+                # item ids repeat across runs: tag each row so it only matches pairs from its own run
+                rows = [r | {"run": info.dir} for r in json.loads(scores.read_text())]
+                show.scores.setdefault(baseline, []).extend(rows)
     return show
+
+
+# Rejections in plain language: what a generator without the certificate would have shipped.
+AUDIT: dict[str, tuple[str, ...]] = {
+    "Answer not unique": ("NONUNIQUE",),
+    "Drawing disagrees with the label": ("ROUNDTRIP_MISMATCH",),
+    "Evidence not visible at the model's resolution": (
+        "SEP_FAIL", "OCCLUDED", "TINY_ELEMENT", "LABEL_COLLISION", "LOW_CONTRAST",
+    ),
+    "Answerable without the image": ("BLIND_LEAK",),
+    "No clean one-edit twin": ("TWIN_NOFLIP", "ROUTE_FAIL"),
+}  # fmt: skip
+
+
+@dataclass(frozen=True)
+class LabelAudit:
+    candidates: int  # rendered candidates, each with a solver label
+    certified: int  # certified pairs (a pair counts once: its base candidate)
+    flawed: dict[str, int]  # AUDIT category -> rejected candidates
+    untested: int  # NECESSITY_UNTESTED: not a flaw, the blind check has not run yet
+    other: int  # any code outside AUDIT
+
+    @property
+    def flawed_total(self) -> int:
+        return sum(self.flawed.values())
+
+
+def label_audit(show: Showcase, run: str | None = None) -> LabelAudit:
+    def keep(r: str) -> bool:
+        return run is None or r == run
+
+    code_to_cat = {code: cat for cat, codes in AUDIT.items() for code in codes}
+    flawed = dict.fromkeys(AUDIT, 0)
+    untested = other = 0
+    for (r, _, code), n in show.reject_reasons.items():
+        if not keep(r):
+            continue
+        if code == "NECESSITY_UNTESTED":
+            untested += n
+        elif code in code_to_cat:
+            flawed[code_to_cat[code]] += n
+        else:
+            other += n
+    return LabelAudit(
+        candidates=sum(n for (r, _, _), n in show.candidates.items() if keep(r)),
+        certified=sum(n for (r, _, _), n in show.certified.items() if keep(r)),
+        flawed=flawed,
+        untested=untested,
+        other=other,
+    )
 
 
 def _merge_defects(total: dict[str, Any], summary: dict[str, Any]) -> None:

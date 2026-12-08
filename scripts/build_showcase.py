@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+import time
 from pathlib import Path
 
 from groundline import GENERATOR_VERSION
@@ -97,14 +98,18 @@ def generate(out: Path, spec: dict[str, object]) -> Path:
 def build(out: Path = OUT) -> None:
     if out.exists():
         shutil.rmtree(out)
-    for spec in runs():
+    specs = runs()
+    for spec in specs:
+        t0 = time.perf_counter()
         run = generate(out, spec)
-        _run(*certify_args(run, replay=True))
+        t1 = time.perf_counter()
+        _run(*certify_args(run, replay=True))  # blind answers replay from cache: this is CPU time only
+        spec["seconds"] = {"generate": round(t1 - t0, 2), "certify": round(time.perf_counter() - t1, 2)}
         if any((run / "items").glob("*/item.json")):
             _run("inject-defects", "--in", str(run), "--n", "200")
             for baseline in BASELINES:
                 _run(*eval_args(run, baseline, replay=True))
-    summary = {"generator_version": GENERATOR_VERSION, "runs": runs()}
+    summary = {"generator_version": GENERATOR_VERSION, "runs": specs}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     if out == OUT:
         export(out, EXPORT)

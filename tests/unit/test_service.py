@@ -102,6 +102,23 @@ def test_pair_stats_counts_only_measured_pairs(certified_run: service.PipelineRu
     assert (d.pairs, d.only_first, d.only_second) == (1, 1, 0) and d.p_value == 1.0
 
 
+def test_pair_stats_never_matches_rows_from_another_run(certified_run: service.PipelineRun) -> None:
+    """Item ids repeat across runs; a run-tagged row must only score the pair from its own run."""
+    base, twin = certified_run.base, certified_run.twin
+    assert base is not None and twin is not None
+    pairs = [Pair("final", base, twin), Pair("sweep", base, twin)]  # same ids, two runs
+    rows = [
+        {"run": "final", "item_id": i.item_id, "model": "m", "measured": True, "correct": True, "response": ""}
+        for i in (base, twin)
+    ]
+    stats = pair_stats(rows, pairs)
+    assert (stats.measured_pairs, stats.measured_items) == (1, 2)
+    assert pair_stats(rows, pairs[1:]).measured_pairs == 0
+    assert discordance(rows, pairs).pairs == 1
+    with pytest.raises(ValueError, match="mix"):
+        pair_stats([rows[0], {k: v for k, v in rows[1].items() if k != "run"}], pairs)
+
+
 def test_mcnemar_exact_matches_binomial_tail() -> None:
     assert mcnemar_exact(0, 0) is None
     assert mcnemar_exact(0, 6) == pytest.approx(2 / 64)
@@ -152,8 +169,37 @@ def test_export_writes_certified_pairs_with_checksums(tmp_path: Path) -> None:
         base, twin = sorted((r for r in rows if r["pair_id"] == pair_id), key=lambda r: r["role"])
         assert base["question"] == twin["question"] and base["answer"] != twin["answer"]
         assert all(base["certificate"].values())
+    train = [json.loads(line) for line in (out / "train_llava.jsonl").read_text().splitlines()]
+    assert [r["id"] for r in train] == [r["id"] for r in rows]
+    for r, tr in zip(rows, train, strict=True):
+        human, gpt = tr["conversations"]
+        assert human["value"] == "<image>\n" + r["question"] and tr["image"] == r["image"]
+        a = r["answer"]
+        expected = ("yes" if a else "no") if isinstance(a, bool) else ", ".join(a) if isinstance(a, list) else str(a)
+        assert gpt["value"] == expected
+    from groundline.io.export import dataset_rows
+
+    assert dataset_rows([run]) == rows
     for line in (out / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split("  ", 1)
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
     with zipfile.ZipFile(io.BytesIO(dataset_zip([run]))) as z:
         assert z.read("groundline-dataset/data.jsonl") == (out / "data.jsonl").read_bytes()
+
+
+def test_label_audit_separates_flaws_from_untested() -> None:
+    from collections import Counter
+
+    show = service.Showcase(available=True)
+    show.candidates = Counter({("r", "Q1_REACH", 0): 10, ("other", "Q1_REACH", 0): 5})
+    show.certified = Counter({("r", "Q1_REACH", 0): 4})
+    show.reject_reasons = Counter(
+        {("r", "Q1_REACH", "NONUNIQUE"): 1, ("r", "Q1_REACH", "OCCLUDED"): 2, ("r", "Q1_REACH", "LOW_CONTRAST"): 1,
+         ("r", "Q1_REACH", "NECESSITY_UNTESTED"): 3, ("other", "Q1_REACH", "BLIND_LEAK"): 9}
+    )  # fmt: skip
+    audit = service.label_audit(show, "r")
+    assert (audit.candidates, audit.certified, audit.untested, audit.other) == (10, 4, 3, 0)
+    assert audit.flawed["Answer not unique"] == 1
+    assert audit.flawed["Evidence not visible at the model's resolution"] == 3
+    assert audit.flawed_total == 4
+    assert service.label_audit(show).flawed["Answerable without the image"] == 9

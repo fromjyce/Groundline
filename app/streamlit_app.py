@@ -22,7 +22,7 @@ from groundline.analysis.metrics import wilson
 from groundline.analysis.report import Pair, by_model, discordance, grouped_pair_stats, pair_stats
 from groundline.core.schemas import CheckResult, Item, QType
 from groundline.eval.score import exact_match
-from groundline.io.export import dataset_zip
+from groundline.io.export import card, dataset_rows, dataset_zip, llava_row, summarize
 from groundline.service import (
     BASELINE_LABELS,
     PROVIDERS,
@@ -32,6 +32,7 @@ from groundline.service import (
     changed_pixels,
     diff_overlay,
     evaluate_item,
+    label_audit,
     load_showcase,
     make_spec,
     replay_blind,
@@ -161,6 +162,16 @@ hr {{ margin: 1.6rem 0; border-color: {LINE}; }}
              border-top: 1px solid {LINE}; font-size: .8rem; color: {MUTED}; }}
 .gl-footer img {{ width: 22px; height: 22px; }}
 [data-testid="stImageCaption"] {{ color: {MUTED}; font-size: .8rem; }}
+.gl-finding {{ margin: 14px 0 4px 0; padding: 12px 16px; border: 1px solid {LINE}; border-radius: 6px;
+              font-size: .95rem; color: {INK}; line-height: 1.5; }}
+.gl-finding small {{ display: block; color: {MUTED}; font-size: .72rem; font-weight: 650; letter-spacing: .08em;
+                    text-transform: uppercase; margin-bottom: 2px; }}
+.gl-takeaway {{ font-size: .92rem; color: {INK}; margin: -2px 0 10px 0; }}
+@media (max-width: 1100px) {{
+  .gl-stats, .gl-cols, .gl-guide {{ grid-template-columns: repeat(2, 1fr); row-gap: 14px; }}
+  .gl-steps {{ grid-template-columns: repeat(4, 1fr); row-gap: 16px; }}
+  .gl-stat:nth-child(3) {{ border-left: none; padding-left: 0; }}
+}}
 </style>
 """,
     unsafe_allow_html=True,
@@ -205,6 +216,30 @@ def stat_row(tiles: list[tuple[str, str]]) -> None:
     body = "".join(f'<div class="gl-stat"><div class="v">{v}</div><div class="l">{label}</div></div>'
                    for v, label in tiles)  # fmt: skip
     st.markdown(f'<div class="gl-stats">{body}</div>', unsafe_allow_html=True)
+
+
+def takeaway(text: str) -> None:
+    st.markdown(f'<div class="gl-takeaway">{html.escape(text)}</div>', unsafe_allow_html=True)
+
+
+def best_model(baseline: str) -> tuple[str, Any] | None:
+    """The model with the most measured pairs under `baseline`, with its pair stats (None if unmeasured)."""
+    stats = [(m, pair_stats(rows, SHOW.pairs)) for m, rows in by_model(SHOW.scores.get(baseline, [])).items()]
+    stats = [(m, s) for m, s in stats if s.measured_pairs]
+    return max(stats, key=lambda ms: ms[1].measured_pairs) if stats else None
+
+
+def headline() -> str:
+    vis, txt = best_model("b0"), best_model("b1")
+    if vis is None:
+        return "Model results: NOT MEASURED in this build (no cached vision-model answers)."
+    m, s = vis
+    out = (f"{m}, shown the image, answers {pct(s.item_accuracy)} of items correctly but gets both halves of a "
+           f"pair right {pct(s.pair_accuracy)} of the time ({s.both_correct}/{s.measured_pairs} pairs, 95% CI "
+           f"{ci_text(s.pair_ci)}).")  # fmt: skip
+    if txt is not None:
+        out += f" With the question alone, {txt[0]} gets {pct(txt[1].pair_accuracy)} of pairs."
+    return out
 
 
 def chips(checks: dict[str, Any]) -> None:
@@ -285,6 +320,8 @@ def chart_theme(chart: alt.TopLevelMixin) -> Any:
 SHOW = showcase()
 FINAL = SHOW.pairs_in("final")
 POSITIVE = [k for k in SHOW.defects if not k.startswith("control")]
+CONTROLS = [k for k in SHOW.defects if k.startswith("control")]
+AUDIT = label_audit(SHOW)
 
 # ---------------------------------------------------------------- header
 st.logo(str(LOGO), size="large", icon_image=str(FAVICON))
@@ -314,11 +351,12 @@ if SHOW.available:
         (pct(det / elig) if elig else "—", f"injected defects caught by the certifier ({det}/{elig})"),
         ("0", "model calls in the answer key"),
     ])  # fmt: skip
+    st.markdown(f'<div class="gl-finding"><small>Measured result</small>{html.escape(headline())}</div>',
+                unsafe_allow_html=True)  # fmt: skip
 
 tabs = st.tabs([
-    ":material/home: Overview", ":material/precision_manufacturing: Live factory", ":material/person: Try it yourself",
-    ":material/smart_toy: Test a model", ":material/monitoring: Results", ":material/dataset: Dataset",
-    ":material/menu_book: Method",
+    ":material/home: Overview", ":material/precision_manufacturing: Live factory", ":material/quiz: Challenge",
+    ":material/monitoring: Results", ":material/dataset: Dataset", ":material/menu_book: Method",
 ])  # fmt: skip
 
 # ---------------------------------------------------------------- overview
@@ -369,9 +407,10 @@ with tabs[0]:
     section("Why", "What problem this solves")
     st.markdown(
         f"""<div class="gl-cols">
-<div class="gl-col"><div class="t">{icon("alert")}The problem</div><p>Vision benchmarks carry label noise and text
-shortcuts: models score by guessing from the question. For diagrams, nobody checks that the answer is even visible at
-the resolution the model receives.</p></div>
+<div class="gl-col"><div class="t">{icon("alert")}The problem</div><p>A generator's label is only as good as the
+drawing. In this build, {AUDIT.flawed_total} of {AUDIT.candidates} solver-labelled candidates
+({pct(AUDIT.flawed_total / AUDIT.candidates) if AUDIT.candidates else "—"}) were ambiguous, contradicted by the
+drawing, unreadable at the model's resolution or guessable from the text. Without an audit, they ship.</p></div>
 <div class="gl-col"><div class="t">{icon("shield")}The approach</div><p>Every task is generated with its ground
 truth, then audited in pixel space: the graph is rebuilt from the rendered ID buffer and re-solved. Each task ships
 with a one-edit twin whose answer flips.</p></div>
@@ -385,12 +424,12 @@ read the drawing from models that guess.</p></div>
     section("Guide", "Evaluate it in three minutes")
     st.markdown(
         """<div class="gl-guide">
-<div><b>1 · Live factory</b>Pick a type, bin and seed. Watch a task get generated and certified, or rejected with a
-reason code.</div>
-<div><b>2 · Try it yourself / Test a model</b>Answer a pair yourself, or bring your own key and see whether a vision
-model notices the one edit.</div>
-<div><b>3 · Results</b>Yield per type and bin, rejection reasons, the certifier's defect self-test, and model scores
-with 95% intervals.</div>
+<div><b>1 · Live factory</b>Generate a task from a seed and watch it get certified, or held back with the
+reason.</div>
+<div><b>2 · Challenge</b>Answer a pair yourself, or bring your own key and see whether a vision model notices the
+one edit.</div>
+<div><b>3 · Results</b>What was rejected and why, the certifier's self-test, and model scores with 95%
+intervals.</div>
 </div>""",
         unsafe_allow_html=True,
     )
@@ -406,7 +445,12 @@ with tabs[1]:
             qtype: QType = st.selectbox(
                 "Question type", list(QTYPES), format_func=lambda q: QTYPES[q].label, key="live_q"
             )
-            st.caption(f"{QTYPES[qtype].relation}  \nTwin edit: *{QTYPES[qtype].twin}*")
+            live_note = (
+                "Certifies only for seeds with cached blind answers; use a benchmark example below."
+                if QTYPES[qtype].blind
+                else "Yes/no pair: certifies live from any seed."
+            )
+            st.caption(f"{QTYPES[qtype].relation}  \nTwin edit: *{QTYPES[qtype].twin}*  \n{live_note}")
             bin_id = st.select_slider(
                 "Difficulty bin",
                 options=[0, 1, 2, 3, 4],
@@ -485,15 +529,15 @@ with tabs[1]:
                 chips(rej.get("checks") or {})
                 code = rej.get("code")
                 if code == "NECESSITY_UNTESTED":
-                    status("warn", "Rejected by the certifier: NECESSITY_UNTESTED.",
-                           "Solver-verified, visible and twinned, but its text-only blind check (2 model families × 3 "
-                           "samples) has not been run for this seed. The public demo replays blind answers from cache "
-                           "and never spends a server key, so it refuses rather than ship an untested task. Load a "
+                    status("info", "Held back: the text-only check has not run for this seed.",
+                           "The task passed the solver, visibility and twin checks. Its last check asks two model "
+                           "families, without the image, to guess the answer; this demo only replays cached answers "
+                           "and never spends a key, so it holds the task back rather than ship it untested. Load a "
                            "benchmark example to see one certify.")  # fmt: skip
                 else:
-                    status("warn", f"Rejected by the certifier: {code} ({rej.get('stage')}).",
-                           f"{rej.get('detail') or ''} Rejected tasks never reach the dataset: the factory refuses "
-                           "an ambiguous or visually unsupported question.")  # fmt: skip
+                    status("warn", f"The factory refused this task: {code} ({rej.get('stage')}).",
+                           f"{rej.get('detail') or ''} This is the certifier working: an ambiguous or visually "
+                           "unsupported question never reaches the dataset. Try another seed.")  # fmt: skip
                 i1, i2 = st.columns(2)
                 i1.image(run.images["base"], caption=f"Candidate · solver answer {fmt(q.answer)}")
                 i2.image(run.images["base_idbuf"], caption="Candidate ID buffer")
@@ -501,13 +545,15 @@ with tabs[1]:
                     with st.expander("Certificate details", expanded=True, icon=":material/verified:"):
                         check_table(rej["checks"])
 
-# ---------------------------------------------------------------- human baseline
+# ---------------------------------------------------------------- challenge: human baseline + BYOK
 with tabs[2]:
-    section(
-        "Human baseline",
-        "Answer certified tasks yourself",
-        "Answers stay in this browser session only; nothing is stored on the server. Download them as CSV.",
-    )
+    section("Challenge", "Can you, or a model, read the drawing?",
+            "Each task has a twin with the same question and the opposite answer, so guessing from the text gets "
+            "the pair wrong.")  # fmt: skip
+    ch_you, ch_model = st.tabs([":material/person: Answer it yourself", ":material/smart_toy: Test a model"])
+
+with ch_you:
+    st.caption("Answers stay in this browser session only; nothing is stored on the server. Download them as CSV.")
     pool = SHOW.pairs if SHOW.available else []
     if not pool:
         status("info", "Showcase not built yet.")
@@ -573,10 +619,10 @@ with tabs[2]:
                                icon=":material/download:")  # fmt: skip
 
 # ---------------------------------------------------------------- BYOK model test
-with tabs[3]:
-    section("Bring your own key", "Does a vision model notice the one edit?",
-            "Ask a model about a certified pair at the exact certified pixel size. Your key is used for these two "
-            "requests only: never stored, logged or cached. Responses are not added to the benchmark.")  # fmt: skip
+with ch_model:
+    st.caption("Ask a vision model about a certified pair at the exact certified pixel size. Your key is used for "
+               "these two requests only: never stored, logged or cached. Responses are not added to the "
+               "benchmark.")  # fmt: skip
     sources: dict[str, tuple[Item, bytes, Item, bytes]] = {}
     live = st.session_state.get("run")
     if live is not None and live.certified:
@@ -675,6 +721,7 @@ def accuracy_dots(rows: list[dict[str, Any]], measure: str) -> Any:
         tooltip=[
             alt.Tooltip("condition:N"),
             alt.Tooltip("type:N"),
+            alt.Tooltip("edit:N", title="twin edit"),
             alt.Tooltip("text:N", title=measure),
             alt.Tooltip("ci:N", title="Wilson 95% CI"),
         ],
@@ -682,7 +729,7 @@ def accuracy_dots(rows: list[dict[str, Any]], measure: str) -> Any:
     return chart_theme((rule + dot).properties(height=48 * len({r["type"] for r in rows}) + 30))
 
 
-with tabs[4]:
+with tabs[3]:
     if not SHOW.available:
         status("info", "Showcase not built yet.", "Run: uv run python scripts/build_showcase.py")
     else:
@@ -703,12 +750,24 @@ with tabs[4]:
             )
             or "final"
         )
+        cells = [(q, b, SHOW.certified.get((grid, q, b), 0), n)
+                 for (r_, q, b), n in SHOW.candidates.items() if r_ == grid and n]  # fmt: skip
+        k_all, n_all = sum(c[2] for c in cells), sum(c[3] for c in cells)
+        if cells:
+            low = min(cells, key=lambda c: c[2] / c[3])
+            takeaway(f"{k_all} of {n_all} candidates certified ({pct(k_all / n_all)}). Hardest cell: "
+                     f"{QTYPES[low[0]].label}, bin {low[1]} ({low[2]}/{low[3]}).")  # fmt: skip
+        st.altair_chart(yield_heatmap(SHOW, grid), width="stretch")
         st.caption(
             "Every type × every bin (reference: 4 per cell; styles: 2 per cell, each with a seeded drawing style). "
-            "A cell's share is how many candidates survived the full certificate. Low cells are the certifier "
-            "refusing, not failing silently."
+            "Low cells are the certifier refusing, not failing silently."
         )
-        st.altair_chart(yield_heatmap(SHOW, grid), width="stretch")
+        info_run = next((r_ for r_ in SHOW.runs if r_.dir == grid), None)
+        if info_run is not None and info_run.seconds and k_all:
+            sec = info_run.seconds
+            gen, cert = sec.get("generate", 0.0), sec.get("certify", 0.0)
+            st.caption(f"Build time for this grid on one CPU process: generate {gen:.0f} s, certify {cert:.0f} s "
+                       f"({(gen + cert) / k_all:.1f} s per certified pair).")  # fmt: skip
         styled_pairs = SHOW.pairs_in("styles")
         if styled_pairs:
             styles = [p.base.layout.style for p in styled_pairs if p.base.layout.style is not None]
@@ -732,7 +791,21 @@ with tabs[4]:
                 "Replication: Q1 across five predeclared seeds — "
                 + ", ".join(f"seed {r.seed}: {per[r.label][0]}/{per[r.label][1]}" for r in sweep)
             )
-        section("2 · Rejections", "Why candidates were rejected")
+        section("2 · Rejections", "What an unaudited generator would have shipped")
+        if AUDIT.candidates:
+            takeaway(f"{AUDIT.flawed_total} of {AUDIT.candidates} candidates "
+                     f"({pct(AUDIT.flawed_total / AUDIT.candidates)}) had a solver label but a flawed task. "
+                     f"{AUDIT.untested} more were held back: their text-only check has not run yet.")  # fmt: skip
+        audit_bars = (
+            alt.Chart(alt.Data(values=[{"reason": k, "n": v} for k, v in AUDIT.flawed.items() if v]))
+            .mark_bar(color=BLUE, cornerRadiusEnd=3, height=14)
+            .encode(x=alt.X("n:Q", title="candidates"), y=alt.Y("reason:N", sort="-x", title=None),
+                    tooltip=["reason:N", "n:Q"])
+        )  # fmt: skip
+        st.altair_chart(
+            chart_theme(audit_bars.properties(height=30 * sum(1 for v in AUDIT.flawed.values() if v) + 30)),
+            width="stretch",
+        )
         codes: dict[str, int] = {}
         for (_, _, code), v in SHOW.reject_reasons.items():
             codes[code] = codes.get(code, 0) + v
@@ -745,7 +818,8 @@ with tabs[4]:
                 x=alt.X("n:Q", title="candidates"), y=alt.Y("code:N", sort="-x", title=None), tooltip=["code:N", "n:Q"]
             )
         )
-        st.altair_chart(chart_theme(bars.properties(height=26 * len(codes) + 30)), width="stretch")
+        with st.expander("Raw reason codes", icon=":material/list:"):
+            st.altair_chart(chart_theme(bars.properties(height=26 * len(codes) + 30)), width="stretch")
         with st.expander("Reject reasons by question type", icon=":material/table:"):
             table: dict[str, dict[str, Any]] = {}
             for (_, q, code), v in SHOW.reject_reasons.items():
@@ -753,6 +827,13 @@ with tabs[4]:
                 row[code] = row.get(code, 0) + v
             st.dataframe(list(table.values()), hide_index=True, width="stretch")
         section("3 · Self-test", "Does the certifier catch broken images?")
+        det = sum(SHOW.defects[k]["detected"] for k in POSITIVE)
+        elig = sum(SHOW.defects[k]["eligible"] for k in POSITIVE)
+        fr = sum(SHOW.defects[k]["detected"] for k in CONTROLS)
+        ctrl = sum(SHOW.defects[k]["eligible"] for k in CONTROLS)
+        if elig:
+            takeaway(f"Caught {det} of {elig} injected defects ({pct(det / elig)}). Falsely rejected {fr} of {ctrl} "
+                     "controls (unchanged or shifted drawings).")  # fmt: skip
         st.caption(
             "Certified items are re-rendered with one injected defect and re-certified. Controls re-render the "
             "item unchanged, or shift the whole drawing 2 px: they must pass, measuring false rejections."
@@ -771,8 +852,10 @@ with tabs[4]:
                     "not applicable": d["not_applicable"],
                 }
             )
-        st.dataframe(drows, hide_index=True, width="stretch")
+        with st.expander("Self-test by defect", icon=":material/table:"):
+            st.dataframe(drows, hide_index=True, width="stretch")
         section("4 · Models", "Do models use the image?")
+        takeaway(headline())
         st.caption(
             "Same certified pairs, three conditions. **Pair accuracy** needs both base and twin right; a reader "
             "that ignores the image scores ≈0 on boolean pairs by construction. Bars are Wilson 95% intervals. "
@@ -800,6 +883,7 @@ with tabs[4]:
                         dot_rows.append(
                             {
                                 "type": QTYPES[q].label,
+                                "edit": QTYPES[q].twin,
                                 "condition": f"{label} · {model}",  # type: ignore[index]
                                 "value": s.pair_accuracy,
                                 "lo": s.pair_ci[0],
@@ -811,7 +895,8 @@ with tabs[4]:
         if not summary_rows:
             status("info", "NOT MEASURED.", f"No cached model responses in this build (v{SHOW.generator_version}).")
         else:
-            st.dataframe(summary_rows, hide_index=True, width="stretch")
+            with st.expander("All conditions and models", icon=":material/table:"):
+                st.dataframe(summary_rows, hide_index=True, width="stretch")
             conditions = sorted({r["condition"] for r in dot_rows})
             if dot_rows and len(conditions) <= 3:
                 st.altair_chart(accuracy_dots(dot_rows, "pair accuracy"), width="stretch")
@@ -860,7 +945,14 @@ def dataset_bytes() -> bytes:
     return dataset_zip([SHOW.roots[r.dir] for r in SHOW.runs])
 
 
-with tabs[5]:
+@st.cache_resource(show_spinner=False)
+def dataset_index() -> tuple[dict[str, dict[str, Any]], str]:
+    runs = [SHOW.roots[r.dir] for r in SHOW.runs]
+    rows = dataset_rows(runs)
+    return {str(r["id"]): r for r in rows}, card(summarize(rows, runs))
+
+
+with tabs[4]:
     if not SHOW.available or not SHOW.pairs:
         status("info", "Showcase not built yet.")
     else:
@@ -868,8 +960,8 @@ with tabs[5]:
         d1, d2 = st.columns([3, 1])
         d1.markdown(
             "Every row carries its solver answer, pair id, drawing style and per-check certificate. "
-            "Format: `images/` + `data.jsonl` + dataset card + SHA-256 checksums "
-            "(also `groundline export --in RUN --out DIR`)."
+            "Format: `images/` + `data.jsonl` (evaluation) + `train_llava.jsonl` (fine-tuning) + dataset card + "
+            "SHA-256 checksums (also `groundline export --in RUN --out DIR`)."
         )
         if d2.button("Prepare dataset (.zip)", width="stretch", icon=":material/folder_zip:"):
             st.session_state["ds_zip"] = True
@@ -902,7 +994,8 @@ with tabs[5]:
         model_rows = []
         for baseline, label in BASELINE_LABELS.items():
             for r in SHOW.scores.get(baseline, []):
-                if r.get("measured") and r["item_id"] in (pair.base.item_id, pair.twin.item_id):
+                if (r.get("measured") and r.get("run") == pair.run
+                        and r["item_id"] in (pair.base.item_id, pair.twin.item_id)):  # fmt: skip
                     which = "base" if r["item_id"] == pair.base.item_id else "twin"
                     model_rows.append(
                         {
@@ -924,7 +1017,8 @@ with tabs[5]:
             [
                 ":material/difference: What changed",
                 ":material/smart_toy: Model answers",
-                ":material/data_object: Item JSON",
+                ":material/inventory_2: What you receive",
+                ":material/data_object: Full item JSON",
             ]
         )
         with tabs_ds[0]:
@@ -935,10 +1029,20 @@ with tabs[5]:
             else:
                 st.caption("NOT MEASURED")
         with tabs_ds[2]:
+            index, dataset_card = dataset_index()
+            row_id = f"{pair.run}/{pair.base.item_id}"
+            st.caption("The base image's rows exactly as they appear in the download.")
+            st.markdown("**data.jsonl**")
+            st.json(index.get(row_id, {}), expanded=True)
+            st.markdown("**train_llava.jsonl**")
+            st.json(llava_row(pair.base, row_id, f"images/{row_id}.png"), expanded=True)
+            with st.expander("Dataset card (README.md)", icon=":material/description:"):
+                st.markdown(dataset_card)
+        with tabs_ds[3]:
             st.json(pair.base.model_dump(mode="json", exclude={"graph", "layout"}), expanded=False)
 
 # ---------------------------------------------------------------- method & limits
-with tabs[6]:
+with tabs[5]:
     section("Method", "Question types and their twin edits")
     st.dataframe(
         [
@@ -978,7 +1082,7 @@ with tabs[6]:
    as `LOW_CONTRAST`. Base and twin always share one style, so the pair stays minimal.
 
 #### Honest limits
-- Synthetic, clean P&ID-style sheets: not ISA-complete, not reviewed by a P&ID engineer, not a safety tool.
+- Synthetic, clean P&ID-style sheets: not ISA-complete, not a safety tool.
 - Node tags in the round-trip come from the element-role table, not OCR.
 - Blind independence is by model family (two families on one gateway), not by provider company.
 - Model results cover the models in `configs/models.yaml` only; anything not in the cache is NOT MEASURED.

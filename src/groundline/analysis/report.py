@@ -59,22 +59,40 @@ def by_model(rows: Iterable[Row]) -> dict[str, list[Row]]:
     return dict(sorted(out.items()))
 
 
+RowKey = tuple[str | None, str]
+
+
+def _index(rows: Iterable[Row]) -> tuple[dict[RowKey, Row], bool]:
+    """Measured rows keyed by (run, item_id). Item ids repeat across runs, so rows that carry a `run` (as
+    load_showcase tags them) only ever match pairs from that run; untagged rows (one run) key on run=None."""
+    measured = [r for r in rows if r.get("measured")]
+    tagged = any("run" in r for r in measured)
+    if tagged and not all("run" in r for r in measured):
+        raise ValueError("rows mix run-tagged and untagged entries")
+    return {(str(r["run"]) if tagged else None, str(r["item_id"])): r for r in measured}, tagged
+
+
+def _pair_rows(index: dict[RowKey, Row], tagged: bool, p: Pair) -> tuple[Row | None, Row | None]:
+    run = p.run if tagged else None
+    return index.get((run, p.base.item_id)), index.get((run, p.twin.item_id))
+
+
 def pair_stats(rows: Iterable[Row], pairs: Sequence[Pair]) -> PairStats:
     """Item and pair metrics for ONE model's rows. Raises if rows from several models are mixed."""
-    measured = [r for r in rows if r.get("measured")]
-    if len({str(r.get("model")) for r in measured}) > 1:
+    rows = list(rows)
+    if len({str(r.get("model")) for r in rows if r.get("measured")}) > 1:
         raise ValueError("pair_stats needs rows from a single model; group with by_model first")
-    by_id = {str(r["item_id"]): r for r in measured}
-    items = {i.item_id: i for p in pairs for i in (p.base, p.twin)}
+    index, tagged = _index(rows)
+    keys = {(p.run if tagged else None, i.item_id) for p in pairs for i in (p.base, p.twin)}
     measured_pairs = both = flipped = 0
     for p in pairs:
-        a, b = by_id.get(p.base.item_id), by_id.get(p.twin.item_id)
+        a, b = _pair_rows(index, tagged, p)
         if a is None or b is None:
             continue
         measured_pairs += 1
         both += bool(a.get("correct")) and bool(b.get("correct"))
         flipped += _parsed(a, p.base) != _parsed(b, p.twin)
-    in_pairs = [r for item_id, r in by_id.items() if item_id in items] if items else list(by_id.values())
+    in_pairs = [r for key, r in index.items() if key in keys] if pairs else list(index.values())
     return PairStats(
         measured_items=len(in_pairs),
         correct_items=sum(bool(r.get("correct")) for r in in_pairs),
@@ -116,10 +134,10 @@ def mcnemar_exact(only_first: int, only_second: int) -> float | None:
 
 def discordance(rows: Iterable[Row], pairs: Sequence[Pair]) -> Discordance:
     """Base-vs-twin correctness on pairs where both are measured (for Q8: mirrored base vs standard twin)."""
-    by_id = {str(r["item_id"]): r for r in rows if r.get("measured")}
+    index, tagged = _index(rows)
     n = first = second = 0
     for p in pairs:
-        a, b = by_id.get(p.base.item_id), by_id.get(p.twin.item_id)
+        a, b = _pair_rows(index, tagged, p)
         if a is None or b is None:
             continue
         n += 1
