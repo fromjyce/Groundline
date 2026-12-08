@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "TINY_ELEMENT",
+   "detail": "element 40: 35px",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TINY_ELEMENT",
+ "detail": "element 40: 35px",
+ "item_id": "pid-Q1-b4-000",
+ "stage": "certify"
+}

@@ -1,0 +1,24 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "OCCLUDED",
+   "detail": "element 62 visibility below 0.60",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "OCCLUDED",
+ "detail": "element 62 visibility below 0.60",
+ "item_id": "pid-Q4-b4-001",
+ "stage": "certify_twin"
+}

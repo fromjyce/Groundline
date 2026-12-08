@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "TINY_ELEMENT",
+   "detail": "element 51: 39px",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TINY_ELEMENT",
+ "detail": "element 51: 39px",
+ "item_id": "pid-Q5-b4-002",
+ "stage": "certify"
+}

@@ -1,0 +1,24 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "SEP_FAIL",
+   "detail": "e026j/e046 separation=1.00px",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "SEP_FAIL",
+ "detail": "e026j/e046 separation=1.00px",
+ "item_id": "pid-Q4-b4-002",
+ "stage": "certify_twin"
+}

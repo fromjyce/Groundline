@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": "LABEL_COLLISION",
+   "detail": "label n010 overlaps pipe e011",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "LABEL_COLLISION",
+ "detail": "label n010 overlaps pipe e011",
+ "item_id": "pid-Q2-b1-000",
+ "stage": "certify"
+}

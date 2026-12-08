@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "TWIN_NOFLIP",
+   "detail": "needs a flipping twin: no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": "TINY_ELEMENT",
+   "detail": "element 7: 24px",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TINY_ELEMENT",
+ "detail": "element 7: 24px",
+ "item_id": "pid-Q1-b4-003",
+ "stage": "certify"
+}

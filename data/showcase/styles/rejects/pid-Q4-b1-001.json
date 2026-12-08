@@ -1,0 +1,19 @@
+{
+ "attempts": [
+  "ROUTE_FAIL",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "ROUTE_FAIL"
+ ],
+ "code": "ROUTE_FAIL",
+ "item_id": "pid-Q4-b1-001",
+ "stage": "generate"
+}

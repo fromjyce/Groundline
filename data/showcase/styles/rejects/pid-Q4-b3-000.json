@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "LABEL_COLLISION",
+   "detail": "label n014 overlaps pipe e012",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "LABEL_COLLISION",
+ "detail": "label n014 overlaps pipe e012",
+ "item_id": "pid-Q4-b3-000",
+ "stage": "certify"
+}

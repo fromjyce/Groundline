@@ -1,0 +1,7819 @@
+{
+ "bin": 4,
+ "certificate": {
+  "config_hash": "e30b7850b5cfe52c8aef9a94332b1417495d42040c08c38683656a1588d04340",
+  "generator_version": "0.2.0",
+  "item_hash": "de22ffccf3b9b8fac7be617da94b26baf0df29bf7aa19a815123e382a6779228",
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "passed": true,
+  "render_px": [
+   1536,
+   1190
+  ],
+  "seed": 101,
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "thresholds": {
+   "min_cue_px": 8.0,
+   "min_label_px": 8.0,
+   "min_sep_px": 4.0,
+   "min_visible_frac": 0.6,
+   "min_visible_px": 40.0
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "config_hash": "e30b7850b5cfe52c8aef9a94332b1417495d42040c08c38683656a1588d04340",
+ "difficulty": {
+  "min_gap_cells": 0,
+  "n_drains": 2,
+  "n_feeds": 2,
+  "n_instruments": 10,
+  "n_loops": 2,
+  "n_recycles": 2,
+  "n_sinks": 2,
+  "n_sources": 3,
+  "n_units": 7,
+  "p_bypass": 0.5,
+  "sweeps": 0
+ },
+ "family": "pid",
+ "generator_version": "0.2.0",
+ "graph": {
+  "edges": [
+   {
+    "directed": true,
+    "id": "e000",
+    "kind": "process",
+    "u": "n000",
+    "v": "n004"
+   },
+   {
+    "directed": true,
+    "id": "e001",
+    "kind": "process",
+    "u": "n004",
+    "v": "n003"
+   },
+   {
+    "directed": true,
+    "id": "e002",
+    "kind": "process",
+    "u": "n001",
+    "v": "n005"
+   },
+   {
+    "directed": true,
+    "id": "e003",
+    "kind": "process",
+    "u": "n005",
+    "v": "n003"
+   },
+   {
+    "directed": true,
+    "id": "e004",
+    "kind": "process",
+    "u": "n002",
+    "v": "n006"
+   },
+   {
+    "directed": true,
+    "id": "e005",
+    "kind": "process",
+    "u": "n006",
+    "v": "n003"
+   },
+   {
+    "directed": true,
+    "id": "e006",
+    "kind": "process",
+    "u": "n003",
+    "v": "n009"
+   },
+   {
+    "directed": true,
+    "id": "e007",
+    "kind": "process",
+    "u": "n009",
+    "v": "n010"
+   },
+   {
+    "directed": true,
+    "id": "e008",
+    "kind": "process",
+    "u": "n010",
+    "v": "n007"
+   },
+   {
+    "directed": true,
+    "id": "e009",
+    "kind": "process",
+    "u": "n007",
+    "v": "n061"
+   },
+   {
+    "directed": true,
+    "id": "e010",
+    "kind": "process",
+    "u": "n008",
+    "v": "n066"
+   },
+   {
+    "directed": true,
+    "id": "e011",
+    "kind": "process",
+    "u": "n010",
+    "v": "n012"
+   },
+   {
+    "directed": true,
+    "id": "e012",
+    "kind": "process",
+    "u": "n012",
+    "v": "n011"
+   },
+   {
+    "directed": true,
+    "id": "e013",
+    "kind": "process",
+    "u": "n011",
+    "v": "n015"
+   },
+   {
+    "directed": true,
+    "id": "e014",
+    "kind": "process",
+    "u": "n015",
+    "v": "n013"
+   },
+   {
+    "directed": true,
+    "id": "e015",
+    "kind": "process",
+    "u": "n013",
+    "v": "n055"
+   },
+   {
+    "directed": true,
+    "id": "e016",
+    "kind": "process",
+    "u": "n014",
+    "v": "n018"
+   },
+   {
+    "directed": true,
+    "id": "e017",
+    "kind": "process",
+    "u": "n018",
+    "v": "n057"
+   },
+   {
+    "directed": true,
+    "id": "e018",
+    "kind": "process",
+    "u": "n016",
+    "v": "n017"
+   },
+   {
+    "directed": true,
+    "id": "e019",
+    "kind": "process",
+    "u": "n017",
+    "v": "n065"
+   },
+   {
+    "directed": true,
+    "id": "e020",
+    "kind": "process",
+    "u": "n018",
+    "v": "n020"
+   },
+   {
+    "directed": true,
+    "id": "e021",
+    "kind": "process",
+    "u": "n020",
+    "v": "n059"
+   },
+   {
+    "directed": true,
+    "id": "e022",
+    "kind": "process",
+    "u": "n019",
+    "v": "n023"
+   },
+   {
+    "directed": true,
+    "id": "e023",
+    "kind": "process",
+    "u": "n023",
+    "v": "n024"
+   },
+   {
+    "directed": true,
+    "id": "e024",
+    "kind": "process",
+    "u": "n024",
+    "v": "n022"
+   },
+   {
+    "directed": true,
+    "id": "e025",
+    "kind": "process",
+    "u": "n022",
+    "v": "n052"
+   },
+   {
+    "directed": true,
+    "id": "e026",
+    "kind": "process",
+    "u": "n021",
+    "v": "n025"
+   },
+   {
+    "directed": true,
+    "id": "e027",
+    "kind": "process",
+    "u": "n024",
+    "v": "n026"
+   },
+   {
+    "directed": true,
+    "id": "e028",
+    "kind": "process",
+    "u": "n026",
+    "v": "n025"
+   },
+   {
+    "directed": true,
+    "id": "e029",
+    "kind": "process",
+    "u": "n025",
+    "v": "n030"
+   },
+   {
+    "directed": true,
+    "id": "e030",
+    "kind": "process",
+    "u": "n030",
+    "v": "n058"
+   },
+   {
+    "directed": true,
+    "id": "e031",
+    "kind": "process",
+    "u": "n028",
+    "v": "n027"
+   },
+   {
+    "directed": true,
+    "id": "e032",
+    "kind": "process",
+    "u": "n027",
+    "v": "n054"
+   },
+   {
+    "directed": true,
+    "id": "e033",
+    "kind": "process",
+    "u": "n029",
+    "v": "n031"
+   },
+   {
+    "directed": true,
+    "id": "e034",
+    "kind": "process",
+    "u": "n031",
+    "v": "n051"
+   },
+   {
+    "directed": true,
+    "id": "e035",
+    "kind": "process",
+    "u": "n034",
+    "v": "n062"
+   },
+   {
+    "directed": true,
+    "id": "e036",
+    "kind": "process",
+    "u": "n033",
+    "v": "n032"
+   },
+   {
+    "directed": true,
+    "id": "e037",
+    "kind": "process",
+    "u": "n032",
+    "v": "n060"
+   },
+   {
+    "directed": true,
+    "id": "e038",
+    "kind": "process",
+    "u": "n034",
+    "v": "n036"
+   },
+   {
+    "directed": true,
+    "id": "e039",
+    "kind": "process",
+    "u": "n036",
+    "v": "n035"
+   },
+   {
+    "directed": true,
+    "id": "e040",
+    "kind": "process",
+    "u": "n035",
+    "v": "n064"
+   },
+   {
+    "directed": true,
+    "id": "e041",
+    "kind": "process",
+    "u": "n037",
+    "v": "n038"
+   },
+   {
+    "directed": true,
+    "id": "e042",
+    "kind": "process",
+    "u": "n038",
+    "v": "n039"
+   },
+   {
+    "directed": true,
+    "id": "e043",
+    "kind": "process",
+    "u": "n039",
+    "v": "n040"
+   },
+   {
+    "directed": true,
+    "id": "e044",
+    "kind": "process",
+    "u": "n038",
+    "v": "n041"
+   },
+   {
+    "directed": true,
+    "id": "e045",
+    "kind": "process",
+    "u": "n041",
+    "v": "n042"
+   },
+   {
+    "directed": true,
+    "id": "e046",
+    "kind": "process",
+    "u": "n043",
+    "v": "n044"
+   },
+   {
+    "directed": true,
+    "id": "e047",
+    "kind": "process",
+    "u": "n044",
+    "v": "n032"
+   },
+   {
+    "directed": true,
+    "id": "e048",
+    "kind": "process",
+    "u": "n045",
+    "v": "n046"
+   },
+   {
+    "directed": true,
+    "id": "e049",
+    "kind": "process",
+    "u": "n046",
+    "v": "n032"
+   },
+   {
+    "directed": true,
+    "id": "e050",
+    "kind": "process",
+    "u": "n016",
+    "v": "n047"
+   },
+   {
+    "directed": true,
+    "id": "e051",
+    "kind": "process",
+    "u": "n047",
+    "v": "n048"
+   },
+   {
+    "directed": true,
+    "id": "e052",
+    "kind": "process",
+    "u": "n016",
+    "v": "n049"
+   },
+   {
+    "directed": true,
+    "id": "e053",
+    "kind": "process",
+    "u": "n049",
+    "v": "n050"
+   },
+   {
+    "directed": true,
+    "id": "e054",
+    "kind": "process",
+    "u": "n051",
+    "v": "n034"
+   },
+   {
+    "directed": true,
+    "id": "e055",
+    "kind": "process",
+    "u": "n052",
+    "v": "n021"
+   },
+   {
+    "directed": true,
+    "id": "e056",
+    "kind": "process",
+    "u": "n051",
+    "v": "n053"
+   },
+   {
+    "directed": true,
+    "id": "e057",
+    "kind": "process",
+    "u": "n053",
+    "v": "n052"
+   },
+   {
+    "directed": true,
+    "id": "e058",
+    "kind": "process",
+    "u": "n054",
+    "v": "n029"
+   },
+   {
+    "directed": true,
+    "id": "e059",
+    "kind": "process",
+    "u": "n055",
+    "v": "n063"
+   },
+   {
+    "directed": true,
+    "id": "e060",
+    "kind": "process",
+    "u": "n054",
+    "v": "n056"
+   },
+   {
+    "directed": true,
+    "id": "e061",
+    "kind": "process",
+    "u": "n056",
+    "v": "n055"
+   },
+   {
+    "directed": true,
+    "id": "e062",
+    "kind": "process",
+    "u": "n057",
+    "v": "n016"
+   },
+   {
+    "directed": true,
+    "id": "e063",
+    "kind": "process",
+    "u": "n058",
+    "v": "n028"
+   },
+   {
+    "directed": true,
+    "id": "e064",
+    "kind": "process",
+    "u": "n059",
+    "v": "n019"
+   },
+   {
+    "directed": true,
+    "id": "e065",
+    "kind": "process",
+    "u": "n060",
+    "v": "n035"
+   },
+   {
+    "directed": true,
+    "id": "e066",
+    "kind": "process",
+    "u": "n061",
+    "v": "n008"
+   },
+   {
+    "directed": true,
+    "id": "e067",
+    "kind": "process",
+    "u": "n062",
+    "v": "n033"
+   },
+   {
+    "directed": true,
+    "id": "e068",
+    "kind": "process",
+    "u": "n063",
+    "v": "n014"
+   },
+   {
+    "directed": true,
+    "id": "e069",
+    "kind": "process",
+    "u": "n064",
+    "v": "n037"
+   },
+   {
+    "directed": true,
+    "id": "e070",
+    "kind": "process",
+    "u": "n065",
+    "v": "n019"
+   },
+   {
+    "directed": true,
+    "id": "e071",
+    "kind": "process",
+    "u": "n066",
+    "v": "n011"
+   },
+   {
+    "directed": true,
+    "id": "e072",
+    "kind": "signal",
+    "u": "n058",
+    "v": "n067"
+   },
+   {
+    "directed": true,
+    "id": "e073",
+    "kind": "signal",
+    "u": "n067",
+    "v": "n039"
+   },
+   {
+    "directed": true,
+    "id": "e074",
+    "kind": "signal",
+    "u": "n066",
+    "v": "n068"
+   },
+   {
+    "directed": true,
+    "id": "e075",
+    "kind": "signal",
+    "u": "n068",
+    "v": "n033"
+   }
+  ],
+  "meta": {
+   "min_gap_cells": 0,
+   "n_drains": 2,
+   "n_feeds": 2,
+   "n_instruments": 10,
+   "n_loops": 2,
+   "n_recycles": 2,
+   "n_sinks": 2,
+   "n_sources": 3,
+   "n_units": 7,
+   "sweeps": 0
+  },
+  "nodes": [
+   {
+    "id": "n000",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-461"
+   },
+   {
+    "id": "n001",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-453"
+   },
+   {
+    "id": "n002",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-473"
+   },
+   {
+    "id": "n003",
+    "kind": "tee",
+    "state": null,
+    "tag": "n003"
+   },
+   {
+    "id": "n004",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-306"
+   },
+   {
+    "id": "n005",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-362"
+   },
+   {
+    "id": "n006",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-388"
+   },
+   {
+    "id": "n007",
+    "kind": "pump",
+    "state": null,
+    "tag": "P-140"
+   },
+   {
+    "id": "n008",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-320"
+   },
+   {
+    "id": "n009",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-374"
+   },
+   {
+    "id": "n010",
+    "kind": "tee",
+    "state": null,
+    "tag": "n010"
+   },
+   {
+    "id": "n011",
+    "kind": "tee",
+    "state": null,
+    "tag": "n011"
+   },
+   {
+    "id": "n012",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-316"
+   },
+   {
+    "id": "n013",
+    "kind": "heat_exchanger",
+    "state": null,
+    "tag": "E-232"
+   },
+   {
+    "id": "n014",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-320"
+   },
+   {
+    "id": "n015",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-385"
+   },
+   {
+    "id": "n016",
+    "kind": "vessel",
+    "state": null,
+    "tag": "V-257"
+   },
+   {
+    "id": "n017",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-363"
+   },
+   {
+    "id": "n018",
+    "kind": "tee",
+    "state": null,
+    "tag": "n018"
+   },
+   {
+    "id": "n019",
+    "kind": "tee",
+    "state": null,
+    "tag": "n019"
+   },
+   {
+    "id": "n020",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-389"
+   },
+   {
+    "id": "n021",
+    "kind": "heat_exchanger",
+    "state": null,
+    "tag": "E-288"
+   },
+   {
+    "id": "n022",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-306"
+   },
+   {
+    "id": "n023",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-318"
+   },
+   {
+    "id": "n024",
+    "kind": "tee",
+    "state": null,
+    "tag": "n024"
+   },
+   {
+    "id": "n025",
+    "kind": "tee",
+    "state": null,
+    "tag": "n025"
+   },
+   {
+    "id": "n026",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-377"
+   },
+   {
+    "id": "n027",
+    "kind": "pump",
+    "state": null,
+    "tag": "P-112"
+   },
+   {
+    "id": "n028",
+    "kind": "valve_globe",
+    "state": "open",
+    "tag": "XV-300"
+   },
+   {
+    "id": "n029",
+    "kind": "valve_gate",
+    "state": "closed",
+    "tag": "XV-341"
+   },
+   {
+    "id": "n030",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-327"
+   },
+   {
+    "id": "n031",
+    "kind": "tank",
+    "state": null,
+    "tag": "T-129"
+   },
+   {
+    "id": "n032",
+    "kind": "tank",
+    "state": null,
+    "tag": "T-100"
+   },
+   {
+    "id": "n033",
+    "kind": "valve_control",
+    "state": "open",
+    "tag": "CV-382"
+   },
+   {
+    "id": "n034",
+    "kind": "tee",
+    "state": null,
+    "tag": "n034"
+   },
+   {
+    "id": "n035",
+    "kind": "tee",
+    "state": null,
+    "tag": "n035"
+   },
+   {
+    "id": "n036",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-315"
+   },
+   {
+    "id": "n037",
+    "kind": "valve_globe",
+    "state": "open",
+    "tag": "XV-378"
+   },
+   {
+    "id": "n038",
+    "kind": "tee",
+    "state": null,
+    "tag": "n038"
+   },
+   {
+    "id": "n039",
+    "kind": "valve_control",
+    "state": "open",
+    "tag": "CV-310"
+   },
+   {
+    "id": "n040",
+    "kind": "sink",
+    "state": null,
+    "tag": "OUT-555"
+   },
+   {
+    "id": "n041",
+    "kind": "valve_globe",
+    "state": "open",
+    "tag": "XV-380"
+   },
+   {
+    "id": "n042",
+    "kind": "sink",
+    "state": null,
+    "tag": "OUT-519"
+   },
+   {
+    "id": "n043",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-411"
+   },
+   {
+    "id": "n044",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-368"
+   },
+   {
+    "id": "n045",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-444"
+   },
+   {
+    "id": "n046",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-342"
+   },
+   {
+    "id": "n047",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-382"
+   },
+   {
+    "id": "n048",
+    "kind": "sink",
+    "state": null,
+    "tag": "OUT-558"
+   },
+   {
+    "id": "n049",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-309"
+   },
+   {
+    "id": "n050",
+    "kind": "sink",
+    "state": null,
+    "tag": "OUT-533"
+   },
+   {
+    "id": "n051",
+    "kind": "tee",
+    "state": null,
+    "tag": "n051"
+   },
+   {
+    "id": "n052",
+    "kind": "tee",
+    "state": null,
+    "tag": "n052"
+   },
+   {
+    "id": "n053",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-353"
+   },
+   {
+    "id": "n054",
+    "kind": "tee",
+    "state": null,
+    "tag": "n054"
+   },
+   {
+    "id": "n055",
+    "kind": "tee",
+    "state": null,
+    "tag": "n055"
+   },
+   {
+    "id": "n056",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-338"
+   },
+   {
+    "id": "n057",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-305"
+   },
+   {
+    "id": "n058",
+    "kind": "instrument",
+    "state": null,
+    "tag": "FT-911"
+   },
+   {
+    "id": "n059",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-642"
+   },
+   {
+    "id": "n060",
+    "kind": "instrument",
+    "state": null,
+    "tag": "TT-651"
+   },
+   {
+    "id": "n061",
+    "kind": "instrument",
+    "state": null,
+    "tag": "LT-271"
+   },
+   {
+    "id": "n062",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-234"
+   },
+   {
+    "id": "n063",
+    "kind": "instrument",
+    "state": null,
+    "tag": "TT-409"
+   },
+   {
+    "id": "n064",
+    "kind": "instrument",
+    "state": null,
+    "tag": "LT-174"
+   },
+   {
+    "id": "n065",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-617"
+   },
+   {
+    "id": "n066",
+    "kind": "instrument",
+    "state": null,
+    "tag": "TT-205"
+   },
+   {
+    "id": "n067",
+    "kind": "controller",
+    "state": null,
+    "tag": "FIC-540"
+   },
+   {
+    "id": "n068",
+    "kind": "controller",
+    "state": null,
+    "tag": "TIC-862"
+   }
+  ]
+ },
+ "idbuf_path": "items/pid-Q1-b4-002/idbuf.png",
+ "image_path": "items/pid-Q1-b4-002/image.png",
+ "item_hash": "de22ffccf3b9b8fac7be617da94b26baf0df29bf7aa19a815123e382a6779228",
+ "item_id": "pid-Q1-b4-002",
+ "layout": {
+  "cols": 111,
+  "crossings": [
+   {
+    "at": [
+     35,
+     47
+    ],
+    "edges": [
+     "e032",
+     "e057"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     32,
+     7
+    ],
+    "edges": [
+     "e016",
+     "e011"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     22,
+     36
+    ],
+    "edges": [
+     "e020",
+     "e061"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     21,
+     36
+    ],
+    "edges": [
+     "e020",
+     "e050"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     22,
+     40
+    ],
+    "edges": [
+     "e050",
+     "e061"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     51,
+     62
+    ],
+    "edges": [
+     "e038",
+     "e036"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     28,
+     35
+    ],
+    "edges": [
+     "e021",
+     "e019"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     30,
+     26
+    ],
+    "edges": [
+     "e021",
+     "e053"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     44,
+     64
+    ],
+    "edges": [
+     "e038",
+     "e067"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     19,
+     7
+    ],
+    "edges": [
+     "e016",
+     "e003"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     34,
+     60
+    ],
+    "edges": [
+     "e057",
+     "e035"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     22,
+     25
+    ],
+    "edges": [
+     "e052",
+     "e061"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     65,
+     7
+    ],
+    "edges": [
+     "e016",
+     "e012"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     22,
+     57
+    ],
+    "edges": [
+     "e034",
+     "e061"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     43,
+     56
+    ],
+    "edges": [
+     "e048",
+     "e046"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     22,
+     32
+    ],
+    "edges": [
+     "e018",
+     "e061"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     26,
+     54
+    ],
+    "edges": [
+     "e054",
+     "e032"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     67,
+     32
+    ],
+    "edges": [
+     "e055",
+     "e027"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     19,
+     8
+    ],
+    "edges": [
+     "e001",
+     "e003"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     26,
+     60
+    ],
+    "edges": [
+     "e056",
+     "e032"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     27,
+     60
+    ],
+    "edges": [
+     "e056",
+     "e038"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     11
+    ],
+    "edges": [
+     "e066",
+     "e074"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     14
+    ],
+    "edges": [
+     "e061",
+     "e074"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     32
+    ],
+    "edges": [
+     "e023",
+     "e074"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     42
+    ],
+    "edges": [
+     "e057",
+     "e074"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     45,
+     47
+    ],
+    "edges": [
+     "e032",
+     "e074"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     56
+    ],
+    "edges": [
+     "e049",
+     "e075"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     61
+    ],
+    "edges": [
+     "e047",
+     "e075"
+    ],
+    "style": "jump"
+   },
+   {
+    "at": [
+     49,
+     62
+    ],
+    "edges": [
+     "e038",
+     "e075"
+    ],
+    "style": "jump"
+   }
+  ],
+  "mirrored": false,
+  "placed": [
+   {
+    "h": 1,
+    "node_id": "n000",
+    "ports": {
+     "out0": [
+      9,
+      9
+     ]
+    },
+    "w": 5,
+    "x": 4,
+    "y": 9
+   },
+   {
+    "h": 1,
+    "node_id": "n001",
+    "ports": {
+     "out0": [
+      9,
+      5
+     ]
+    },
+    "w": 5,
+    "x": 4,
+    "y": 5
+   },
+   {
+    "h": 1,
+    "node_id": "n002",
+    "ports": {
+     "out0": [
+      9,
+      13
+     ]
+    },
+    "w": 5,
+    "x": 4,
+    "y": 13
+   },
+   {
+    "h": 1,
+    "node_id": "n003",
+    "ports": {
+     "E": [
+      21,
+      9
+     ],
+     "N": [
+      20,
+      8
+     ],
+     "S": [
+      20,
+      10
+     ],
+     "W": [
+      19,
+      9
+     ]
+    },
+    "w": 1,
+    "x": 20,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n004",
+    "ports": {
+     "in0": [
+      12,
+      10
+     ],
+     "out0": [
+      16,
+      10
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n005",
+    "ports": {
+     "in0": [
+      12,
+      5
+     ],
+     "out0": [
+      16,
+      5
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 4
+   },
+   {
+    "h": 2,
+    "node_id": "n006",
+    "ports": {
+     "in0": [
+      12,
+      15
+     ],
+     "out0": [
+      16,
+      15
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 14
+   },
+   {
+    "h": 4,
+    "node_id": "n007",
+    "ports": {
+     "in0": [
+      36,
+      10
+     ],
+     "out0": [
+      41,
+      10
+     ]
+    },
+    "w": 4,
+    "x": 37,
+    "y": 8
+   },
+   {
+    "h": 2,
+    "node_id": "n008",
+    "ports": {
+     "in0": [
+      51,
+      10
+     ],
+     "out0": [
+      55,
+      10
+     ]
+    },
+    "w": 3,
+    "x": 52,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n009",
+    "ports": {
+     "in0": [
+      24,
+      10
+     ],
+     "out0": [
+      28,
+      10
+     ]
+    },
+    "w": 3,
+    "x": 25,
+    "y": 9
+   },
+   {
+    "h": 1,
+    "node_id": "n010",
+    "ports": {
+     "E": [
+      33,
+      9
+     ],
+     "N": [
+      32,
+      8
+     ],
+     "S": [
+      32,
+      10
+     ]
+    },
+    "w": 1,
+    "x": 32,
+    "y": 9
+   },
+   {
+    "h": 1,
+    "node_id": "n011",
+    "ports": {
+     "E": [
+      67,
+      9
+     ],
+     "S": [
+      66,
+      10
+     ],
+     "W": [
+      65,
+      9
+     ]
+    },
+    "w": 1,
+    "x": 66,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n012",
+    "ports": {
+     "in0": [
+      58,
+      6
+     ],
+     "out0": [
+      62,
+      6
+     ]
+    },
+    "w": 3,
+    "x": 59,
+    "y": 5
+   },
+   {
+    "h": 4,
+    "node_id": "n013",
+    "ports": {
+     "in0": [
+      77,
+      10
+     ],
+     "out0": [
+      82,
+      10
+     ]
+    },
+    "w": 4,
+    "x": 78,
+    "y": 8
+   },
+   {
+    "h": 2,
+    "node_id": "n014",
+    "ports": {
+     "in0": [
+      97,
+      10
+     ],
+     "out0": [
+      101,
+      10
+     ]
+    },
+    "w": 3,
+    "x": 98,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n015",
+    "ports": {
+     "in0": [
+      70,
+      10
+     ],
+     "out0": [
+      74,
+      10
+     ]
+    },
+    "w": 3,
+    "x": 71,
+    "y": 9
+   },
+   {
+    "h": 8,
+    "node_id": "n016",
+    "ports": {
+     "in0": [
+      15,
+      30
+     ],
+     "out0": [
+      20,
+      30
+     ],
+     "out1": [
+      20,
+      32
+     ],
+     "out2": [
+      20,
+      34
+     ]
+    },
+    "w": 4,
+    "x": 16,
+    "y": 28
+   },
+   {
+    "h": 2,
+    "node_id": "n017",
+    "ports": {
+     "in0": [
+      23,
+      30
+     ],
+     "out0": [
+      27,
+      30
+     ]
+    },
+    "w": 3,
+    "x": 24,
+    "y": 29
+   },
+   {
+    "h": 1,
+    "node_id": "n018",
+    "ports": {
+     "E": [
+      5,
+      32
+     ],
+     "S": [
+      4,
+      33
+     ],
+     "W": [
+      3,
+      32
+     ]
+    },
+    "w": 1,
+    "x": 4,
+    "y": 32
+   },
+   {
+    "h": 1,
+    "node_id": "n019",
+    "ports": {
+     "E": [
+      41,
+      32
+     ],
+     "S": [
+      40,
+      33
+     ],
+     "W": [
+      39,
+      32
+     ]
+    },
+    "w": 1,
+    "x": 40,
+    "y": 32
+   },
+   {
+    "h": 2,
+    "node_id": "n020",
+    "ports": {
+     "in0": [
+      23,
+      35
+     ],
+     "out0": [
+      27,
+      35
+     ]
+    },
+    "w": 3,
+    "x": 24,
+    "y": 34
+   },
+   {
+    "h": 4,
+    "node_id": "n021",
+    "ports": {
+     "in0": [
+      68,
+      30
+     ],
+     "out0": [
+      73,
+      30
+     ]
+    },
+    "w": 4,
+    "x": 69,
+    "y": 28
+   },
+   {
+    "h": 2,
+    "node_id": "n022",
+    "ports": {
+     "in0": [
+      56,
+      32
+     ],
+     "out0": [
+      60,
+      32
+     ]
+    },
+    "w": 3,
+    "x": 57,
+    "y": 31
+   },
+   {
+    "h": 2,
+    "node_id": "n023",
+    "ports": {
+     "in0": [
+      44,
+      32
+     ],
+     "out0": [
+      48,
+      32
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 31
+   },
+   {
+    "h": 1,
+    "node_id": "n024",
+    "ports": {
+     "E": [
+      53,
+      32
+     ],
+     "N": [
+      52,
+      31
+     ],
+     "W": [
+      51,
+      32
+     ]
+    },
+    "w": 1,
+    "x": 52,
+    "y": 32
+   },
+   {
+    "h": 1,
+    "node_id": "n025",
+    "ports": {
+     "E": [
+      78,
+      32
+     ],
+     "S": [
+      77,
+      33
+     ],
+     "W": [
+      76,
+      32
+     ]
+    },
+    "w": 1,
+    "x": 77,
+    "y": 32
+   },
+   {
+    "h": 2,
+    "node_id": "n026",
+    "ports": {
+     "in0": [
+      68,
+      36
+     ],
+     "out0": [
+      72,
+      36
+     ]
+    },
+    "w": 3,
+    "x": 69,
+    "y": 35
+   },
+   {
+    "h": 4,
+    "node_id": "n027",
+    "ports": {
+     "in0": [
+      102,
+      32
+     ],
+     "out0": [
+      107,
+      32
+     ]
+    },
+    "w": 4,
+    "x": 103,
+    "y": 30
+   },
+   {
+    "h": 2,
+    "node_id": "n028",
+    "ports": {
+     "in0": [
+      95,
+      32
+     ],
+     "out0": [
+      99,
+      32
+     ]
+    },
+    "w": 3,
+    "x": 96,
+    "y": 31
+   },
+   {
+    "h": 2,
+    "node_id": "n029",
+    "ports": {
+     "in0": [
+      8,
+      56
+     ],
+     "out0": [
+      12,
+      56
+     ]
+    },
+    "w": 3,
+    "x": 9,
+    "y": 55
+   },
+   {
+    "h": 2,
+    "node_id": "n030",
+    "ports": {
+     "in0": [
+      81,
+      32
+     ],
+     "out0": [
+      85,
+      32
+     ]
+    },
+    "w": 3,
+    "x": 82,
+    "y": 31
+   },
+   {
+    "h": 6,
+    "node_id": "n031",
+    "ports": {
+     "in0": [
+      15,
+      57
+     ],
+     "out0": [
+      20,
+      57
+     ]
+    },
+    "w": 4,
+    "x": 16,
+    "y": 55
+   },
+   {
+    "h": 8,
+    "node_id": "n032",
+    "ports": {
+     "in0": [
+      51,
+      56
+     ],
+     "in1": [
+      51,
+      58
+     ],
+     "in2": [
+      51,
+      60
+     ],
+     "out0": [
+      56,
+      56
+     ]
+    },
+    "w": 4,
+    "x": 52,
+    "y": 54
+   },
+   {
+    "h": 3,
+    "node_id": "n033",
+    "ports": {
+     "in0": [
+      44,
+      66
+     ],
+     "out0": [
+      48,
+      66
+     ],
+     "sig0": [
+      46,
+      64
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 65
+   },
+   {
+    "h": 1,
+    "node_id": "n034",
+    "ports": {
+     "E": [
+      31,
+      55
+     ],
+     "N": [
+      30,
+      54
+     ],
+     "W": [
+      29,
+      55
+     ]
+    },
+    "w": 1,
+    "x": 30,
+    "y": 55
+   },
+   {
+    "h": 1,
+    "node_id": "n035",
+    "ports": {
+     "N": [
+      67,
+      57
+     ],
+     "S": [
+      67,
+      59
+     ],
+     "W": [
+      66,
+      58
+     ]
+    },
+    "w": 1,
+    "x": 67,
+    "y": 58
+   },
+   {
+    "h": 2,
+    "node_id": "n036",
+    "ports": {
+     "in0": [
+      59,
+      62
+     ],
+     "out0": [
+      63,
+      62
+     ]
+    },
+    "w": 3,
+    "x": 60,
+    "y": 61
+   },
+   {
+    "h": 2,
+    "node_id": "n037",
+    "ports": {
+     "in0": [
+      78,
+      58
+     ],
+     "out0": [
+      82,
+      58
+     ]
+    },
+    "w": 3,
+    "x": 79,
+    "y": 57
+   },
+   {
+    "h": 1,
+    "node_id": "n038",
+    "ports": {
+     "E": [
+      87,
+      58
+     ],
+     "S": [
+      86,
+      59
+     ],
+     "W": [
+      85,
+      58
+     ]
+    },
+    "w": 1,
+    "x": 86,
+    "y": 58
+   },
+   {
+    "h": 3,
+    "node_id": "n039",
+    "ports": {
+     "in0": [
+      90,
+      63
+     ],
+     "out0": [
+      94,
+      63
+     ],
+     "sig0": [
+      92,
+      61
+     ]
+    },
+    "w": 3,
+    "x": 91,
+    "y": 62
+   },
+   {
+    "h": 1,
+    "node_id": "n040",
+    "ports": {
+     "in0": [
+      97,
+      60
+     ]
+    },
+    "w": 5,
+    "x": 98,
+    "y": 60
+   },
+   {
+    "h": 2,
+    "node_id": "n041",
+    "ports": {
+     "in0": [
+      90,
+      58
+     ],
+     "out0": [
+      94,
+      58
+     ]
+    },
+    "w": 3,
+    "x": 91,
+    "y": 57
+   },
+   {
+    "h": 1,
+    "node_id": "n042",
+    "ports": {
+     "in0": [
+      97,
+      56
+     ]
+    },
+    "w": 5,
+    "x": 98,
+    "y": 56
+   },
+   {
+    "h": 1,
+    "node_id": "n043",
+    "ports": {
+     "out0": [
+      41,
+      52
+     ]
+    },
+    "w": 5,
+    "x": 36,
+    "y": 52
+   },
+   {
+    "h": 2,
+    "node_id": "n044",
+    "ports": {
+     "in0": [
+      44,
+      61
+     ],
+     "out0": [
+      48,
+      61
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 60
+   },
+   {
+    "h": 1,
+    "node_id": "n045",
+    "ports": {
+     "out0": [
+      41,
+      56
+     ]
+    },
+    "w": 5,
+    "x": 36,
+    "y": 56
+   },
+   {
+    "h": 2,
+    "node_id": "n046",
+    "ports": {
+     "in0": [
+      44,
+      56
+     ],
+     "out0": [
+      48,
+      56
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 55
+   },
+   {
+    "h": 2,
+    "node_id": "n047",
+    "ports": {
+     "in0": [
+      23,
+      40
+     ],
+     "out0": [
+      27,
+      40
+     ]
+    },
+    "w": 3,
+    "x": 24,
+    "y": 39
+   },
+   {
+    "h": 1,
+    "node_id": "n048",
+    "ports": {
+     "in0": [
+      30,
+      41
+     ]
+    },
+    "w": 5,
+    "x": 31,
+    "y": 41
+   },
+   {
+    "h": 2,
+    "node_id": "n049",
+    "ports": {
+     "in0": [
+      23,
+      25
+     ],
+     "out0": [
+      27,
+      25
+     ]
+    },
+    "w": 3,
+    "x": 24,
+    "y": 24
+   },
+   {
+    "h": 1,
+    "node_id": "n050",
+    "ports": {
+     "in0": [
+      30,
+      30
+     ]
+    },
+    "w": 5,
+    "x": 31,
+    "y": 30
+   },
+   {
+    "h": 1,
+    "node_id": "n051",
+    "ports": {
+     "E": [
+      25,
+      58
+     ],
+     "N": [
+      24,
+      57
+     ],
+     "S": [
+      24,
+      59
+     ]
+    },
+    "w": 1,
+    "x": 24,
+    "y": 58
+   },
+   {
+    "h": 1,
+    "node_id": "n052",
+    "ports": {
+     "E": [
+      65,
+      32
+     ],
+     "N": [
+      64,
+      31
+     ],
+     "W": [
+      63,
+      32
+     ]
+    },
+    "w": 1,
+    "x": 64,
+    "y": 32
+   },
+   {
+    "h": 2,
+    "node_id": "n053",
+    "ports": {
+     "in0": [
+      28,
+      60
+     ],
+     "out0": [
+      32,
+      60
+     ]
+    },
+    "w": 3,
+    "x": 29,
+    "y": 59
+   },
+   {
+    "h": 1,
+    "node_id": "n054",
+    "ports": {
+     "E": [
+      5,
+      58
+     ],
+     "N": [
+      4,
+      57
+     ],
+     "S": [
+      4,
+      59
+     ]
+    },
+    "w": 1,
+    "x": 4,
+    "y": 58
+   },
+   {
+    "h": 1,
+    "node_id": "n055",
+    "ports": {
+     "N": [
+      86,
+      8
+     ],
+     "S": [
+      86,
+      10
+     ],
+     "W": [
+      85,
+      9
+     ]
+    },
+    "w": 1,
+    "x": 86,
+    "y": 9
+   },
+   {
+    "h": 2,
+    "node_id": "n056",
+    "ports": {
+     "in0": [
+      8,
+      61
+     ],
+     "out0": [
+      12,
+      61
+     ]
+    },
+    "w": 3,
+    "x": 9,
+    "y": 60
+   },
+   {
+    "h": 4,
+    "node_id": "n057",
+    "ports": {
+     "in0": [
+      8,
+      33
+     ],
+     "out0": [
+      12,
+      33
+     ]
+    },
+    "w": 3,
+    "x": 9,
+    "y": 30
+   },
+   {
+    "h": 4,
+    "node_id": "n058",
+    "ports": {
+     "in0": [
+      88,
+      33
+     ],
+     "out0": [
+      92,
+      33
+     ],
+     "sig0": [
+      90,
+      29
+     ]
+    },
+    "w": 3,
+    "x": 89,
+    "y": 30
+   },
+   {
+    "h": 4,
+    "node_id": "n059",
+    "ports": {
+     "in0": [
+      31,
+      26
+     ],
+     "out0": [
+      35,
+      26
+     ]
+    },
+    "w": 3,
+    "x": 32,
+    "y": 23
+   },
+   {
+    "h": 4,
+    "node_id": "n060",
+    "ports": {
+     "in0": [
+      59,
+      57
+     ],
+     "out0": [
+      63,
+      57
+     ]
+    },
+    "w": 3,
+    "x": 60,
+    "y": 54
+   },
+   {
+    "h": 4,
+    "node_id": "n061",
+    "ports": {
+     "in0": [
+      44,
+      11
+     ],
+     "out0": [
+      48,
+      11
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 8
+   },
+   {
+    "h": 4,
+    "node_id": "n062",
+    "ports": {
+     "in0": [
+      36,
+      63
+     ],
+     "out0": [
+      40,
+      63
+     ]
+    },
+    "w": 3,
+    "x": 37,
+    "y": 60
+   },
+   {
+    "h": 4,
+    "node_id": "n063",
+    "ports": {
+     "in0": [
+      90,
+      11
+     ],
+     "out0": [
+      94,
+      11
+     ]
+    },
+    "w": 3,
+    "x": 91,
+    "y": 8
+   },
+   {
+    "h": 4,
+    "node_id": "n064",
+    "ports": {
+     "in0": [
+      71,
+      59
+     ],
+     "out0": [
+      75,
+      59
+     ]
+    },
+    "w": 3,
+    "x": 72,
+    "y": 56
+   },
+   {
+    "h": 4,
+    "node_id": "n065",
+    "ports": {
+     "in0": [
+      31,
+      37
+     ],
+     "out0": [
+      35,
+      37
+     ]
+    },
+    "w": 3,
+    "x": 32,
+    "y": 34
+   },
+   {
+    "h": 4,
+    "node_id": "n066",
+    "ports": {
+     "in0": [
+      58,
+      13
+     ],
+     "out0": [
+      62,
+      13
+     ],
+     "sig0": [
+      60,
+      9
+     ]
+    },
+    "w": 3,
+    "x": 59,
+    "y": 10
+   },
+   {
+    "h": 3,
+    "node_id": "n067",
+    "ports": {
+     "sig0": [
+      91,
+      50
+     ],
+     "sig1": [
+      93,
+      50
+     ]
+    },
+    "w": 3,
+    "x": 91,
+    "y": 51
+   },
+   {
+    "h": 3,
+    "node_id": "n068",
+    "ports": {
+     "sig0": [
+      45,
+      48
+     ],
+     "sig1": [
+      47,
+      48
+     ]
+    },
+    "w": 3,
+    "x": 45,
+    "y": 49
+   }
+  ],
+  "routes": [
+   {
+    "edge_id": "e000",
+    "end_port": "in0",
+    "points": [
+     [
+      9,
+      9
+     ],
+     [
+      10,
+      9
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      12,
+      9
+     ],
+     [
+      12,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e001",
+    "end_port": "N",
+    "points": [
+     [
+      16,
+      10
+     ],
+     [
+      17,
+      10
+     ],
+     [
+      18,
+      10
+     ],
+     [
+      18,
+      9
+     ],
+     [
+      18,
+      8
+     ],
+     [
+      19,
+      8
+     ],
+     [
+      20,
+      8
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e002",
+    "end_port": "in0",
+    "points": [
+     [
+      9,
+      5
+     ],
+     [
+      10,
+      5
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      5
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e003",
+    "end_port": "W",
+    "points": [
+     [
+      16,
+      5
+     ],
+     [
+      17,
+      5
+     ],
+     [
+      18,
+      5
+     ],
+     [
+      19,
+      5
+     ],
+     [
+      19,
+      6
+     ],
+     [
+      19,
+      7
+     ],
+     [
+      19,
+      8
+     ],
+     [
+      19,
+      9
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e004",
+    "end_port": "in0",
+    "points": [
+     [
+      9,
+      13
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      11,
+      13
+     ],
+     [
+      12,
+      13
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      12,
+      15
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e005",
+    "end_port": "S",
+    "points": [
+     [
+      16,
+      15
+     ],
+     [
+      17,
+      15
+     ],
+     [
+      18,
+      15
+     ],
+     [
+      19,
+      15
+     ],
+     [
+      20,
+      15
+     ],
+     [
+      20,
+      14
+     ],
+     [
+      20,
+      13
+     ],
+     [
+      20,
+      12
+     ],
+     [
+      20,
+      11
+     ],
+     [
+      20,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e006",
+    "end_port": "in0",
+    "points": [
+     [
+      21,
+      9
+     ],
+     [
+      22,
+      9
+     ],
+     [
+      23,
+      9
+     ],
+     [
+      24,
+      9
+     ],
+     [
+      24,
+      10
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e007",
+    "end_port": "S",
+    "points": [
+     [
+      28,
+      10
+     ],
+     [
+      29,
+      10
+     ],
+     [
+      30,
+      10
+     ],
+     [
+      31,
+      10
+     ],
+     [
+      32,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e008",
+    "end_port": "in0",
+    "points": [
+     [
+      33,
+      9
+     ],
+     [
+      34,
+      9
+     ],
+     [
+      35,
+      9
+     ],
+     [
+      36,
+      9
+     ],
+     [
+      36,
+      10
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e009",
+    "end_port": "in0",
+    "points": [
+     [
+      41,
+      10
+     ],
+     [
+      42,
+      10
+     ],
+     [
+      43,
+      10
+     ],
+     [
+      44,
+      10
+     ],
+     [
+      44,
+      11
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e010",
+    "end_port": "in0",
+    "points": [
+     [
+      55,
+      10
+     ],
+     [
+      56,
+      10
+     ],
+     [
+      57,
+      10
+     ],
+     [
+      58,
+      10
+     ],
+     [
+      58,
+      11
+     ],
+     [
+      58,
+      12
+     ],
+     [
+      58,
+      13
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e011",
+    "end_port": "in0",
+    "points": [
+     [
+      32,
+      8
+     ],
+     [
+      32,
+      7
+     ],
+     [
+      32,
+      6
+     ],
+     [
+      33,
+      6
+     ],
+     [
+      34,
+      6
+     ],
+     [
+      35,
+      6
+     ],
+     [
+      36,
+      6
+     ],
+     [
+      37,
+      6
+     ],
+     [
+      38,
+      6
+     ],
+     [
+      39,
+      6
+     ],
+     [
+      40,
+      6
+     ],
+     [
+      41,
+      6
+     ],
+     [
+      42,
+      6
+     ],
+     [
+      43,
+      6
+     ],
+     [
+      44,
+      6
+     ],
+     [
+      45,
+      6
+     ],
+     [
+      46,
+      6
+     ],
+     [
+      47,
+      6
+     ],
+     [
+      48,
+      6
+     ],
+     [
+      49,
+      6
+     ],
+     [
+      50,
+      6
+     ],
+     [
+      51,
+      6
+     ],
+     [
+      52,
+      6
+     ],
+     [
+      53,
+      6
+     ],
+     [
+      54,
+      6
+     ],
+     [
+      55,
+      6
+     ],
+     [
+      56,
+      6
+     ],
+     [
+      57,
+      6
+     ],
+     [
+      58,
+      6
+     ]
+    ],
+    "start_port": "N"
+   },
+   {
+    "edge_id": "e012",
+    "end_port": "W",
+    "points": [
+     [
+      62,
+      6
+     ],
+     [
+      63,
+      6
+     ],
+     [
+      64,
+      6
+     ],
+     [
+      65,
+      6
+     ],
+     [
+      65,
+      7
+     ],
+     [
+      65,
+      8
+     ],
+     [
+      65,
+      9
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e013",
+    "end_port": "in0",
+    "points": [
+     [
+      67,
+      9
+     ],
+     [
+      68,
+      9
+     ],
+     [
+      69,
+      9
+     ],
+     [
+      70,
+      9
+     ],
+     [
+      70,
+      10
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e014",
+    "end_port": "in0",
+    "points": [
+     [
+      74,
+      10
+     ],
+     [
+      75,
+      10
+     ],
+     [
+      76,
+      10
+     ],
+     [
+      77,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e015",
+    "end_port": "N",
+    "points": [
+     [
+      82,
+      10
+     ],
+     [
+      83,
+      10
+     ],
+     [
+      84,
+      10
+     ],
+     [
+      84,
+      9
+     ],
+     [
+      84,
+      8
+     ],
+     [
+      85,
+      8
+     ],
+     [
+      86,
+      8
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e016",
+    "end_port": "W",
+    "points": [
+     [
+      101,
+      10
+     ],
+     [
+      101,
+      9
+     ],
+     [
+      101,
+      8
+     ],
+     [
+      101,
+      7
+     ],
+     [
+      100,
+      7
+     ],
+     [
+      99,
+      7
+     ],
+     [
+      98,
+      7
+     ],
+     [
+      97,
+      7
+     ],
+     [
+      96,
+      7
+     ],
+     [
+      95,
+      7
+     ],
+     [
+      94,
+      7
+     ],
+     [
+      93,
+      7
+     ],
+     [
+      92,
+      7
+     ],
+     [
+      91,
+      7
+     ],
+     [
+      90,
+      7
+     ],
+     [
+      89,
+      7
+     ],
+     [
+      88,
+      7
+     ],
+     [
+      87,
+      7
+     ],
+     [
+      86,
+      7
+     ],
+     [
+      85,
+      7
+     ],
+     [
+      84,
+      7
+     ],
+     [
+      83,
+      7
+     ],
+     [
+      82,
+      7
+     ],
+     [
+      81,
+      7
+     ],
+     [
+      80,
+      7
+     ],
+     [
+      79,
+      7
+     ],
+     [
+      78,
+      7
+     ],
+     [
+      77,
+      7
+     ],
+     [
+      76,
+      7
+     ],
+     [
+      75,
+      7
+     ],
+     [
+      74,
+      7
+     ],
+     [
+      73,
+      7
+     ],
+     [
+      72,
+      7
+     ],
+     [
+      71,
+      7
+     ],
+     [
+      70,
+      7
+     ],
+     [
+      69,
+      7
+     ],
+     [
+      68,
+      7
+     ],
+     [
+      67,
+      7
+     ],
+     [
+      66,
+      7
+     ],
+     [
+      65,
+      7
+     ],
+     [
+      64,
+      7
+     ],
+     [
+      63,
+      7
+     ],
+     [
+      62,
+      7
+     ],
+     [
+      61,
+      7
+     ],
+     [
+      60,
+      7
+     ],
+     [
+      59,
+      7
+     ],
+     [
+      58,
+      7
+     ],
+     [
+      57,
+      7
+     ],
+     [
+      56,
+      7
+     ],
+     [
+      55,
+      7
+     ],
+     [
+      54,
+      7
+     ],
+     [
+      53,
+      7
+     ],
+     [
+      52,
+      7
+     ],
+     [
+      51,
+      7
+     ],
+     [
+      50,
+      7
+     ],
+     [
+      49,
+      7
+     ],
+     [
+      48,
+      7
+     ],
+     [
+      47,
+      7
+     ],
+     [
+      46,
+      7
+     ],
+     [
+      45,
+      7
+     ],
+     [
+      44,
+      7
+     ],
+     [
+      43,
+      7
+     ],
+     [
+      42,
+      7
+     ],
+     [
+      41,
+      7
+     ],
+     [
+      40,
+      7
+     ],
+     [
+      39,
+      7
+     ],
+     [
+      38,
+      7
+     ],
+     [
+      37,
+      7
+     ],
+     [
+      36,
+      7
+     ],
+     [
+      35,
+      7
+     ],
+     [
+      34,
+      7
+     ],
+     [
+      33,
+      7
+     ],
+     [
+      32,
+      7
+     ],
+     [
+      31,
+      7
+     ],
+     [
+      30,
+      7
+     ],
+     [
+      29,
+      7
+     ],
+     [
+      28,
+      7
+     ],
+     [
+      27,
+      7
+     ],
+     [
+      26,
+      7
+     ],
+     [
+      25,
+      7
+     ],
+     [
+      24,
+      7
+     ],
+     [
+      23,
+      7
+     ],
+     [
+      22,
+      7
+     ],
+     [
+      21,
+      7
+     ],
+     [
+      20,
+      7
+     ],
+     [
+      19,
+      7
+     ],
+     [
+      18,
+      7
+     ],
+     [
+      17,
+      7
+     ],
+     [
+      16,
+      7
+     ],
+     [
+      15,
+      7
+     ],
+     [
+      14,
+      7
+     ],
+     [
+      13,
+      7
+     ],
+     [
+      12,
+      7
+     ],
+     [
+      11,
+      7
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      9,
+      7
+     ],
+     [
+      8,
+      7
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      3,
+      10
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      3,
+      12
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      14
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      3,
+      17
+     ],
+     [
+      3,
+      18
+     ],
+     [
+      3,
+      19
+     ],
+     [
+      3,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      3,
+      22
+     ],
+     [
+      3,
+      23
+     ],
+     [
+      3,
+      24
+     ],
+     [
+      3,
+      25
+     ],
+     [
+      3,
+      26
+     ],
+     [
+      3,
+      27
+     ],
+     [
+      3,
+      28
+     ],
+     [
+      3,
+      29
+     ],
+     [
+      3,
+      30
+     ],
+     [
+      3,
+      31
+     ],
+     [
+      3,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e017",
+    "end_port": "in0",
+    "points": [
+     [
+      5,
+      32
+     ],
+     [
+      6,
+      32
+     ],
+     [
+      7,
+      32
+     ],
+     [
+      8,
+      32
+     ],
+     [
+      8,
+      33
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e018",
+    "end_port": "in0",
+    "points": [
+     [
+      20,
+      32
+     ],
+     [
+      21,
+      32
+     ],
+     [
+      22,
+      32
+     ],
+     [
+      23,
+      32
+     ],
+     [
+      23,
+      31
+     ],
+     [
+      23,
+      30
+     ]
+    ],
+    "start_port": "out1"
+   },
+   {
+    "edge_id": "e019",
+    "end_port": "in0",
+    "points": [
+     [
+      27,
+      30
+     ],
+     [
+      28,
+      30
+     ],
+     [
+      28,
+      31
+     ],
+     [
+      28,
+      32
+     ],
+     [
+      28,
+      33
+     ],
+     [
+      28,
+      34
+     ],
+     [
+      28,
+      35
+     ],
+     [
+      28,
+      36
+     ],
+     [
+      28,
+      37
+     ],
+     [
+      29,
+      37
+     ],
+     [
+      30,
+      37
+     ],
+     [
+      31,
+      37
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e020",
+    "end_port": "in0",
+    "points": [
+     [
+      4,
+      33
+     ],
+     [
+      4,
+      34
+     ],
+     [
+      4,
+      35
+     ],
+     [
+      4,
+      36
+     ],
+     [
+      5,
+      36
+     ],
+     [
+      6,
+      36
+     ],
+     [
+      7,
+      36
+     ],
+     [
+      8,
+      36
+     ],
+     [
+      9,
+      36
+     ],
+     [
+      10,
+      36
+     ],
+     [
+      11,
+      36
+     ],
+     [
+      12,
+      36
+     ],
+     [
+      13,
+      36
+     ],
+     [
+      14,
+      36
+     ],
+     [
+      15,
+      36
+     ],
+     [
+      16,
+      36
+     ],
+     [
+      17,
+      36
+     ],
+     [
+      18,
+      36
+     ],
+     [
+      19,
+      36
+     ],
+     [
+      20,
+      36
+     ],
+     [
+      21,
+      36
+     ],
+     [
+      22,
+      36
+     ],
+     [
+      23,
+      36
+     ],
+     [
+      23,
+      35
+     ]
+    ],
+    "start_port": "S"
+   },
+   {
+    "edge_id": "e021",
+    "end_port": "in0",
+    "points": [
+     [
+      27,
+      35
+     ],
+     [
+      28,
+      35
+     ],
+     [
+      29,
+      35
+     ],
+     [
+      29,
+      34
+     ],
+     [
+      29,
+      33
+     ],
+     [
+      29,
+      32
+     ],
+     [
+      29,
+      31
+     ],
+     [
+      29,
+      30
+     ],
+     [
+      29,
+      29
+     ],
+     [
+      29,
+      28
+     ],
+     [
+      29,
+      27
+     ],
+     [
+      29,
+      26
+     ],
+     [
+      30,
+      26
+     ],
+     [
+      31,
+      26
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e022",
+    "end_port": "in0",
+    "points": [
+     [
+      41,
+      32
+     ],
+     [
+      42,
+      32
+     ],
+     [
+      43,
+      32
+     ],
+     [
+      44,
+      32
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e023",
+    "end_port": "W",
+    "points": [
+     [
+      48,
+      32
+     ],
+     [
+      49,
+      32
+     ],
+     [
+      50,
+      32
+     ],
+     [
+      51,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e024",
+    "end_port": "in0",
+    "points": [
+     [
+      53,
+      32
+     ],
+     [
+      54,
+      32
+     ],
+     [
+      55,
+      32
+     ],
+     [
+      56,
+      32
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e025",
+    "end_port": "N",
+    "points": [
+     [
+      60,
+      32
+     ],
+     [
+      61,
+      32
+     ],
+     [
+      62,
+      32
+     ],
+     [
+      62,
+      31
+     ],
+     [
+      63,
+      31
+     ],
+     [
+      64,
+      31
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e026",
+    "end_port": "W",
+    "points": [
+     [
+      73,
+      30
+     ],
+     [
+      74,
+      30
+     ],
+     [
+      75,
+      30
+     ],
+     [
+      76,
+      30
+     ],
+     [
+      76,
+      31
+     ],
+     [
+      76,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e027",
+    "end_port": "in0",
+    "points": [
+     [
+      52,
+      31
+     ],
+     [
+      52,
+      30
+     ],
+     [
+      53,
+      30
+     ],
+     [
+      54,
+      30
+     ],
+     [
+      55,
+      30
+     ],
+     [
+      56,
+      30
+     ],
+     [
+      57,
+      30
+     ],
+     [
+      58,
+      30
+     ],
+     [
+      59,
+      30
+     ],
+     [
+      60,
+      30
+     ],
+     [
+      61,
+      30
+     ],
+     [
+      62,
+      30
+     ],
+     [
+      63,
+      30
+     ],
+     [
+      64,
+      30
+     ],
+     [
+      65,
+      30
+     ],
+     [
+      66,
+      30
+     ],
+     [
+      67,
+      30
+     ],
+     [
+      67,
+      31
+     ],
+     [
+      67,
+      32
+     ],
+     [
+      67,
+      33
+     ],
+     [
+      67,
+      34
+     ],
+     [
+      67,
+      35
+     ],
+     [
+      67,
+      36
+     ],
+     [
+      68,
+      36
+     ]
+    ],
+    "start_port": "N"
+   },
+   {
+    "edge_id": "e028",
+    "end_port": "S",
+    "points": [
+     [
+      72,
+      36
+     ],
+     [
+      73,
+      36
+     ],
+     [
+      74,
+      36
+     ],
+     [
+      75,
+      36
+     ],
+     [
+      76,
+      36
+     ],
+     [
+      77,
+      36
+     ],
+     [
+      77,
+      35
+     ],
+     [
+      77,
+      34
+     ],
+     [
+      77,
+      33
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e029",
+    "end_port": "in0",
+    "points": [
+     [
+      78,
+      32
+     ],
+     [
+      79,
+      32
+     ],
+     [
+      80,
+      32
+     ],
+     [
+      81,
+      32
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e030",
+    "end_port": "in0",
+    "points": [
+     [
+      85,
+      32
+     ],
+     [
+      86,
+      32
+     ],
+     [
+      87,
+      32
+     ],
+     [
+      88,
+      32
+     ],
+     [
+      88,
+      33
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e031",
+    "end_port": "in0",
+    "points": [
+     [
+      99,
+      32
+     ],
+     [
+      100,
+      32
+     ],
+     [
+      101,
+      32
+     ],
+     [
+      102,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e032",
+    "end_port": "S",
+    "points": [
+     [
+      107,
+      32
+     ],
+     [
+      107,
+      33
+     ],
+     [
+      107,
+      34
+     ],
+     [
+      107,
+      35
+     ],
+     [
+      107,
+      36
+     ],
+     [
+      107,
+      37
+     ],
+     [
+      107,
+      38
+     ],
+     [
+      107,
+      39
+     ],
+     [
+      107,
+      40
+     ],
+     [
+      107,
+      41
+     ],
+     [
+      107,
+      42
+     ],
+     [
+      107,
+      43
+     ],
+     [
+      107,
+      44
+     ],
+     [
+      107,
+      45
+     ],
+     [
+      107,
+      46
+     ],
+     [
+      107,
+      47
+     ],
+     [
+      106,
+      47
+     ],
+     [
+      105,
+      47
+     ],
+     [
+      104,
+      47
+     ],
+     [
+      103,
+      47
+     ],
+     [
+      102,
+      47
+     ],
+     [
+      101,
+      47
+     ],
+     [
+      100,
+      47
+     ],
+     [
+      99,
+      47
+     ],
+     [
+      98,
+      47
+     ],
+     [
+      97,
+      47
+     ],
+     [
+      96,
+      47
+     ],
+     [
+      95,
+      47
+     ],
+     [
+      94,
+      47
+     ],
+     [
+      93,
+      47
+     ],
+     [
+      92,
+      47
+     ],
+     [
+      91,
+      47
+     ],
+     [
+      90,
+      47
+     ],
+     [
+      89,
+      47
+     ],
+     [
+      88,
+      47
+     ],
+     [
+      87,
+      47
+     ],
+     [
+      86,
+      47
+     ],
+     [
+      85,
+      47
+     ],
+     [
+      84,
+      47
+     ],
+     [
+      83,
+      47
+     ],
+     [
+      82,
+      47
+     ],
+     [
+      81,
+      47
+     ],
+     [
+      80,
+      47
+     ],
+     [
+      79,
+      47
+     ],
+     [
+      78,
+      47
+     ],
+     [
+      77,
+      47
+     ],
+     [
+      76,
+      47
+     ],
+     [
+      75,
+      47
+     ],
+     [
+      74,
+      47
+     ],
+     [
+      73,
+      47
+     ],
+     [
+      72,
+      47
+     ],
+     [
+      71,
+      47
+     ],
+     [
+      70,
+      47
+     ],
+     [
+      69,
+      47
+     ],
+     [
+      68,
+      47
+     ],
+     [
+      67,
+      47
+     ],
+     [
+      66,
+      47
+     ],
+     [
+      65,
+      47
+     ],
+     [
+      64,
+      47
+     ],
+     [
+      63,
+      47
+     ],
+     [
+      62,
+      47
+     ],
+     [
+      61,
+      47
+     ],
+     [
+      60,
+      47
+     ],
+     [
+      59,
+      47
+     ],
+     [
+      58,
+      47
+     ],
+     [
+      57,
+      47
+     ],
+     [
+      56,
+      47
+     ],
+     [
+      55,
+      47
+     ],
+     [
+      54,
+      47
+     ],
+     [
+      53,
+      47
+     ],
+     [
+      52,
+      47
+     ],
+     [
+      51,
+      47
+     ],
+     [
+      50,
+      47
+     ],
+     [
+      49,
+      47
+     ],
+     [
+      48,
+      47
+     ],
+     [
+      47,
+      47
+     ],
+     [
+      46,
+      47
+     ],
+     [
+      45,
+      47
+     ],
+     [
+      44,
+      47
+     ],
+     [
+      43,
+      47
+     ],
+     [
+      42,
+      47
+     ],
+     [
+      41,
+      47
+     ],
+     [
+      40,
+      47
+     ],
+     [
+      39,
+      47
+     ],
+     [
+      38,
+      47
+     ],
+     [
+      37,
+      47
+     ],
+     [
+      36,
+      47
+     ],
+     [
+      35,
+      47
+     ],
+     [
+      34,
+      47
+     ],
+     [
+      33,
+      47
+     ],
+     [
+      32,
+      47
+     ],
+     [
+      31,
+      47
+     ],
+     [
+      30,
+      47
+     ],
+     [
+      29,
+      47
+     ],
+     [
+      28,
+      47
+     ],
+     [
+      27,
+      47
+     ],
+     [
+      26,
+      47
+     ],
+     [
+      26,
+      48
+     ],
+     [
+      26,
+      49
+     ],
+     [
+      26,
+      50
+     ],
+     [
+      26,
+      51
+     ],
+     [
+      26,
+      52
+     ],
+     [
+      26,
+      53
+     ],
+     [
+      26,
+      54
+     ],
+     [
+      26,
+      55
+     ],
+     [
+      26,
+      56
+     ],
+     [
+      26,
+      57
+     ],
+     [
+      26,
+      58
+     ],
+     [
+      26,
+      59
+     ],
+     [
+      26,
+      60
+     ],
+     [
+      26,
+      61
+     ],
+     [
+      26,
+      62
+     ],
+     [
+      25,
+      62
+     ],
+     [
+      24,
+      62
+     ],
+     [
+      23,
+      62
+     ],
+     [
+      22,
+      62
+     ],
+     [
+      21,
+      62
+     ],
+     [
+      20,
+      62
+     ],
+     [
+      19,
+      62
+     ],
+     [
+      18,
+      62
+     ],
+     [
+      17,
+      62
+     ],
+     [
+      16,
+      62
+     ],
+     [
+      15,
+      62
+     ],
+     [
+      14,
+      62
+     ],
+     [
+      13,
+      62
+     ],
+     [
+      12,
+      62
+     ],
+     [
+      11,
+      62
+     ],
+     [
+      10,
+      62
+     ],
+     [
+      9,
+      62
+     ],
+     [
+      8,
+      62
+     ],
+     [
+      7,
+      62
+     ],
+     [
+      6,
+      62
+     ],
+     [
+      5,
+      62
+     ],
+     [
+      4,
+      62
+     ],
+     [
+      4,
+      61
+     ],
+     [
+      4,
+      60
+     ],
+     [
+      4,
+      59
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e033",
+    "end_port": "in0",
+    "points": [
+     [
+      12,
+      56
+     ],
+     [
+      13,
+      56
+     ],
+     [
+      14,
+      56
+     ],
+     [
+      15,
+      56
+     ],
+     [
+      15,
+      57
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e034",
+    "end_port": "N",
+    "points": [
+     [
+      20,
+      57
+     ],
+     [
+      21,
+      57
+     ],
+     [
+      22,
+      57
+     ],
+     [
+      23,
+      57
+     ],
+     [
+      24,
+      57
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e035",
+    "end_port": "in0",
+    "points": [
+     [
+      31,
+      55
+     ],
+     [
+      32,
+      55
+     ],
+     [
+      33,
+      55
+     ],
+     [
+      34,
+      55
+     ],
+     [
+      34,
+      56
+     ],
+     [
+      34,
+      57
+     ],
+     [
+      34,
+      58
+     ],
+     [
+      34,
+      59
+     ],
+     [
+      34,
+      60
+     ],
+     [
+      34,
+      61
+     ],
+     [
+      34,
+      62
+     ],
+     [
+      34,
+      63
+     ],
+     [
+      35,
+      63
+     ],
+     [
+      36,
+      63
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e036",
+    "end_port": "in2",
+    "points": [
+     [
+      48,
+      66
+     ],
+     [
+      49,
+      66
+     ],
+     [
+      50,
+      66
+     ],
+     [
+      51,
+      66
+     ],
+     [
+      51,
+      65
+     ],
+     [
+      51,
+      64
+     ],
+     [
+      51,
+      63
+     ],
+     [
+      51,
+      62
+     ],
+     [
+      51,
+      61
+     ],
+     [
+      51,
+      60
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e037",
+    "end_port": "in0",
+    "points": [
+     [
+      56,
+      56
+     ],
+     [
+      57,
+      56
+     ],
+     [
+      58,
+      56
+     ],
+     [
+      59,
+      56
+     ],
+     [
+      59,
+      57
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e038",
+    "end_port": "in0",
+    "points": [
+     [
+      29,
+      55
+     ],
+     [
+      28,
+      55
+     ],
+     [
+      27,
+      55
+     ],
+     [
+      27,
+      56
+     ],
+     [
+      27,
+      57
+     ],
+     [
+      27,
+      58
+     ],
+     [
+      27,
+      59
+     ],
+     [
+      27,
+      60
+     ],
+     [
+      27,
+      61
+     ],
+     [
+      27,
+      62
+     ],
+     [
+      27,
+      63
+     ],
+     [
+      27,
+      64
+     ],
+     [
+      28,
+      64
+     ],
+     [
+      29,
+      64
+     ],
+     [
+      30,
+      64
+     ],
+     [
+      31,
+      64
+     ],
+     [
+      32,
+      64
+     ],
+     [
+      33,
+      64
+     ],
+     [
+      34,
+      64
+     ],
+     [
+      35,
+      64
+     ],
+     [
+      36,
+      64
+     ],
+     [
+      37,
+      64
+     ],
+     [
+      38,
+      64
+     ],
+     [
+      39,
+      64
+     ],
+     [
+      40,
+      64
+     ],
+     [
+      41,
+      64
+     ],
+     [
+      42,
+      64
+     ],
+     [
+      43,
+      64
+     ],
+     [
+      44,
+      64
+     ],
+     [
+      45,
+      64
+     ],
+     [
+      45,
+      63
+     ],
+     [
+      45,
+      62
+     ],
+     [
+      46,
+      62
+     ],
+     [
+      47,
+      62
+     ],
+     [
+      48,
+      62
+     ],
+     [
+      49,
+      62
+     ],
+     [
+      50,
+      62
+     ],
+     [
+      51,
+      62
+     ],
+     [
+      52,
+      62
+     ],
+     [
+      53,
+      62
+     ],
+     [
+      54,
+      62
+     ],
+     [
+      55,
+      62
+     ],
+     [
+      56,
+      62
+     ],
+     [
+      57,
+      62
+     ],
+     [
+      58,
+      62
+     ],
+     [
+      59,
+      62
+     ]
+    ],
+    "start_port": "W"
+   },
+   {
+    "edge_id": "e039",
+    "end_port": "W",
+    "points": [
+     [
+      63,
+      62
+     ],
+     [
+      64,
+      62
+     ],
+     [
+      65,
+      62
+     ],
+     [
+      66,
+      62
+     ],
+     [
+      66,
+      61
+     ],
+     [
+      66,
+      60
+     ],
+     [
+      66,
+      59
+     ],
+     [
+      66,
+      58
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e040",
+    "end_port": "in0",
+    "points": [
+     [
+      67,
+      59
+     ],
+     [
+      68,
+      59
+     ],
+     [
+      69,
+      59
+     ],
+     [
+      70,
+      59
+     ],
+     [
+      71,
+      59
+     ]
+    ],
+    "start_port": "S"
+   },
+   {
+    "edge_id": "e041",
+    "end_port": "W",
+    "points": [
+     [
+      82,
+      58
+     ],
+     [
+      83,
+      58
+     ],
+     [
+      84,
+      58
+     ],
+     [
+      85,
+      58
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e042",
+    "end_port": "in0",
+    "points": [
+     [
+      86,
+      59
+     ],
+     [
+      86,
+      60
+     ],
+     [
+      86,
+      61
+     ],
+     [
+      86,
+      62
+     ],
+     [
+      86,
+      63
+     ],
+     [
+      87,
+      63
+     ],
+     [
+      88,
+      63
+     ],
+     [
+      89,
+      63
+     ],
+     [
+      90,
+      63
+     ]
+    ],
+    "start_port": "S"
+   },
+   {
+    "edge_id": "e043",
+    "end_port": "in0",
+    "points": [
+     [
+      94,
+      63
+     ],
+     [
+      95,
+      63
+     ],
+     [
+      96,
+      63
+     ],
+     [
+      97,
+      63
+     ],
+     [
+      97,
+      62
+     ],
+     [
+      97,
+      61
+     ],
+     [
+      97,
+      60
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e044",
+    "end_port": "in0",
+    "points": [
+     [
+      87,
+      58
+     ],
+     [
+      88,
+      58
+     ],
+     [
+      89,
+      58
+     ],
+     [
+      90,
+      58
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e045",
+    "end_port": "in0",
+    "points": [
+     [
+      94,
+      58
+     ],
+     [
+      95,
+      58
+     ],
+     [
+      96,
+      58
+     ],
+     [
+      97,
+      58
+     ],
+     [
+      97,
+      57
+     ],
+     [
+      97,
+      56
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e046",
+    "end_port": "in0",
+    "points": [
+     [
+      41,
+      52
+     ],
+     [
+      42,
+      52
+     ],
+     [
+      43,
+      52
+     ],
+     [
+      43,
+      53
+     ],
+     [
+      43,
+      54
+     ],
+     [
+      43,
+      55
+     ],
+     [
+      43,
+      56
+     ],
+     [
+      43,
+      57
+     ],
+     [
+      43,
+      58
+     ],
+     [
+      43,
+      59
+     ],
+     [
+      43,
+      60
+     ],
+     [
+      43,
+      61
+     ],
+     [
+      44,
+      61
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e047",
+    "end_port": "in1",
+    "points": [
+     [
+      48,
+      61
+     ],
+     [
+      49,
+      61
+     ],
+     [
+      50,
+      61
+     ],
+     [
+      50,
+      60
+     ],
+     [
+      50,
+      59
+     ],
+     [
+      50,
+      58
+     ],
+     [
+      51,
+      58
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e048",
+    "end_port": "in0",
+    "points": [
+     [
+      41,
+      56
+     ],
+     [
+      42,
+      56
+     ],
+     [
+      43,
+      56
+     ],
+     [
+      44,
+      56
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e049",
+    "end_port": "in0",
+    "points": [
+     [
+      48,
+      56
+     ],
+     [
+      49,
+      56
+     ],
+     [
+      50,
+      56
+     ],
+     [
+      51,
+      56
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e050",
+    "end_port": "in0",
+    "points": [
+     [
+      20,
+      34
+     ],
+     [
+      21,
+      34
+     ],
+     [
+      21,
+      35
+     ],
+     [
+      21,
+      36
+     ],
+     [
+      21,
+      37
+     ],
+     [
+      21,
+      38
+     ],
+     [
+      21,
+      39
+     ],
+     [
+      21,
+      40
+     ],
+     [
+      22,
+      40
+     ],
+     [
+      23,
+      40
+     ]
+    ],
+    "start_port": "out2"
+   },
+   {
+    "edge_id": "e051",
+    "end_port": "in0",
+    "points": [
+     [
+      27,
+      40
+     ],
+     [
+      28,
+      40
+     ],
+     [
+      29,
+      40
+     ],
+     [
+      30,
+      40
+     ],
+     [
+      30,
+      41
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e052",
+    "end_port": "in0",
+    "points": [
+     [
+      20,
+      30
+     ],
+     [
+      21,
+      30
+     ],
+     [
+      21,
+      29
+     ],
+     [
+      21,
+      28
+     ],
+     [
+      21,
+      27
+     ],
+     [
+      21,
+      26
+     ],
+     [
+      21,
+      25
+     ],
+     [
+      22,
+      25
+     ],
+     [
+      23,
+      25
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e053",
+    "end_port": "in0",
+    "points": [
+     [
+      27,
+      25
+     ],
+     [
+      28,
+      25
+     ],
+     [
+      29,
+      25
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      30,
+      26
+     ],
+     [
+      30,
+      27
+     ],
+     [
+      30,
+      28
+     ],
+     [
+      30,
+      29
+     ],
+     [
+      30,
+      30
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e054",
+    "end_port": "N",
+    "points": [
+     [
+      25,
+      58
+     ],
+     [
+      25,
+      57
+     ],
+     [
+      25,
+      56
+     ],
+     [
+      25,
+      55
+     ],
+     [
+      25,
+      54
+     ],
+     [
+      26,
+      54
+     ],
+     [
+      27,
+      54
+     ],
+     [
+      28,
+      54
+     ],
+     [
+      29,
+      54
+     ],
+     [
+      30,
+      54
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e055",
+    "end_port": "in0",
+    "points": [
+     [
+      65,
+      32
+     ],
+     [
+      66,
+      32
+     ],
+     [
+      67,
+      32
+     ],
+     [
+      68,
+      32
+     ],
+     [
+      68,
+      31
+     ],
+     [
+      68,
+      30
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e056",
+    "end_port": "in0",
+    "points": [
+     [
+      24,
+      59
+     ],
+     [
+      24,
+      60
+     ],
+     [
+      25,
+      60
+     ],
+     [
+      26,
+      60
+     ],
+     [
+      27,
+      60
+     ],
+     [
+      28,
+      60
+     ]
+    ],
+    "start_port": "S"
+   },
+   {
+    "edge_id": "e057",
+    "end_port": "W",
+    "points": [
+     [
+      32,
+      60
+     ],
+     [
+      33,
+      60
+     ],
+     [
+      34,
+      60
+     ],
+     [
+      35,
+      60
+     ],
+     [
+      35,
+      59
+     ],
+     [
+      35,
+      58
+     ],
+     [
+      35,
+      57
+     ],
+     [
+      35,
+      56
+     ],
+     [
+      35,
+      55
+     ],
+     [
+      35,
+      54
+     ],
+     [
+      35,
+      53
+     ],
+     [
+      35,
+      52
+     ],
+     [
+      35,
+      51
+     ],
+     [
+      35,
+      50
+     ],
+     [
+      35,
+      49
+     ],
+     [
+      35,
+      48
+     ],
+     [
+      35,
+      47
+     ],
+     [
+      35,
+      46
+     ],
+     [
+      35,
+      45
+     ],
+     [
+      35,
+      44
+     ],
+     [
+      35,
+      43
+     ],
+     [
+      35,
+      42
+     ],
+     [
+      36,
+      42
+     ],
+     [
+      37,
+      42
+     ],
+     [
+      38,
+      42
+     ],
+     [
+      39,
+      42
+     ],
+     [
+      40,
+      42
+     ],
+     [
+      41,
+      42
+     ],
+     [
+      42,
+      42
+     ],
+     [
+      43,
+      42
+     ],
+     [
+      44,
+      42
+     ],
+     [
+      45,
+      42
+     ],
+     [
+      46,
+      42
+     ],
+     [
+      47,
+      42
+     ],
+     [
+      48,
+      42
+     ],
+     [
+      49,
+      42
+     ],
+     [
+      50,
+      42
+     ],
+     [
+      51,
+      42
+     ],
+     [
+      52,
+      42
+     ],
+     [
+      53,
+      42
+     ],
+     [
+      54,
+      42
+     ],
+     [
+      55,
+      42
+     ],
+     [
+      56,
+      42
+     ],
+     [
+      57,
+      42
+     ],
+     [
+      58,
+      42
+     ],
+     [
+      59,
+      42
+     ],
+     [
+      60,
+      42
+     ],
+     [
+      61,
+      42
+     ],
+     [
+      62,
+      42
+     ],
+     [
+      63,
+      42
+     ],
+     [
+      63,
+      41
+     ],
+     [
+      63,
+      40
+     ],
+     [
+      63,
+      39
+     ],
+     [
+      63,
+      38
+     ],
+     [
+      63,
+      37
+     ],
+     [
+      63,
+      36
+     ],
+     [
+      63,
+      35
+     ],
+     [
+      63,
+      34
+     ],
+     [
+      63,
+      33
+     ],
+     [
+      63,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e058",
+    "end_port": "in0",
+    "points": [
+     [
+      4,
+      57
+     ],
+     [
+      4,
+      56
+     ],
+     [
+      5,
+      56
+     ],
+     [
+      6,
+      56
+     ],
+     [
+      7,
+      56
+     ],
+     [
+      8,
+      56
+     ]
+    ],
+    "start_port": "N"
+   },
+   {
+    "edge_id": "e059",
+    "end_port": "in0",
+    "points": [
+     [
+      86,
+      10
+     ],
+     [
+      86,
+      11
+     ],
+     [
+      87,
+      11
+     ],
+     [
+      88,
+      11
+     ],
+     [
+      89,
+      11
+     ],
+     [
+      90,
+      11
+     ]
+    ],
+    "start_port": "S"
+   },
+   {
+    "edge_id": "e060",
+    "end_port": "in0",
+    "points": [
+     [
+      5,
+      58
+     ],
+     [
+      6,
+      58
+     ],
+     [
+      7,
+      58
+     ],
+     [
+      8,
+      58
+     ],
+     [
+      8,
+      59
+     ],
+     [
+      8,
+      60
+     ],
+     [
+      8,
+      61
+     ]
+    ],
+    "start_port": "E"
+   },
+   {
+    "edge_id": "e061",
+    "end_port": "W",
+    "points": [
+     [
+      12,
+      61
+     ],
+     [
+      13,
+      61
+     ],
+     [
+      14,
+      61
+     ],
+     [
+      15,
+      61
+     ],
+     [
+      16,
+      61
+     ],
+     [
+      17,
+      61
+     ],
+     [
+      18,
+      61
+     ],
+     [
+      19,
+      61
+     ],
+     [
+      20,
+      61
+     ],
+     [
+      21,
+      61
+     ],
+     [
+      22,
+      61
+     ],
+     [
+      22,
+      60
+     ],
+     [
+      22,
+      59
+     ],
+     [
+      22,
+      58
+     ],
+     [
+      22,
+      57
+     ],
+     [
+      22,
+      56
+     ],
+     [
+      22,
+      55
+     ],
+     [
+      22,
+      54
+     ],
+     [
+      22,
+      53
+     ],
+     [
+      22,
+      52
+     ],
+     [
+      22,
+      51
+     ],
+     [
+      22,
+      50
+     ],
+     [
+      22,
+      49
+     ],
+     [
+      22,
+      48
+     ],
+     [
+      22,
+      47
+     ],
+     [
+      22,
+      46
+     ],
+     [
+      22,
+      45
+     ],
+     [
+      22,
+      44
+     ],
+     [
+      22,
+      43
+     ],
+     [
+      22,
+      42
+     ],
+     [
+      22,
+      41
+     ],
+     [
+      22,
+      40
+     ],
+     [
+      22,
+      39
+     ],
+     [
+      22,
+      38
+     ],
+     [
+      22,
+      37
+     ],
+     [
+      22,
+      36
+     ],
+     [
+      22,
+      35
+     ],
+     [
+      22,
+      34
+     ],
+     [
+      22,
+      33
+     ],
+     [
+      22,
+      32
+     ],
+     [
+      22,
+      31
+     ],
+     [
+      22,
+      30
+     ],
+     [
+      22,
+      29
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      22,
+      27
+     ],
+     [
+      22,
+      26
+     ],
+     [
+      22,
+      25
+     ],
+     [
+      22,
+      24
+     ],
+     [
+      22,
+      23
+     ],
+     [
+      22,
+      22
+     ],
+     [
+      22,
+      21
+     ],
+     [
+      22,
+      20
+     ],
+     [
+      22,
+      19
+     ],
+     [
+      22,
+      18
+     ],
+     [
+      22,
+      17
+     ],
+     [
+      22,
+      16
+     ],
+     [
+      22,
+      15
+     ],
+     [
+      22,
+      14
+     ],
+     [
+      23,
+      14
+     ],
+     [
+      24,
+      14
+     ],
+     [
+      25,
+      14
+     ],
+     [
+      26,
+      14
+     ],
+     [
+      27,
+      14
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      29,
+      14
+     ],
+     [
+      30,
+      14
+     ],
+     [
+      31,
+      14
+     ],
+     [
+      32,
+      14
+     ],
+     [
+      33,
+      14
+     ],
+     [
+      34,
+      14
+     ],
+     [
+      35,
+      14
+     ],
+     [
+      36,
+      14
+     ],
+     [
+      37,
+      14
+     ],
+     [
+      38,
+      14
+     ],
+     [
+      39,
+      14
+     ],
+     [
+      40,
+      14
+     ],
+     [
+      41,
+      14
+     ],
+     [
+      42,
+      14
+     ],
+     [
+      43,
+      14
+     ],
+     [
+      44,
+      14
+     ],
+     [
+      45,
+      14
+     ],
+     [
+      46,
+      14
+     ],
+     [
+      47,
+      14
+     ],
+     [
+      48,
+      14
+     ],
+     [
+      49,
+      14
+     ],
+     [
+      50,
+      14
+     ],
+     [
+      51,
+      14
+     ],
+     [
+      52,
+      14
+     ],
+     [
+      53,
+      14
+     ],
+     [
+      54,
+      14
+     ],
+     [
+      55,
+      14
+     ],
+     [
+      56,
+      14
+     ],
+     [
+      57,
+      14
+     ],
+     [
+      58,
+      14
+     ],
+     [
+      59,
+      14
+     ],
+     [
+      60,
+      14
+     ],
+     [
+      61,
+      14
+     ],
+     [
+      62,
+      14
+     ],
+     [
+      63,
+      14
+     ],
+     [
+      64,
+      14
+     ],
+     [
+      65,
+      14
+     ],
+     [
+      66,
+      14
+     ],
+     [
+      67,
+      14
+     ],
+     [
+      68,
+      14
+     ],
+     [
+      69,
+      14
+     ],
+     [
+      70,
+      14
+     ],
+     [
+      71,
+      14
+     ],
+     [
+      72,
+      14
+     ],
+     [
+      73,
+      14
+     ],
+     [
+      74,
+      14
+     ],
+     [
+      75,
+      14
+     ],
+     [
+      76,
+      14
+     ],
+     [
+      77,
+      14
+     ],
+     [
+      78,
+      14
+     ],
+     [
+      79,
+      14
+     ],
+     [
+      80,
+      14
+     ],
+     [
+      81,
+      14
+     ],
+     [
+      82,
+      14
+     ],
+     [
+      83,
+      14
+     ],
+     [
+      84,
+      14
+     ],
+     [
+      85,
+      14
+     ],
+     [
+      85,
+      13
+     ],
+     [
+      85,
+      12
+     ],
+     [
+      85,
+      11
+     ],
+     [
+      85,
+      10
+     ],
+     [
+      85,
+      9
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e062",
+    "end_port": "in0",
+    "points": [
+     [
+      12,
+      33
+     ],
+     [
+      13,
+      33
+     ],
+     [
+      14,
+      33
+     ],
+     [
+      15,
+      33
+     ],
+     [
+      15,
+      32
+     ],
+     [
+      15,
+      31
+     ],
+     [
+      15,
+      30
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e063",
+    "end_port": "in0",
+    "points": [
+     [
+      92,
+      33
+     ],
+     [
+      93,
+      33
+     ],
+     [
+      94,
+      33
+     ],
+     [
+      95,
+      33
+     ],
+     [
+      95,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e064",
+    "end_port": "W",
+    "points": [
+     [
+      35,
+      26
+     ],
+     [
+      36,
+      26
+     ],
+     [
+      37,
+      26
+     ],
+     [
+      38,
+      26
+     ],
+     [
+      39,
+      26
+     ],
+     [
+      39,
+      27
+     ],
+     [
+      39,
+      28
+     ],
+     [
+      39,
+      29
+     ],
+     [
+      39,
+      30
+     ],
+     [
+      39,
+      31
+     ],
+     [
+      39,
+      32
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e065",
+    "end_port": "N",
+    "points": [
+     [
+      63,
+      57
+     ],
+     [
+      64,
+      57
+     ],
+     [
+      65,
+      57
+     ],
+     [
+      66,
+      57
+     ],
+     [
+      67,
+      57
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e066",
+    "end_port": "in0",
+    "points": [
+     [
+      48,
+      11
+     ],
+     [
+      49,
+      11
+     ],
+     [
+      50,
+      11
+     ],
+     [
+      51,
+      11
+     ],
+     [
+      51,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e067",
+    "end_port": "in0",
+    "points": [
+     [
+      40,
+      63
+     ],
+     [
+      41,
+      63
+     ],
+     [
+      42,
+      63
+     ],
+     [
+      43,
+      63
+     ],
+     [
+      44,
+      63
+     ],
+     [
+      44,
+      64
+     ],
+     [
+      44,
+      65
+     ],
+     [
+      44,
+      66
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e068",
+    "end_port": "in0",
+    "points": [
+     [
+      94,
+      11
+     ],
+     [
+      95,
+      11
+     ],
+     [
+      96,
+      11
+     ],
+     [
+      97,
+      11
+     ],
+     [
+      97,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e069",
+    "end_port": "in0",
+    "points": [
+     [
+      75,
+      59
+     ],
+     [
+      76,
+      59
+     ],
+     [
+      77,
+      59
+     ],
+     [
+      78,
+      59
+     ],
+     [
+      78,
+      58
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e070",
+    "end_port": "S",
+    "points": [
+     [
+      35,
+      37
+     ],
+     [
+      36,
+      37
+     ],
+     [
+      37,
+      37
+     ],
+     [
+      38,
+      37
+     ],
+     [
+      39,
+      37
+     ],
+     [
+      40,
+      37
+     ],
+     [
+      40,
+      36
+     ],
+     [
+      40,
+      35
+     ],
+     [
+      40,
+      34
+     ],
+     [
+      40,
+      33
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e071",
+    "end_port": "S",
+    "points": [
+     [
+      62,
+      13
+     ],
+     [
+      63,
+      13
+     ],
+     [
+      64,
+      13
+     ],
+     [
+      65,
+      13
+     ],
+     [
+      66,
+      13
+     ],
+     [
+      66,
+      12
+     ],
+     [
+      66,
+      11
+     ],
+     [
+      66,
+      10
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e072",
+    "end_port": "sig0",
+    "points": [
+     [
+      90,
+      29
+     ],
+     [
+      91,
+      29
+     ],
+     [
+      92,
+      29
+     ],
+     [
+      93,
+      29
+     ],
+     [
+      94,
+      29
+     ],
+     [
+      95,
+      29
+     ],
+     [
+      96,
+      29
+     ],
+     [
+      97,
+      29
+     ],
+     [
+      98,
+      29
+     ],
+     [
+      99,
+      29
+     ],
+     [
+      100,
+      29
+     ],
+     [
+      101,
+      29
+     ],
+     [
+      102,
+      29
+     ],
+     [
+      103,
+      29
+     ],
+     [
+      104,
+      29
+     ],
+     [
+      105,
+      29
+     ],
+     [
+      106,
+      29
+     ],
+     [
+      107,
+      29
+     ],
+     [
+      108,
+      29
+     ],
+     [
+      108,
+      30
+     ],
+     [
+      108,
+      31
+     ],
+     [
+      108,
+      32
+     ],
+     [
+      108,
+      33
+     ],
+     [
+      108,
+      34
+     ],
+     [
+      108,
+      35
+     ],
+     [
+      108,
+      36
+     ],
+     [
+      108,
+      37
+     ],
+     [
+      108,
+      38
+     ],
+     [
+      108,
+      39
+     ],
+     [
+      108,
+      40
+     ],
+     [
+      108,
+      41
+     ],
+     [
+      108,
+      42
+     ],
+     [
+      108,
+      43
+     ],
+     [
+      108,
+      44
+     ],
+     [
+      108,
+      45
+     ],
+     [
+      108,
+      46
+     ],
+     [
+      108,
+      47
+     ],
+     [
+      108,
+      48
+     ],
+     [
+      108,
+      49
+     ],
+     [
+      107,
+      49
+     ],
+     [
+      106,
+      49
+     ],
+     [
+      105,
+      49
+     ],
+     [
+      104,
+      49
+     ],
+     [
+      103,
+      49
+     ],
+     [
+      102,
+      49
+     ],
+     [
+      101,
+      49
+     ],
+     [
+      100,
+      49
+     ],
+     [
+      99,
+      49
+     ],
+     [
+      98,
+      49
+     ],
+     [
+      97,
+      49
+     ],
+     [
+      96,
+      49
+     ],
+     [
+      95,
+      49
+     ],
+     [
+      94,
+      49
+     ],
+     [
+      93,
+      49
+     ],
+     [
+      92,
+      49
+     ],
+     [
+      91,
+      49
+     ],
+     [
+      91,
+      50
+     ]
+    ],
+    "start_port": "sig0"
+   },
+   {
+    "edge_id": "e073",
+    "end_port": "sig0",
+    "points": [
+     [
+      93,
+      50
+     ],
+     [
+      94,
+      50
+     ],
+     [
+      95,
+      50
+     ],
+     [
+      96,
+      50
+     ],
+     [
+      97,
+      50
+     ],
+     [
+      98,
+      50
+     ],
+     [
+      99,
+      50
+     ],
+     [
+      100,
+      50
+     ],
+     [
+      101,
+      50
+     ],
+     [
+      102,
+      50
+     ],
+     [
+      103,
+      50
+     ],
+     [
+      103,
+      51
+     ],
+     [
+      103,
+      52
+     ],
+     [
+      103,
+      53
+     ],
+     [
+      103,
+      54
+     ],
+     [
+      103,
+      55
+     ],
+     [
+      103,
+      56
+     ],
+     [
+      103,
+      57
+     ],
+     [
+      103,
+      58
+     ],
+     [
+      103,
+      59
+     ],
+     [
+      102,
+      59
+     ],
+     [
+      101,
+      59
+     ],
+     [
+      100,
+      59
+     ],
+     [
+      99,
+      59
+     ],
+     [
+      98,
+      59
+     ],
+     [
+      97,
+      59
+     ],
+     [
+      96,
+      59
+     ],
+     [
+      95,
+      59
+     ],
+     [
+      94,
+      59
+     ],
+     [
+      93,
+      59
+     ],
+     [
+      92,
+      59
+     ],
+     [
+      92,
+      60
+     ],
+     [
+      92,
+      61
+     ]
+    ],
+    "start_port": "sig1"
+   },
+   {
+    "edge_id": "e074",
+    "end_port": "sig0",
+    "points": [
+     [
+      60,
+      9
+     ],
+     [
+      60,
+      8
+     ],
+     [
+      59,
+      8
+     ],
+     [
+      58,
+      8
+     ],
+     [
+      57,
+      8
+     ],
+     [
+      56,
+      8
+     ],
+     [
+      55,
+      8
+     ],
+     [
+      54,
+      8
+     ],
+     [
+      53,
+      8
+     ],
+     [
+      52,
+      8
+     ],
+     [
+      51,
+      8
+     ],
+     [
+      50,
+      8
+     ],
+     [
+      49,
+      8
+     ],
+     [
+      49,
+      9
+     ],
+     [
+      49,
+      10
+     ],
+     [
+      49,
+      11
+     ],
+     [
+      49,
+      12
+     ],
+     [
+      49,
+      13
+     ],
+     [
+      49,
+      14
+     ],
+     [
+      49,
+      15
+     ],
+     [
+      49,
+      16
+     ],
+     [
+      49,
+      17
+     ],
+     [
+      49,
+      18
+     ],
+     [
+      49,
+      19
+     ],
+     [
+      49,
+      20
+     ],
+     [
+      49,
+      21
+     ],
+     [
+      49,
+      22
+     ],
+     [
+      49,
+      23
+     ],
+     [
+      49,
+      24
+     ],
+     [
+      49,
+      25
+     ],
+     [
+      49,
+      26
+     ],
+     [
+      49,
+      27
+     ],
+     [
+      49,
+      28
+     ],
+     [
+      49,
+      29
+     ],
+     [
+      49,
+      30
+     ],
+     [
+      49,
+      31
+     ],
+     [
+      49,
+      32
+     ],
+     [
+      49,
+      33
+     ],
+     [
+      49,
+      34
+     ],
+     [
+      49,
+      35
+     ],
+     [
+      49,
+      36
+     ],
+     [
+      49,
+      37
+     ],
+     [
+      49,
+      38
+     ],
+     [
+      49,
+      39
+     ],
+     [
+      49,
+      40
+     ],
+     [
+      49,
+      41
+     ],
+     [
+      49,
+      42
+     ],
+     [
+      49,
+      43
+     ],
+     [
+      49,
+      44
+     ],
+     [
+      49,
+      45
+     ],
+     [
+      49,
+      46
+     ],
+     [
+      48,
+      46
+     ],
+     [
+      47,
+      46
+     ],
+     [
+      46,
+      46
+     ],
+     [
+      45,
+      46
+     ],
+     [
+      45,
+      47
+     ],
+     [
+      45,
+      48
+     ]
+    ],
+    "start_port": "sig0"
+   },
+   {
+    "edge_id": "e075",
+    "end_port": "sig0",
+    "points": [
+     [
+      47,
+      48
+     ],
+     [
+      48,
+      48
+     ],
+     [
+      49,
+      48
+     ],
+     [
+      49,
+      49
+     ],
+     [
+      49,
+      50
+     ],
+     [
+      49,
+      51
+     ],
+     [
+      49,
+      52
+     ],
+     [
+      49,
+      53
+     ],
+     [
+      49,
+      54
+     ],
+     [
+      49,
+      55
+     ],
+     [
+      49,
+      56
+     ],
+     [
+      49,
+      57
+     ],
+     [
+      49,
+      58
+     ],
+     [
+      49,
+      59
+     ],
+     [
+      49,
+      60
+     ],
+     [
+      49,
+      61
+     ],
+     [
+      49,
+      62
+     ],
+     [
+      49,
+      63
+     ],
+     [
+      49,
+      64
+     ],
+     [
+      48,
+      64
+     ],
+     [
+      47,
+      64
+     ],
+     [
+      46,
+      64
+     ]
+    ],
+    "start_port": "sig1"
+   }
+  ],
+  "rows": 72,
+  "style": null
+ },
+ "question": {
+  "answer": true,
+  "answer_type": "bool",
+  "evidence": [
+   "e034",
+   "e035",
+   "e036",
+   "e048",
+   "e049",
+   "e054",
+   "e067",
+   "n031",
+   "n032",
+   "n033",
+   "n034",
+   "n045",
+   "n046",
+   "n051",
+   "n062"
+  ],
+  "program": "reach(IN-444,T-129)",
+  "qtype": "Q1_REACH",
+  "text": "With the valves in the positions shown, can fluid get from IN-444 to T-129 through the piping? Pipes can carry flow in either direction, except that a check valve passes flow only in its marked direction and a closed valve blocks flow."
+ },
+ "render_px": [
+  1536,
+  1190
+ ],
+ "seed": 101,
+ "twin_of": null
+}

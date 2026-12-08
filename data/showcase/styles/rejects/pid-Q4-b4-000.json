@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "LABEL_COLLISION",
+   "detail": "label n000 is 7px high",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "LABEL_COLLISION",
+ "detail": "label n000 is 7px high",
+ "item_id": "pid-Q4-b4-000",
+ "stage": "certify"
+}

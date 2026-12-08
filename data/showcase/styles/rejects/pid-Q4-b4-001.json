@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "LOW_CONTRAST",
+   "detail": "element 35 (pipe e034): contrast 80 grey levels, 32% of reference, CNR 17.8",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "LOW_CONTRAST",
+ "detail": "element 35 (pipe e034): contrast 80 grey levels, 32% of reference, CNR 17.8",
+ "item_id": "pid-Q4-b4-001",
+ "stage": "certify"
+}

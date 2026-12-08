@@ -1,0 +1,972 @@
+{
+ "bin": 0,
+ "config_hash": "6e4037961b334d625a5bf4850335a935f5431e60e98a8881848a4b7b79f19737",
+ "difficulty": {
+  "min_gap_cells": 1,
+  "n_drains": 0,
+  "n_feeds": 0,
+  "n_instruments": 4,
+  "n_loops": 0,
+  "n_recycles": 0,
+  "n_sinks": 1,
+  "n_sources": 1,
+  "n_units": 2,
+  "p_bypass": 0.2,
+  "sweeps": 2
+ },
+ "family": "pid",
+ "generator_version": "0.2.0",
+ "graph": {
+  "edges": [
+   {
+    "directed": true,
+    "id": "e000",
+    "kind": "process",
+    "u": "n000",
+    "v": "n009"
+   },
+   {
+    "directed": true,
+    "id": "e001",
+    "kind": "process",
+    "u": "n001",
+    "v": "n012"
+   },
+   {
+    "directed": true,
+    "id": "e002",
+    "kind": "process",
+    "u": "n002",
+    "v": "n011"
+   },
+   {
+    "directed": true,
+    "id": "e003",
+    "kind": "process",
+    "u": "n003",
+    "v": "n010"
+   },
+   {
+    "directed": true,
+    "id": "e004",
+    "kind": "process",
+    "u": "n004",
+    "v": "n005"
+   },
+   {
+    "directed": true,
+    "id": "e005",
+    "kind": "process",
+    "u": "n005",
+    "v": "n006"
+   },
+   {
+    "directed": true,
+    "id": "e006",
+    "kind": "process",
+    "u": "n007",
+    "v": "n008"
+   },
+   {
+    "directed": true,
+    "id": "e007",
+    "kind": "process",
+    "u": "n008",
+    "v": "n004"
+   },
+   {
+    "directed": true,
+    "id": "e008",
+    "kind": "process",
+    "u": "n009",
+    "v": "n001"
+   },
+   {
+    "directed": true,
+    "id": "e009",
+    "kind": "process",
+    "u": "n010",
+    "v": "n004"
+   },
+   {
+    "directed": true,
+    "id": "e010",
+    "kind": "process",
+    "u": "n011",
+    "v": "n003"
+   },
+   {
+    "directed": true,
+    "id": "e011",
+    "kind": "process",
+    "u": "n012",
+    "v": "n002"
+   }
+  ],
+  "meta": {
+   "min_gap_cells": 1,
+   "n_drains": 0,
+   "n_feeds": 0,
+   "n_instruments": 4,
+   "n_loops": 0,
+   "n_recycles": 0,
+   "n_sinks": 1,
+   "n_sources": 1,
+   "n_units": 2,
+   "sweeps": 2
+  },
+  "nodes": [
+   {
+    "id": "n000",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-498"
+   },
+   {
+    "id": "n001",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-347"
+   },
+   {
+    "id": "n002",
+    "kind": "pump",
+    "state": null,
+    "tag": "P-140"
+   },
+   {
+    "id": "n003",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-354"
+   },
+   {
+    "id": "n004",
+    "kind": "tank",
+    "state": null,
+    "tag": "T-161"
+   },
+   {
+    "id": "n005",
+    "kind": "valve_check",
+    "state": null,
+    "tag": "NRV-351"
+   },
+   {
+    "id": "n006",
+    "kind": "sink",
+    "state": null,
+    "tag": "OUT-552"
+   },
+   {
+    "id": "n007",
+    "kind": "source",
+    "state": null,
+    "tag": "IN-471"
+   },
+   {
+    "id": "n008",
+    "kind": "valve_gate",
+    "state": "open",
+    "tag": "XV-324"
+   },
+   {
+    "id": "n009",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-137"
+   },
+   {
+    "id": "n010",
+    "kind": "instrument",
+    "state": null,
+    "tag": "TT-292"
+   },
+   {
+    "id": "n011",
+    "kind": "instrument",
+    "state": null,
+    "tag": "TT-808"
+   },
+   {
+    "id": "n012",
+    "kind": "instrument",
+    "state": null,
+    "tag": "PT-302"
+   }
+  ]
+ },
+ "idbuf_path": "candidates/pid-Q2-b0-001/idbuf.png",
+ "image_path": "candidates/pid-Q2-b0-001/image.png",
+ "item_hash": "93899950bb1dbfb7695236fcf2f0321187132907bc62077c2c300915d17f7295",
+ "item_id": "pid-Q2-b0-001",
+ "layout": {
+  "cols": 49,
+  "crossings": [],
+  "mirrored": false,
+  "placed": [
+   {
+    "h": 1,
+    "node_id": "n000",
+    "ports": {
+     "out0": [
+      9,
+      5
+     ]
+    },
+    "w": 5,
+    "x": 4,
+    "y": 5
+   },
+   {
+    "h": 2,
+    "node_id": "n001",
+    "ports": {
+     "in0": [
+      19,
+      6
+     ],
+     "out0": [
+      23,
+      6
+     ]
+    },
+    "w": 3,
+    "x": 20,
+    "y": 5
+   },
+   {
+    "h": 4,
+    "node_id": "n002",
+    "ports": {
+     "in0": [
+      33,
+      6
+     ],
+     "out0": [
+      38,
+      6
+     ]
+    },
+    "w": 4,
+    "x": 34,
+    "y": 4
+   },
+   {
+    "h": 2,
+    "node_id": "n003",
+    "ports": {
+     "in0": [
+      4,
+      17
+     ],
+     "out0": [
+      8,
+      17
+     ]
+    },
+    "w": 3,
+    "x": 5,
+    "y": 16
+   },
+   {
+    "h": 6,
+    "node_id": "n004",
+    "ports": {
+     "in0": [
+      19,
+      18
+     ],
+     "in1": [
+      19,
+      20
+     ],
+     "out0": [
+      24,
+      18
+     ]
+    },
+    "w": 4,
+    "x": 20,
+    "y": 16
+   },
+   {
+    "h": 2,
+    "node_id": "n005",
+    "ports": {
+     "in0": [
+      27,
+      19
+     ],
+     "out0": [
+      31,
+      19
+     ]
+    },
+    "w": 3,
+    "x": 28,
+    "y": 18
+   },
+   {
+    "h": 1,
+    "node_id": "n006",
+    "ports": {
+     "in0": [
+      34,
+      19
+     ]
+    },
+    "w": 5,
+    "x": 35,
+    "y": 19
+   },
+   {
+    "h": 1,
+    "node_id": "n007",
+    "ports": {
+     "out0": [
+      9,
+      21
+     ]
+    },
+    "w": 5,
+    "x": 4,
+    "y": 21
+   },
+   {
+    "h": 2,
+    "node_id": "n008",
+    "ports": {
+     "in0": [
+      12,
+      23
+     ],
+     "out0": [
+      16,
+      23
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 22
+   },
+   {
+    "h": 4,
+    "node_id": "n009",
+    "ports": {
+     "in0": [
+      12,
+      7
+     ],
+     "out0": [
+      16,
+      7
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 4
+   },
+   {
+    "h": 4,
+    "node_id": "n010",
+    "ports": {
+     "in0": [
+      12,
+      18
+     ],
+     "out0": [
+      16,
+      18
+     ]
+    },
+    "w": 3,
+    "x": 13,
+    "y": 15
+   },
+   {
+    "h": 4,
+    "node_id": "n011",
+    "ports": {
+     "in0": [
+      41,
+      7
+     ],
+     "out0": [
+      45,
+      7
+     ]
+    },
+    "w": 3,
+    "x": 42,
+    "y": 4
+   },
+   {
+    "h": 4,
+    "node_id": "n012",
+    "ports": {
+     "in0": [
+      26,
+      7
+     ],
+     "out0": [
+      30,
+      7
+     ]
+    },
+    "w": 3,
+    "x": 27,
+    "y": 4
+   }
+  ],
+  "routes": [
+   {
+    "edge_id": "e000",
+    "end_port": "in0",
+    "points": [
+     [
+      9,
+      5
+     ],
+     [
+      10,
+      5
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      5
+     ],
+     [
+      12,
+      6
+     ],
+     [
+      12,
+      7
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e001",
+    "end_port": "in0",
+    "points": [
+     [
+      23,
+      6
+     ],
+     [
+      24,
+      6
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      26,
+      6
+     ],
+     [
+      26,
+      7
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e002",
+    "end_port": "in0",
+    "points": [
+     [
+      38,
+      6
+     ],
+     [
+      39,
+      6
+     ],
+     [
+      40,
+      6
+     ],
+     [
+      41,
+      6
+     ],
+     [
+      41,
+      7
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e003",
+    "end_port": "in0",
+    "points": [
+     [
+      8,
+      17
+     ],
+     [
+      9,
+      17
+     ],
+     [
+      10,
+      17
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      12,
+      17
+     ],
+     [
+      12,
+      18
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e004",
+    "end_port": "in0",
+    "points": [
+     [
+      24,
+      18
+     ],
+     [
+      25,
+      18
+     ],
+     [
+      26,
+      18
+     ],
+     [
+      27,
+      18
+     ],
+     [
+      27,
+      19
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e005",
+    "end_port": "in0",
+    "points": [
+     [
+      31,
+      19
+     ],
+     [
+      32,
+      19
+     ],
+     [
+      33,
+      19
+     ],
+     [
+      34,
+      19
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e006",
+    "end_port": "in0",
+    "points": [
+     [
+      9,
+      21
+     ],
+     [
+      10,
+      21
+     ],
+     [
+      11,
+      21
+     ],
+     [
+      12,
+      21
+     ],
+     [
+      12,
+      22
+     ],
+     [
+      12,
+      23
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e007",
+    "end_port": "in1",
+    "points": [
+     [
+      16,
+      23
+     ],
+     [
+      17,
+      23
+     ],
+     [
+      18,
+      23
+     ],
+     [
+      19,
+      23
+     ],
+     [
+      19,
+      22
+     ],
+     [
+      19,
+      21
+     ],
+     [
+      19,
+      20
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e008",
+    "end_port": "in0",
+    "points": [
+     [
+      16,
+      7
+     ],
+     [
+      17,
+      7
+     ],
+     [
+      18,
+      7
+     ],
+     [
+      19,
+      7
+     ],
+     [
+      19,
+      6
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e009",
+    "end_port": "in0",
+    "points": [
+     [
+      16,
+      18
+     ],
+     [
+      17,
+      18
+     ],
+     [
+      18,
+      18
+     ],
+     [
+      19,
+      18
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e010",
+    "end_port": "in0",
+    "points": [
+     [
+      45,
+      7
+     ],
+     [
+      45,
+      8
+     ],
+     [
+      45,
+      9
+     ],
+     [
+      45,
+      10
+     ],
+     [
+      45,
+      11
+     ],
+     [
+      45,
+      12
+     ],
+     [
+      45,
+      13
+     ],
+     [
+      45,
+      14
+     ],
+     [
+      44,
+      14
+     ],
+     [
+      43,
+      14
+     ],
+     [
+      42,
+      14
+     ],
+     [
+      41,
+      14
+     ],
+     [
+      40,
+      14
+     ],
+     [
+      39,
+      14
+     ],
+     [
+      38,
+      14
+     ],
+     [
+      37,
+      14
+     ],
+     [
+      36,
+      14
+     ],
+     [
+      35,
+      14
+     ],
+     [
+      34,
+      14
+     ],
+     [
+      33,
+      14
+     ],
+     [
+      32,
+      14
+     ],
+     [
+      31,
+      14
+     ],
+     [
+      30,
+      14
+     ],
+     [
+      29,
+      14
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      27,
+      14
+     ],
+     [
+      26,
+      14
+     ],
+     [
+      25,
+      14
+     ],
+     [
+      24,
+      14
+     ],
+     [
+      23,
+      14
+     ],
+     [
+      22,
+      14
+     ],
+     [
+      21,
+      14
+     ],
+     [
+      20,
+      14
+     ],
+     [
+      19,
+      14
+     ],
+     [
+      18,
+      14
+     ],
+     [
+      17,
+      14
+     ],
+     [
+      16,
+      14
+     ],
+     [
+      15,
+      14
+     ],
+     [
+      14,
+      14
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      11,
+      14
+     ],
+     [
+      10,
+      14
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      7,
+      14
+     ],
+     [
+      6,
+      14
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      4,
+      17
+     ]
+    ],
+    "start_port": "out0"
+   },
+   {
+    "edge_id": "e011",
+    "end_port": "in0",
+    "points": [
+     [
+      30,
+      7
+     ],
+     [
+      31,
+      7
+     ],
+     [
+      32,
+      7
+     ],
+     [
+      33,
+      7
+     ],
+     [
+      33,
+      6
+     ]
+    ],
+    "start_port": "out0"
+   }
+  ],
+  "rows": 28,
+  "style": null
+ },
+ "question": {
+  "answer": [
+   "XV-324",
+   "XV-347"
+  ],
+  "answer_type": "tag_set",
+  "evidence": [
+   "n001",
+   "n006",
+   "n008"
+  ],
+  "program": "isolate(OUT-552)",
+  "qtype": "Q2_ISOLATE",
+  "text": "Which valves must be closed to isolate OUT-552 from every feed (IN) line, using as few valves as possible? Pipes can carry flow in either direction, except that a check valve passes flow only in its marked direction and a closed valve blocks flow. Check valves cannot be closed."
+ },
+ "render_px": [
+  1536,
+  762
+ ],
+ "seed": 2026,
+ "twin_of": null
+}

@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "TWIN_NOFLIP",
+   "detail": "needs a flipping twin: no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TWIN_NOFLIP",
+ "detail": "no answer-flipping, layout-preserving edit",
+ "item_id": "pid-Q1-b3-000",
+ "stage": "certify"
+}

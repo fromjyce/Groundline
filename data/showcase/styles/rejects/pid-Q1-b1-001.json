@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "identical text and opposite twin answer",
+   "passed": true
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "OCCLUDED",
+   "detail": "element 40 visibility below 0.60",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "OCCLUDED",
+ "detail": "element 40 visibility below 0.60",
+ "item_id": "pid-Q1-b1-001",
+ "stage": "certify"
+}

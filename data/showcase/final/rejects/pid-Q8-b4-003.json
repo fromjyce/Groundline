@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "convention pair: identical graph and answer, drawing mirrored",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "TINY_ELEMENT",
+   "detail": "element 7: 35px",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TINY_ELEMENT",
+ "detail": "element 7: 35px",
+ "item_id": "pid-Q8-b4-003",
+ "stage": "certify"
+}

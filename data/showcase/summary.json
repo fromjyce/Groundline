@@ -1,0 +1,82 @@
+{
+ "generator_version": "0.2.0",
+ "runs": [
+  {
+   "dir": "final",
+   "grid": "grid_final.yaml",
+   "label": "Finals grid (all types)",
+   "n": null,
+   "seconds": {
+    "certify": 67.37,
+    "generate": 44.55
+   },
+   "seed": 2026
+  },
+  {
+   "dir": "styles",
+   "grid": "grid_styles.yaml",
+   "label": "Style variation (all types, seeded drawing styles)",
+   "n": null,
+   "seconds": {
+    "certify": 42.99,
+    "generate": 24.16
+   },
+   "seed": 2027
+  },
+  {
+   "dir": "q1-seed-101",
+   "grid": "grid_q1_pilot.yaml",
+   "label": "Q1 sweep seed 101",
+   "n": 20,
+   "seconds": {
+    "certify": 9.48,
+    "generate": 4.69
+   },
+   "seed": 101
+  },
+  {
+   "dir": "q1-seed-202",
+   "grid": "grid_q1_pilot.yaml",
+   "label": "Q1 sweep seed 202",
+   "n": 20,
+   "seconds": {
+    "certify": 8.15,
+    "generate": 4.74
+   },
+   "seed": 202
+  },
+  {
+   "dir": "q1-seed-303",
+   "grid": "grid_q1_pilot.yaml",
+   "label": "Q1 sweep seed 303",
+   "n": 20,
+   "seconds": {
+    "certify": 10.29,
+    "generate": 4.49
+   },
+   "seed": 303
+  },
+  {
+   "dir": "q1-seed-404",
+   "grid": "grid_q1_pilot.yaml",
+   "label": "Q1 sweep seed 404",
+   "n": 20,
+   "seconds": {
+    "certify": 9.82,
+    "generate": 4.85
+   },
+   "seed": 404
+  },
+  {
+   "dir": "q1-seed-505",
+   "grid": "grid_q1_pilot.yaml",
+   "label": "Q1 sweep seed 505",
+   "n": 20,
+   "seconds": {
+    "certify": 8.75,
+    "generate": 4.8
+   },
+   "seed": 505
+  }
+ ]
+}

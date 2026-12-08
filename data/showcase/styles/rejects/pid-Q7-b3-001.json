@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "min evidence contrast 155 grey levels",
+   "passed": true
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "TWIN_NOFLIP",
+ "detail": "no answer-flipping, layout-preserving edit",
+ "item_id": "pid-Q7-b3-001",
+ "stage": "certify"
+}

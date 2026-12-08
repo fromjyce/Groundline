@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "TWIN_NOFLIP",
+   "detail": "needs a flipping twin: no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": "ROUNDTRIP_MISMATCH",
+   "detail": "e026: check-valve flow direction is not visible",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "ROUNDTRIP_MISMATCH",
+ "detail": "e026: check-valve flow direction is not visible",
+ "item_id": "pid-Q1-b3-001",
+ "stage": "certify"
+}

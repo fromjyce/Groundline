@@ -1,0 +1,3094 @@
+{
+ "items_tested": 64,
+ "records": {
+  "control_rerender": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "PASSED: min evidence contrast 83 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 83 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "PASSED: min evidence contrast 185 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 185 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "PASSED: min evidence contrast 128 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "PASSED: min evidence contrast 128 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "PASSED: min evidence contrast 80 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 80 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "PASSED: min evidence contrast 101 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 101 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "PASSED: min evidence contrast 114 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 114 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000-tw",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "PASSED: min evidence contrast 164 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 164 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001",
+    "reason": "PASSED: min evidence contrast 126 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 126 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "PASSED: min evidence contrast 112 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 112 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "PASSED: min evidence contrast 188 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 188 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "PASSED: min evidence contrast 71 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 71 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "PASSED: min evidence contrast 180 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 180 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "PASSED: min evidence contrast 150 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 150 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "PASSED: min evidence contrast 87 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 87 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "PASSED: min evidence contrast 79 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 80 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "PASSED: min evidence contrast 118 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "PASSED: min evidence contrast 118 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000",
+    "reason": "PASSED: min evidence contrast 106 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 106 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000",
+    "reason": "PASSED: min evidence contrast 129 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 129 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "PASSED: min evidence contrast 134 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 134 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "PASSED: min evidence contrast 131 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 130 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "PASSED: min evidence contrast 193 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 193 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "PASSED: min evidence contrast 74 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 75 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "PASSED: min evidence contrast 133 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "PASSED: min evidence contrast 137 grey levels",
+    "status": "missed"
+   }
+  ],
+  "control_shift": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 82 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "PASSED: min evidence contrast 185 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 185 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "PASSED: min evidence contrast 128 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "PASSED: min evidence contrast 128 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "PASSED: min evidence contrast 80 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 80 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 100 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "PASSED: min evidence contrast 114 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 114 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000-tw",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "PASSED: min evidence contrast 164 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 164 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001",
+    "reason": "PASSED: min evidence contrast 126 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 126 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "PASSED: min evidence contrast 157 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 157 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "PASSED: min evidence contrast 112 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 112 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "PASSED: min evidence contrast 188 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 188 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "PASSED: min evidence contrast 70 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 70 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "PASSED: min evidence contrast 180 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 180 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "PASSED: min evidence contrast 150 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 150 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "PASSED: min evidence contrast 88 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 88 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "PASSED: min evidence contrast 78 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 79 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 156 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "PASSED: min evidence contrast 119 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000-tw",
+    "reason": "PASSED: min evidence contrast 105 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000",
+    "reason": "PASSED: min evidence contrast 129 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000-tw",
+    "reason": "PASSED: min evidence contrast 129 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001",
+    "reason": "PASSED: min evidence contrast 83 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 83 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "PASSED: min evidence contrast 134 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "PASSED: min evidence contrast 134 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "PASSED: min evidence contrast 131 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "PASSED: min evidence contrast 130 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "PASSED: min evidence contrast 193 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "PASSED: min evidence contrast 193 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "PASSED: min evidence contrast 108 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "PASSED: min evidence contrast 74 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "PASSED: min evidence contrast 74 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "PASSED: min evidence contrast 132 grey levels",
+    "status": "missed"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "PASSED: min evidence contrast 135 grey levels",
+    "status": "missed"
+   }
+  ],
+  "delete": [
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b0-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b0-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "ROUNDTRIP_MISMATCH: e005: check-valve flow direction is not visible",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "ROUNDTRIP_MISMATCH: e005: check-valve flow direction is not visible",
+    "status": "detected"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b3-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b3-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q1-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b4-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q2-b4-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b1-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b1-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q3-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "ROUNDTRIP_MISMATCH: e010: check-valve flow direction is not visible",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "ROUNDTRIP_MISMATCH: e010: check-valve flow direction is not visible",
+    "status": "detected"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q4-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q4-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b0-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b0-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b1-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b1-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b4-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q6-b4-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q7-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b0-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b0-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b1-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b1-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no evidence arrow adjacent to a check valve",
+    "item_id": "pid-Q8-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "ROUNDTRIP_MISMATCH: e046: check-valve flow direction is not visible",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "ROUNDTRIP_MISMATCH: e046: check-valve flow direction is not visible",
+    "status": "detected"
+   }
+  ],
+  "label_overlap": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e006",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e006",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "OCCLUDED: element 8 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "OCCLUDED: element 8 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "LABEL_COLLISION: label n015 overlaps pipe e032",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "LABEL_COLLISION: label n015 overlaps pipe e032",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "LABEL_COLLISION: label n000 overlaps pipe e008",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "LABEL_COLLISION: label n000 overlaps pipe e008",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "LABEL_COLLISION: label n018 overlaps pipe e064",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "LABEL_COLLISION: label n018 overlaps pipe e064",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e007",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e007",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "OCCLUDED: element 4 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "OCCLUDED: element 4 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "OCCLUDED: element 6 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "OCCLUDED: element 6 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q2-b4-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q2-b4-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e003",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e003",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q3-b1-001",
+    "reason": "OCCLUDED: element 18 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q3-b1-001-tw",
+    "reason": "OCCLUDED: element 18 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "LABEL_COLLISION: label n010 overlaps pipe e010",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "LABEL_COLLISION: label n010 overlaps pipe e010",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "OCCLUDED: element 47 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "OCCLUDED: element 47 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "LABEL_COLLISION: label n007 overlaps pipe e019",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "LABEL_COLLISION: label n007 overlaps pipe e019j",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "LABEL_COLLISION: label n017 overlaps pipe e018",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "LABEL_COLLISION: label n017 overlaps pipe e018j",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e013",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e013",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e005",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e005",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "OCCLUDED: element 14 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "OCCLUDED: element 14 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "OCCLUDED: element 8 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "OCCLUDED: element 8 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "LABEL_COLLISION: label n020 overlaps pipe e030",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "LABEL_COLLISION: label n020 overlaps pipe e030",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "OCCLUDED: element 46 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "OCCLUDED: element 46 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "LABEL_COLLISION: label n017 overlaps pipe e056",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "LABEL_COLLISION: label n017 overlaps pipe e056",
+    "status": "detected"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "evidence needs both a pipe and a label",
+    "item_id": "pid-Q7-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e014",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "LABEL_COLLISION: label n002 overlaps pipe e014",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e005",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e005",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "OCCLUDED: element 17 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "OCCLUDED: element 17 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e009",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e009",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e059",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "LABEL_COLLISION: label n005 overlaps pipe e059",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "TINY_ELEMENT: element 52: 27px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": false,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "TINY_ELEMENT: element 52: 26px",
+    "status": "detected"
+   }
+  ],
+  "merge": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "SEP_FAIL: e006/e010 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "SEP_FAIL: e006/e010 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "SEP_FAIL: e003/e004 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "SEP_FAIL: e003/e004 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "SEP_FAIL: e018/e025 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "SEP_FAIL: e018/e025 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "SEP_FAIL: e000/e003 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "SEP_FAIL: e000/e003 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "SEP_FAIL: e022/e025 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "SEP_FAIL: e022/e025 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "SEP_FAIL: e028/e043 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "SEP_FAIL: e028/e043 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "SEP_FAIL: e012/e020 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "SEP_FAIL: e012/e020 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "SEP_FAIL: e015/e027 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "SEP_FAIL: e015/e027 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000",
+    "reason": "SEP_FAIL: e031/e044 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000-tw",
+    "reason": "SEP_FAIL: e031/e044 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "SEP_FAIL: e003/e005 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "SEP_FAIL: e003/e005 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001",
+    "reason": "SEP_FAIL: e001/e019 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001-tw",
+    "reason": "SEP_FAIL: e001/e019 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "SEP_FAIL: e000/e030 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "SEP_FAIL: e000/e030 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "SEP_FAIL: e024/e040 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "SEP_FAIL: e024/e040 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "SEP_FAIL: e010/e015 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "SEP_FAIL: e010/e015 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "SEP_FAIL: e027/e036 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "SEP_FAIL: e027/e036 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "SEP_FAIL: e008/e009 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "SEP_FAIL: e008/e009 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "SEP_FAIL: e013/e015 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "SEP_FAIL: e013/e015 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "SEP_FAIL: e003/e006 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "SEP_FAIL: e003/e006 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "SEP_FAIL: e010/e011 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "SEP_FAIL: e010/e011 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "SEP_FAIL: e010/e012 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "SEP_FAIL: e010/e012 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "SEP_FAIL: e023/e036 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "SEP_FAIL: e023/e036 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "SEP_FAIL: e042/e047 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "SEP_FAIL: e042/e047 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "SEP_FAIL: e029/e031 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "SEP_FAIL: e029/e031 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000",
+    "reason": "SEP_FAIL: e008/e016 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000-tw",
+    "reason": "SEP_FAIL: e008/e016 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000",
+    "reason": "SEP_FAIL: e016/e025 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000-tw",
+    "reason": "SEP_FAIL: e016/e025 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001",
+    "reason": "SEP_FAIL: e019/e026 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001-tw",
+    "reason": "SEP_FAIL: e019/e026 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "SEP_FAIL: e008/e014 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "SEP_FAIL: e008/e014 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "SEP_FAIL: e005/e008 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "SEP_FAIL: e005/e008 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "SEP_FAIL: e009/e012 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "SEP_FAIL: e009/e012 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "SEP_FAIL: e015/e018 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "SEP_FAIL: e015/e018 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "SEP_FAIL: e052/e059 separation=1.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "SEP_FAIL: e052/e059 separation=3.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "SEP_FAIL: e044/e052 separation=2.00px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "SEP_FAIL: e044/e052 separation=2.00px",
+    "status": "detected"
+   }
+  ],
+  "occlude": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "OCCLUDED: element 19 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "OCCLUDED: element 19 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "OCCLUDED: element 70 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "OCCLUDED: element 70 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "OCCLUDED: element 35 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "OCCLUDED: element 35 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "TINY_ELEMENT: element 93: 38px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "TINY_ELEMENT: element 93: 38px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "OCCLUDED: element 62 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "OCCLUDED: element 62 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "OCCLUDED: element 25 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "OCCLUDED: element 27 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "OCCLUDED: element 39 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "OCCLUDED: element 39 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000-tw",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "OCCLUDED: element 16 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "OCCLUDED: element 16 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "detail": "no closable evidence valve is available",
+    "item_id": "pid-Q3-b1-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no closable evidence valve is available",
+    "item_id": "pid-Q3-b1-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "OCCLUDED: element 43 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "OCCLUDED: element 43 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "detail": "no closable evidence valve is available",
+    "item_id": "pid-Q4-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no closable evidence valve is available",
+    "item_id": "pid-Q4-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "OCCLUDED: element 65 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "OCCLUDED: element 67 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "OCCLUDED: element 24 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "OCCLUDED: element 24 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "OCCLUDED: element 34 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "OCCLUDED: element 34 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "OCCLUDED: element 34 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "OCCLUDED: element 34 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "OCCLUDED: element 55 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "OCCLUDED: element 55 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "OCCLUDED: element 67 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "OCCLUDED: element 67 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "OCCLUDED: element 91 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "OCCLUDED: element 91 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "OCCLUDED: element 81 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000",
+    "reason": "OCCLUDED: element 26 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000-tw",
+    "reason": "OCCLUDED: element 26 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000",
+    "reason": "OCCLUDED: element 32 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000-tw",
+    "reason": "OCCLUDED: element 32 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001",
+    "reason": "OCCLUDED: element 33 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001-tw",
+    "reason": "OCCLUDED: element 33 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "OCCLUDED: element 22 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "OCCLUDED: element 18 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "OCCLUDED: element 18 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "OCCLUDED: element 40 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "OCCLUDED: element 40 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "OCCLUDED: element 53 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "OCCLUDED: element 53 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "OCCLUDED: element 71 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "OCCLUDED: element 71 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "OCCLUDED: element 112 visibility below 0.60",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "OCCLUDED: element 112 visibility below 0.60",
+    "status": "detected"
+   }
+  ],
+  "shrink": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "TINY_ELEMENT: dot n007: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "TINY_ELEMENT: dot n007: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b0-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b0-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "TINY_ELEMENT: dot n002: 0px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "TINY_ELEMENT: dot n002: 0px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "TINY_ELEMENT: dot n030: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "TINY_ELEMENT: dot n030: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q1-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b4-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q2-b4-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b0-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b0-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b1-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b1-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "TINY_ELEMENT: dot n022: 4px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "TINY_ELEMENT: dot n022: 4px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q3-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "TINY_ELEMENT: dot n009: 0px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "TINY_ELEMENT: dot n009: 0px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "TINY_ELEMENT: dot n034: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "TINY_ELEMENT: dot n034: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "TINY_ELEMENT: dot n008: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "TINY_ELEMENT: dot n008: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "TINY_ELEMENT: dot n006: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "TINY_ELEMENT: dot n006: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "TINY_ELEMENT: dot n005: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "TINY_ELEMENT: dot n005: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b3-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q6-b3-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "TINY_ELEMENT: dot n040: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "TINY_ELEMENT: dot n040: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b1-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b1-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b2-000",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b2-000-tw",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b2-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q7-b2-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "TINY_ELEMENT: dot n007: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "TINY_ELEMENT: dot n007: 2px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q8-b0-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q8-b0-001-tw",
+    "status": "not_applicable"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "TINY_ELEMENT: dot n013: 4px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "TINY_ELEMENT: dot n013: 4px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "TINY_ELEMENT: dot n010: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "TINY_ELEMENT: dot n010: 2px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "TINY_ELEMENT: dot n010: 4px",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "TINY_ELEMENT: dot n010: 4px",
+    "status": "detected"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q8-b4-001",
+    "status": "not_applicable"
+   },
+   {
+    "detail": "no junction dot is part of the evidence",
+    "item_id": "pid-Q8-b4-001-tw",
+    "status": "not_applicable"
+   }
+  ],
+  "washout": [
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 19 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-000-tw",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 19 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b0-001-tw",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000",
+    "reason": "LOW_CONTRAST: element 33 (pipe e032): contrast 20 grey levels, 9% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-000-tw",
+    "reason": "LOW_CONTRAST: element 33 (pipe e032): contrast 20 grey levels, 9% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001",
+    "reason": "LOW_CONTRAST: element 1 (pipe e000): contrast 17 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b2-001-tw",
+    "reason": "LOW_CONTRAST: element 1 (pipe e000): contrast 17 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000",
+    "reason": "LOW_CONTRAST: element 31 (pipe e030): contrast 10 grey levels, 4% of reference, CNR 0.5",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-000-tw",
+    "reason": "LOW_CONTRAST: element 31 (pipe e030): contrast 10 grey levels, 4% of reference, CNR 0.5",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 17 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q1-b3-001-tw",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 17 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b0-000-tw",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001",
+    "reason": "LOW_CONTRAST: element 6 (pipe e005): contrast 15 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b2-001-tw",
+    "reason": "LOW_CONTRAST: element 6 (pipe e005): contrast 15 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000",
+    "reason": "LOW_CONTRAST: element 81 (node n004): contrast 34 grey levels, 14% of reference, CNR 1.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q2-b4-000-tw",
+    "reason": "LOW_CONTRAST: element 81 (node n004): contrast 34 grey levels, 14% of reference, CNR 1.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 14 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b0-000-tw",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 14 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001",
+    "reason": "LOW_CONTRAST: element 18 (pipe e017): contrast 20 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b1-001-tw",
+    "reason": "LOW_CONTRAST: element 18 (pipe e017): contrast 20 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000",
+    "reason": "LOW_CONTRAST: element 11 (pipe e010): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b2-000-tw",
+    "reason": "LOW_CONTRAST: element 11 (pipe e010): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001",
+    "reason": "LOW_CONTRAST: element 34 (pipe e033): contrast 15 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q3-b3-001-tw",
+    "reason": "LOW_CONTRAST: element 34 (pipe e033): contrast 15 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b1-000-tw",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001",
+    "reason": "LOW_CONTRAST: element 19 (pipe e018): contrast 14 grey levels, 7% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q4-b3-001-tw",
+    "reason": "LOW_CONTRAST: element 19 (pipe e018): contrast 14 grey levels, 7% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 18 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-000-tw",
+    "reason": "LOW_CONTRAST: element 7 (pipe e006): contrast 18 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001",
+    "reason": "LOW_CONTRAST: element 5 (pipe e004): contrast 19 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b0-001-tw",
+    "reason": "LOW_CONTRAST: element 5 (pipe e004): contrast 19 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000",
+    "reason": "LOW_CONTRAST: element 12 (pipe e011): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-000-tw",
+    "reason": "LOW_CONTRAST: element 12 (pipe e011): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001",
+    "reason": "LOW_CONTRAST: element 5 (pipe e004): contrast 17 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b1-001-tw",
+    "reason": "LOW_CONTRAST: element 5 (pipe e004): contrast 17 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000",
+    "reason": "LOW_CONTRAST: element 21 (pipe e020): contrast 20 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-000-tw",
+    "reason": "LOW_CONTRAST: element 21 (pipe e020): contrast 20 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001",
+    "reason": "LOW_CONTRAST: element 30 (pipe e029): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b2-001-tw",
+    "reason": "LOW_CONTRAST: element 30 (pipe e029): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001",
+    "reason": "LOW_CONTRAST: element 41 (pipe e040): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b3-001-tw",
+    "reason": "LOW_CONTRAST: element 41 (pipe e040): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000",
+    "reason": "LOW_CONTRAST: element 18 (pipe e017): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q6-b4-000-tw",
+    "reason": "LOW_CONTRAST: element 18 (pipe e017): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000",
+    "reason": "LOW_CONTRAST: element 22 (signal e021): contrast 14 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b1-000-tw",
+    "reason": "LOW_CONTRAST: element 22 (signal e021): contrast 14 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000",
+    "reason": "LOW_CONTRAST: element 29 (signal e028): contrast 15 grey levels, 7% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-000-tw",
+    "reason": "LOW_CONTRAST: element 29 (signal e028): contrast 16 grey levels, 7% of reference, CNR 0.9",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001",
+    "reason": "LOW_CONTRAST: element 29 (signal e028): contrast 13 grey levels, 6% of reference, CNR 0.7",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q7-b2-001-tw",
+    "reason": "LOW_CONTRAST: element 29 (signal e028): contrast 14 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 11 grey levels, 4% of reference, CNR 0.6",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-000-tw",
+    "reason": "LOW_CONTRAST: element 4 (pipe e003): contrast 15 grey levels, 7% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001",
+    "reason": "LOW_CONTRAST: element 6 (pipe e005): contrast 19 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b0-001-tw",
+    "reason": "LOW_CONTRAST: element 6 (pipe e005): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001",
+    "reason": "LOW_CONTRAST: element 14 (pipe e013): contrast 19 grey levels, 8% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b1-001-tw",
+    "reason": "LOW_CONTRAST: element 14 (pipe e013): contrast 19 grey levels, 8% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001",
+    "reason": "LOW_CONTRAST: element 9 (pipe e008): contrast 19 grey levels, 9% of reference, CNR 1.1",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b2-001-tw",
+    "reason": "LOW_CONTRAST: element 9 (pipe e008): contrast 18 grey levels, 7% of reference, CNR 1.0",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001",
+    "reason": "LOW_CONTRAST: element 9 (pipe e008): contrast 14 grey levels, 7% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b3-001-tw",
+    "reason": "LOW_CONTRAST: element 9 (pipe e008): contrast 15 grey levels, 6% of reference, CNR 0.8",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001",
+    "reason": "LOW_CONTRAST: element 47 (pipe e046): contrast 12 grey levels, 5% of reference, CNR 0.7",
+    "status": "detected"
+   },
+   {
+    "expected_reason_detected": true,
+    "item_id": "pid-Q8-b4-001-tw",
+    "reason": "LOW_CONTRAST: element 47 (pipe e046): contrast 12 grey levels, 5% of reference, CNR 0.7",
+    "status": "detected"
+   }
+  ]
+ },
+ "run": "styles",
+ "summary": {
+  "control_rerender": {
+   "detected": 0,
+   "eligible": 64,
+   "expected_reason_detected": 64,
+   "missed": 64,
+   "not_applicable": 0,
+   "rate": 0.0,
+   "unexpected_rejections": -64,
+   "wilson_95": {
+    "high": 0.056626022971156334,
+    "low": 0.0
+   }
+  },
+  "control_shift": {
+   "detected": 0,
+   "eligible": 64,
+   "expected_reason_detected": 64,
+   "missed": 64,
+   "not_applicable": 0,
+   "rate": 0.0,
+   "unexpected_rejections": -64,
+   "wilson_95": {
+    "high": 0.056626022971156334,
+    "low": 0.0
+   }
+  },
+  "delete": {
+   "detected": 6,
+   "eligible": 6,
+   "expected_reason_detected": 6,
+   "missed": 0,
+   "not_applicable": 58,
+   "rate": 1.0,
+   "unexpected_rejections": 0,
+   "wilson_95": {
+    "high": 0.9999999999999999,
+    "low": 0.6096569663469354
+   }
+  },
+  "label_overlap": {
+   "detected": 56,
+   "eligible": 56,
+   "expected_reason_detected": 34,
+   "missed": 0,
+   "not_applicable": 8,
+   "rate": 1.0,
+   "unexpected_rejections": 22,
+   "wilson_95": {
+    "high": 1.0,
+    "low": 0.9358038555118846
+   }
+  },
+  "merge": {
+   "detected": 64,
+   "eligible": 64,
+   "expected_reason_detected": 64,
+   "missed": 0,
+   "not_applicable": 0,
+   "rate": 1.0,
+   "unexpected_rejections": 0,
+   "wilson_95": {
+    "high": 1.0,
+    "low": 0.9433739770288436
+   }
+  },
+  "occlude": {
+   "detected": 60,
+   "eligible": 60,
+   "expected_reason_detected": 60,
+   "missed": 0,
+   "not_applicable": 4,
+   "rate": 1.0,
+   "unexpected_rejections": 0,
+   "wilson_95": {
+    "high": 0.9999999999999999,
+    "low": 0.9398260695220669
+   }
+  },
+  "shrink": {
+   "detected": 28,
+   "eligible": 28,
+   "expected_reason_detected": 28,
+   "missed": 0,
+   "not_applicable": 36,
+   "rate": 1.0,
+   "unexpected_rejections": 0,
+   "wilson_95": {
+    "high": 1.0,
+    "low": 0.8793527963418923
+   }
+  },
+  "washout": {
+   "detected": 64,
+   "eligible": 64,
+   "expected_reason_detected": 64,
+   "missed": 0,
+   "not_applicable": 0,
+   "rate": 1.0,
+   "unexpected_rejections": 0,
+   "wilson_95": {
+    "high": 1.0,
+    "low": 0.9433739770288436
+   }
+  }
+ }
+}

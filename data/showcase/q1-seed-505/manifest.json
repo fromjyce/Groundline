@@ -1,0 +1,97 @@
+{
+ "config": {
+  "bins": {
+   "0": {
+    "min_gap_cells": 1,
+    "n_drains": 0,
+    "n_feeds": 0,
+    "n_instruments": 4,
+    "n_loops": 0,
+    "n_recycles": 0,
+    "n_sinks": 1,
+    "n_sources": 1,
+    "n_units": 2,
+    "p_bypass": 0.2,
+    "sweeps": 2
+   },
+   "1": {
+    "min_gap_cells": 1,
+    "n_drains": 0,
+    "n_feeds": 1,
+    "n_instruments": 5,
+    "n_loops": 1,
+    "n_recycles": 0,
+    "n_sinks": 1,
+    "n_sources": 1,
+    "n_units": 3,
+    "p_bypass": 0.3,
+    "sweeps": 2
+   },
+   "2": {
+    "min_gap_cells": 1,
+    "n_drains": 1,
+    "n_feeds": 1,
+    "n_instruments": 6,
+    "n_loops": 1,
+    "n_recycles": 1,
+    "n_sinks": 1,
+    "n_sources": 2,
+    "n_units": 4,
+    "p_bypass": 0.4,
+    "sweeps": 1
+   },
+   "3": {
+    "min_gap_cells": 0,
+    "n_drains": 1,
+    "n_feeds": 2,
+    "n_instruments": 8,
+    "n_loops": 2,
+    "n_recycles": 1,
+    "n_sinks": 2,
+    "n_sources": 2,
+    "n_units": 6,
+    "p_bypass": 0.5,
+    "sweeps": 1
+   },
+   "4": {
+    "min_gap_cells": 0,
+    "n_drains": 2,
+    "n_feeds": 2,
+    "n_instruments": 10,
+    "n_loops": 2,
+    "n_recycles": 2,
+    "n_sinks": 2,
+    "n_sources": 3,
+    "n_units": 7,
+    "p_bypass": 0.5,
+    "sweeps": 0
+   }
+  },
+  "family": "pid",
+  "grid": {
+   "bins": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "family": "pid",
+   "per_cell": 4,
+   "qtypes": [
+    "Q1_REACH"
+   ]
+  },
+  "long_side": 1536,
+  "qtypes": [
+   "Q1_REACH"
+  ]
+ },
+ "config_hash": "10679b3be78a82c4a00c2d08b2be20d78d6f28457eb7ca224a8cc78d78d07861",
+ "counts": {
+  "OK": 20
+ },
+ "generator_version": "0.2.0",
+ "n": 20,
+ "seed": 505
+}

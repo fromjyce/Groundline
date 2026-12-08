@@ -1,0 +1,19 @@
+{
+ "attempts": [
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "ROUTE_FAIL",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "NO_CANDIDATE",
+  "ROUTE_FAIL",
+  "NO_CANDIDATE"
+ ],
+ "code": "NO_CANDIDATE",
+ "item_id": "pid-Q2-b2-003",
+ "stage": "generate"
+}

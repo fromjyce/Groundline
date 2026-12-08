@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": "TWIN_NOFLIP",
+   "detail": "no answer-flipping, layout-preserving edit",
+   "passed": false
+  },
+  "sufficient": {
+   "code": "ROUNDTRIP_MISMATCH",
+   "detail": "pixel graph answer '' differs from 'PT-608'",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "ROUNDTRIP_MISMATCH",
+ "detail": "pixel graph answer '' differs from 'PT-608'",
+ "item_id": "pid-Q3-b4-001",
+ "stage": "certify"
+}

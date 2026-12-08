@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "convention pair: identical graph and answer, drawing mirrored",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "ROUNDTRIP_MISMATCH",
+   "detail": "pixel graph answer () differs from ('V-292', 'NRV-366', 'TT-823', 'XV-348', 'XV-300', 'E-204')",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "ROUNDTRIP_MISMATCH",
+ "detail": "pixel graph answer () differs from ('V-292', 'NRV-366', 'TT-823', 'XV-348', 'XV-300', 'E-204')",
+ "item_id": "pid-Q8-b1-000",
+ "stage": "certify"
+}

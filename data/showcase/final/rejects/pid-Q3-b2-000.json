@@ -1,0 +1,24 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "ROUNDTRIP_MISMATCH",
+   "detail": "e009: flow direction is not drawn and reversing it changes the answer",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "ROUNDTRIP_MISMATCH",
+ "detail": "e009: flow direction is not drawn and reversing it changes the answer",
+ "item_id": "pid-Q3-b2-000",
+ "stage": "certify_twin"
+}

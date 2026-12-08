@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "LOW_CONTRAST",
+   "detail": "element 14 (pipe e013): contrast 83 grey levels, 34% of reference, CNR 10.3",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "LOW_CONTRAST",
+ "detail": "element 14 (pipe e013): contrast 83 grey levels, 34% of reference, CNR 10.3",
+ "item_id": "pid-Q2-b3-001",
+ "stage": "certify"
+}

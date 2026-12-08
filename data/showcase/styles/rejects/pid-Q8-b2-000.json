@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "not run: an earlier check failed",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "convention pair: identical graph and answer, drawing mirrored",
+   "passed": true
+  },
+  "sufficient": {
+   "code": "OCCLUDED",
+   "detail": "element 64 visibility below 0.60",
+   "passed": false
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "OCCLUDED",
+ "detail": "element 64 visibility below 0.60",
+ "item_id": "pid-Q8-b2-000",
+ "stage": "certify"
+}

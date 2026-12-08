@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "BLIND_LEAK",
+   "detail": "alibaba-qwen/qwen3.8-27b: 2/3 blind samples correct",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "BLIND_LEAK",
+ "detail": "alibaba-qwen/qwen3.8-27b: 2/3 blind samples correct",
+ "item_id": "pid-Q5-b2-001",
+ "stage": "certify"
+}

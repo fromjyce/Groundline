@@ -1,0 +1,114 @@
+{
+ "config": {
+  "bins": {
+   "0": {
+    "min_gap_cells": 1,
+    "n_drains": 0,
+    "n_feeds": 0,
+    "n_instruments": 4,
+    "n_loops": 0,
+    "n_recycles": 0,
+    "n_sinks": 1,
+    "n_sources": 1,
+    "n_units": 2,
+    "p_bypass": 0.2,
+    "sweeps": 2
+   },
+   "1": {
+    "min_gap_cells": 1,
+    "n_drains": 0,
+    "n_feeds": 1,
+    "n_instruments": 5,
+    "n_loops": 1,
+    "n_recycles": 0,
+    "n_sinks": 1,
+    "n_sources": 1,
+    "n_units": 3,
+    "p_bypass": 0.3,
+    "sweeps": 2
+   },
+   "2": {
+    "min_gap_cells": 1,
+    "n_drains": 1,
+    "n_feeds": 1,
+    "n_instruments": 6,
+    "n_loops": 1,
+    "n_recycles": 1,
+    "n_sinks": 1,
+    "n_sources": 2,
+    "n_units": 4,
+    "p_bypass": 0.4,
+    "sweeps": 1
+   },
+   "3": {
+    "min_gap_cells": 0,
+    "n_drains": 1,
+    "n_feeds": 2,
+    "n_instruments": 8,
+    "n_loops": 2,
+    "n_recycles": 1,
+    "n_sinks": 2,
+    "n_sources": 2,
+    "n_units": 6,
+    "p_bypass": 0.5,
+    "sweeps": 1
+   },
+   "4": {
+    "min_gap_cells": 0,
+    "n_drains": 2,
+    "n_feeds": 2,
+    "n_instruments": 10,
+    "n_loops": 2,
+    "n_recycles": 2,
+    "n_sinks": 2,
+    "n_sources": 3,
+    "n_units": 7,
+    "p_bypass": 0.5,
+    "sweeps": 0
+   }
+  },
+  "family": "pid",
+  "grid": {
+   "bins": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "family": "pid",
+   "per_cell": 2,
+   "qtypes": [
+    "Q1_REACH",
+    "Q2_ISOLATE",
+    "Q3_UPSTREAM_INSTR",
+    "Q4_CONNECTED_AT",
+    "Q5_COUNT_INLETS",
+    "Q6_PATH",
+    "Q7_ACTUATES",
+    "Q8_CONVENTION"
+   ],
+   "styles": true
+  },
+  "long_side": 1536,
+  "qtypes": [
+   "Q1_REACH",
+   "Q2_ISOLATE",
+   "Q3_UPSTREAM_INSTR",
+   "Q4_CONNECTED_AT",
+   "Q5_COUNT_INLETS",
+   "Q6_PATH",
+   "Q7_ACTUATES",
+   "Q8_CONVENTION"
+  ]
+ },
+ "config_hash": "1c3d6720e35c3765cbe9f55e4d881f1facbd8a1923db995942d022ccb1a06a87",
+ "counts": {
+  "NO_CANDIDATE": 4,
+  "OK": 75,
+  "ROUTE_FAIL": 1
+ },
+ "generator_version": "0.2.0",
+ "n": 80,
+ "seed": 2027
+}

@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "need 3 blind samples from 2 providers; got 0 providers",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "NECESSITY_UNTESTED",
+ "detail": "need 3 blind samples from 2 providers; got 0 providers",
+ "item_id": "pid-Q6-b3-003",
+ "stage": "certify"
+}

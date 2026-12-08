@@ -1,0 +1,29 @@
+{
+ "attempts": [],
+ "checks": {
+  "necessary": {
+   "code": "NECESSITY_UNTESTED",
+   "detail": "need 3 blind samples from 2 providers; got 0 providers",
+   "passed": false
+  },
+  "sensitive": {
+   "code": null,
+   "detail": "convention pair: identical graph and answer, drawing mirrored",
+   "passed": true
+  },
+  "sufficient": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  },
+  "unique": {
+   "code": null,
+   "detail": "",
+   "passed": true
+  }
+ },
+ "code": "NECESSITY_UNTESTED",
+ "detail": "need 3 blind samples from 2 providers; got 0 providers",
+ "item_id": "pid-Q8-b4-000",
+ "stage": "certify"
+}
