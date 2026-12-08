@@ -52,8 +52,8 @@ from models that guess. A single accuracy number hides that difference.
   style is certified, not assumed. Base and twin share one style, so the pair stays minimal.
 - **Label-quality audit**: every rejected candidate is kept with its reason and grouped in plain language
   (answer not unique, drawing disagrees with the label, evidence not visible at the model's resolution,
-  answerable without the image, no clean one-edit twin). This is what a generator without the certificate
-  would have shipped.
+  answerable without the image). This is what a generator without the certificate would have shipped.
+  Candidates rejected only for lacking a clean one-edit twin are counted separately.
 - **Certifier self-test**: injected defects (merged lines, deleted evidence, label overlap, shrink, occlusion,
   photometric washout) must be rejected. Two negative controls (unchanged re-render, 2 px shift) must pass,
   which measures the false-rejection rate.
