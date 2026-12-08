@@ -71,3 +71,16 @@ what, evidence (command), status.
   keyed by image bytes and Linux byte identity is untested, so the Docker image ships `data/showcase`
   (built on macOS arm64) instead of re-rendering it. Live generation in the container runs on Linux, and
   its bytes may differ from macOS for the same seed.
+- 2026-12-08 — **Code review fixes (v0.2.0, after review).** A full code review found and fixed: flow direction
+  for pipes drawn without an arrow was taken from node-id order, not pixels (the certifier now reverses each
+  such pipe and rejects the item as `ROUNDTRIP_MISMATCH` if the answer changes); jump arcs were held to the
+  40 px element minimum instead of the 8 px cue minimum; the blind check read answers more strictly than
+  scoring did and kept only the first model of a family; Q7 twins could re-point a signal to an already
+  driven valve; Q5 twins could delete a pump with the feed; Q4 twins on lines that cross twice drew a dot at
+  one crossing and a jump at the other; the app matched scores and images across runs by item id alone.
+- 2026-12-08 — **Open after review.** The arrow-direction reading projects node centres onto the arrow
+  heading, which misreads U- and Z-shaped pipes (15 process edges in the showcase). Answers that depend on
+  such an edge are rejected, not certified wrongly, so the effect is lower yield, not a wrong label. Some Q4
+  junction twins fail `SEP_FAIL` at 1 px on the split halves (layout), and the Q5 twin drops the inlet with
+  the highest edge id rather than the bottom-most one, so other inlets can shift ports and the twin is
+  rejected. All three lower yield only.
