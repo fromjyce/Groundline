@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🧭 Groundline
+<img src="app/assets/logo.png" alt="Groundline logo" width="88"/>
+
+# Groundline
 
 **A visual-task factory whose answers are proven from the pixels, not guessed by a model.**
 
@@ -48,15 +50,21 @@ from models that guess. A single accuracy number hides that difference.
   convention (mirrored sheets).
 - **Seeded style variation**: line weight, label size, toner/paper tone, scan blur and sensor noise. Each
   style is certified, not assumed. Base and twin share one style, so the pair stays minimal.
+- **Label-quality audit**: every rejected candidate is kept with its reason and grouped in plain language
+  (answer not unique, drawing disagrees with the label, evidence not visible at the model's resolution,
+  answerable without the image, no clean one-edit twin). This is what a generator without the certificate
+  would have shipped.
 - **Certifier self-test**: injected defects (merged lines, deleted evidence, label overlap, shrink, occlusion,
   photometric washout) must be rejected. Two negative controls (unchanged re-render, 2 px shift) must pass,
   which measures the false-rejection rate.
 - **Evaluation** in three conditions on the same certified pairs: B0 image + question, B1 question only,
   B2 question + graph JSON. Every call is cached, the replay is offline, and missing responses stay
   **NOT MEASURED**. They are never imputed.
-- **Dataset export**: `images/` + `data.jsonl` + dataset card + SHA-256 checksums.
-- **Hosted app** with seven tabs: overview, live factory, try-it-yourself (human baseline), bring-your-own-key
-  model test, results, dataset explorer and download, method & limits.
+- **Dataset export**: `images/` + `data.jsonl` (evaluation) + `train_llava.jsonl` (single-turn image
+  conversations for fine-tuning) + dataset card + SHA-256 checksums.
+- **Hosted app** with six tabs, in the order a reviewer would use them: overview, live factory, challenge
+  (answer a pair yourself, or test a model with your own key), results, dataset explorer and download,
+  method & limits.
 
 Measured results are in **[docs/RESULTS.md](docs/RESULTS.md)**. That file is generated from the showcase by
 `scripts/make_report.py`; no number in it is typed by hand.
@@ -122,7 +130,7 @@ Where each judging criterion is addressed, and how to check it yourself:
 | Accuracy & validation | `certify/` (solvers, ID-buffer round-trip, contrast, blind check), defect self-test with controls | Results tab §3, [RESULTS.md](docs/RESULTS.md) self-test table |
 | Meaningful variation | 8 question types × 5 bins (`configs/families/pid.yaml`), seeded drawing styles, mirrored convention pairs | `configs/grid_final.yaml`, `configs/grid_styles.yaml`, Results tab §1 |
 | Originality & engineering | minimal pairs that keep the placement, pixel-audited certificate, cache-replayable eval, [DECISIONS.md](docs/DECISIONS.md) | `tests/property/`, `tests/golden/` |
-| Practical impact & clarity | certified dataset export (JSONL + checksums), pair accuracy, human baseline, BYOK model test | `groundline export`, Dataset and Try-it-yourself tabs |
+| Practical impact & clarity | label-quality audit, certified dataset export (eval + fine-tuning JSONL, checksums), pair accuracy, human baseline, BYOK model test | `groundline export`, Results §2, Dataset and Challenge tabs |
 
 Every number in the docs comes from a command: `make showcase` (offline, deterministic) and then
 `uv run python scripts/make_report.py`.
@@ -162,6 +170,10 @@ size, density, recycles and loops. Styles add tone, blur and noise. The twin sho
 **Can I add my own model?** Add it to `configs/models.yaml` (any OpenAI-compatible endpoint), then run
 `groundline eval`. Responses are cached and replayable. For multiple keys per provider (e.g. several Groq orgs),
 set `GROQ_API_KEY`, `GROQ_API_KEY_2`, …; they are used round-robin with failover on daily caps.
+
+**Can I fine-tune on it?** Yes: `train_llava.jsonl` pairs each image with its question and the solver
+answer. Split by `pair_id`, never by row: a base and its twin share the question, so splitting a pair leaks
+the answer.
 
 **Why are some cells NOT MEASURED?** They have no cached model response yet (free-tier daily caps). Missing
 values are reported, never imputed.
